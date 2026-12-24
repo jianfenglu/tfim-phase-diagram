@@ -1,0 +1,16 @@
+{
+  "title": "Mixing of quantum Gibbs samplers across the phase transition of the transverse-field Ising model",
+  "authors": [
+    "Hongrui Chen",
+    "Zhiyan Ding",
+    "Jianfeng Lu"
+  ],
+  "date": "2026-12-23",
+  "pages": 191,
+  "pdf_sha256": "9e0524e3191727bfbb9953361deb1ad529bf77acbee50a94a2be42b44532d7cb",
+  "lean": "leanprover/lean4:v4.35.0",
+  "mathlib": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+  "audited_library_tree": "b164c25e0a7fe6b502ddc92742eed7cf0ef6251a",
+  "arxiv_id": "2612.38475v1",
+  "pdf_url": "https://arxiv.org/pdf/2612.38475v1"
+}

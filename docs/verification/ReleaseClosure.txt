@@ -1,0 +1,4 @@
+Project modules 2329, declarations 25942, non-internal 13163
+Declarations visited 103738
+Axioms [Quot.sound, Classical.choice, propext]
+CLOSURE SCAN PASSED

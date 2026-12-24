@@ -1,0 +1,27 @@
+'TFIMCKG.exterior_original_disordered_MLSI_from_BG_Poisson_and_standard_DSS' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TFIMCKG.exterior_original_disordered_closed_entropy_decay_from_BG_Poisson_and_standard_DSS' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TFIMCKG.tfim_zero_field_uniform_original_closed_entropy_decay' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TFIMCKG.tfim_CKG_both_exponential_from_BG_native_nonexceptional_shell' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TFIMCKG.tfim_critical_three_rates_at_fixed_field' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.tfim_critical_three_rates_logTwo_of_separated_heat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.tfim_critical_three_rates_logTwo_at_fixed_field' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.tfim_trace_distance_decay' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.tfim_mlsi_of_kms_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.tfim_exponential_rates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.rodHeatBathGap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.rod_critical_polynomial_gap_from_BG_and_DSS' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.tfim_critical_rod_comparison_from_BG_and_DSS' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.tfim_critical_polynomial_rates_from_BG_and_DSS' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.tfim_critical_two_sided_from_BG_and_DSS' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.tfim_ordered_two_sided_from_BG_native_nonexceptional_shell' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TFIMCKG.rodHeatBathGap_characterization' depends on axioms: [propext, Classical.choice, Quot.sound]

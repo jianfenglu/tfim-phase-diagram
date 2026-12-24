@@ -1,0 +1,51 @@
+module
+public import Lean
+
+open Lean
+public section
+namespace TFIMCKG
+
+def inRelease (m : Name) : Bool :=
+  (Name.mkSimple "TFIMCKG").isPrefixOf m || (Name.mkSimple "Drafts").isPrefixOf m
+
+/-- Visit the union of dependencies of all declarations in the project. -/
+def checkClosure (env : Environment) : IO Unit := do
+  let mut todo : Array Name := #[]
+  let mut roots := 0
+  let mut modules := 0
+  for m in env.header.moduleNames do
+    if m == "Drafts.K4".toName then throw (IO.userError "unsealed K4 imported")
+    if inRelease m then modules := modules + 1
+  for (n, _) in env.constants.map₁.toList do
+    let some i := env.getModuleIdxFor? n | continue
+    if inRelease env.header.moduleNames[i.toNat]! then
+      todo := todo.push n
+      if !n.isInternalDetail then roots := roots + 1
+  IO.println s!"Project modules {modules}, declarations {todo.size}, non-internal {roots}"
+  if modules != 2329 || roots == 0 then throw (IO.userError "unexpected project closure")
+  let mut seen : Std.HashSet Name := {}
+  let mut used : NameSet := {}
+  repeat
+    let some n := todo.back? | break
+    todo := todo.pop
+    if seen.contains n then continue
+    seen := seen.insert n
+    let some info := env.find? n | throw (IO.userError s!"unknown declaration {n}")
+    if let .axiomInfo _ := info then used := used.insert n
+    for dep in info.getUsedConstantsAsSet do
+      if !seen.contains dep then todo := todo.push dep
+  let names := used.toList.map Name.toString
+  IO.println s!"Declarations visited {seen.size}"
+  IO.println s!"Axioms {names}"
+  if names.length != 3 || names.any (fun n => !["propext", "Classical.choice", "Quot.sound"].contains n) then
+    throw (IO.userError "unexpected axiom set")
+  IO.println "CLOSURE SCAN PASSED"
+
+end TFIMCKG
+
+def main (args : List String) : IO Unit := do
+  Lean.initSearchPath (← Lean.findSysroot)
+  if args.length != 2329 then throw (IO.userError "unexpected module list")
+  let inputs : Array Lean.Import := args.toArray.map fun s => {module := s.toName}
+  let env ← Lean.importModules inputs {} (loadExts := false)
+  TFIMCKG.checkClosure env
