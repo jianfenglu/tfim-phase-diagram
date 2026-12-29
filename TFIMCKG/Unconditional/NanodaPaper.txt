@@ -1,0 +1,258 @@
+def TFIMCKG.Reader.paper :
+  Sort 0 :=
+  forall (K g : Real),
+  LE.le (OfNat.ofNat 0) K → LE.le (OfNat.ofNat 0) g → (let V : Nat → Type 0 :=
+    fun (L : Nat) => Prod (Fin L) (Fin L);
+  let «Ω» : Nat → Type 0 := fun (L : Nat) => V L → Bool;
+  let M : Nat → Type 0 := fun (L : Nat) => Matrix («Ω» L) («Ω» L) Complex;
+  let z : Bool → Real :=
+    fun (s : Bool) => ite (Eq s Bool.true) (OfNat.ofNat 1) (Neg.neg (OfNat.ofNat 1));
+  let X : (forall (L : Nat), V L → M L) :=
+    fun (L : Nat) (x : V L) (r s : «Ω» L) =>
+    ite (Eq r (Function.update s x (Bool.not (s x)))) (OfNat.ofNat 1) (OfNat.ofNat 0);
+  let Y : (forall (L : Nat), V L → M L) :=
+    fun (L : Nat) (x : V L) (r s : «Ω» L) =>
+    ite (Eq r (Function.update s x (Bool.not (s x))))
+      (HMul.hMul Complex.I (Complex.ofReal (z (s x)))) (OfNat.ofNat 0);
+  let Z : (forall (L : Nat), V L → M L) :=
+    fun (L : Nat) (x : V L) (r s : «Ω» L) =>
+    ite (Eq r s) (Complex.ofReal (z (s x))) (OfNat.ofNat 0);
+  let S : (forall (L : Nat), Prod (V L) (Fin (OfNat.ofNat 3)) → M L) :=
+    fun (L : Nat) (a : Prod (V L) (Fin (OfNat.ofNat 3))) =>
+    Fin.cases (X L (Prod.fst a))
+      (fun (j : Fin (OfNat.ofNat 2)) =>
+      Fin.cases (Y L (Prod.fst a))
+        (fun (x._@.MathlibStatement.3507435122._hygCtx._hyg.541 : Fin (OfNat.ofNat 1)) =>
+        Z L (Prod.fst a)) j) (Prod.snd a);
+  let near : (forall (L : Nat), Bool → Fin L → Fin L → Bool) :=
+    fun (L : Nat) (p : Bool) (i j : Fin L) =>
+    ite (Eq p Bool.true)
+      (Decidable.decide
+        (Or (Eq (HMod.hMod (HAdd.hAdd (Fin.val i) (OfNat.ofNat 1)) L) (Fin.val j))
+          (Eq (HMod.hMod (HAdd.hAdd (Fin.val j) (OfNat.ofNat 1)) L) (Fin.val i))))
+      (Decidable.decide
+        (Or (Eq (HAdd.hAdd (Fin.val i) (OfNat.ofNat 1)) (Fin.val j))
+          (Eq (HAdd.hAdd (Fin.val j) (OfNat.ofNat 1)) (Fin.val i))));
+  let bonds : (forall (L : Nat), Bool → Finset (Finset (V L))) :=
+    fun (L : Nat) (p : Bool) =>
+    Finset.image
+      (fun (xy : Prod (V L) (V L)) =>
+      Insert.insert (Prod.fst xy) (Singleton.singleton (Prod.snd xy)))
+      (Finset.filter
+        (fun (xy : Prod (V L) (V L)) =>
+        let x : V L := Prod.fst xy;
+        let y : V L := Prod.snd xy;
+        Eq
+          (Bool.and (Decidable.decide (Ne x y))
+            (Bool.or
+              (Bool.and (Decidable.decide (Eq (Prod.fst x) (Prod.fst y)))
+                (near L p (Prod.snd x) (Prod.snd y)))
+              (Bool.and (Decidable.decide (Eq (Prod.snd x) (Prod.snd y)))
+                (near L p (Prod.fst x) (Prod.fst y))))) Bool.true) Finset.univ);
+  let Q : (forall (L : Nat), Bool → Real → M L) :=
+    fun (L : Nat) (p : Bool) (k : Real) =>
+    HAdd.hAdd
+      (Matrix.diagonal
+        (fun (s : «Ω» L) =>
+        Complex.ofReal
+          (HMul.hMul (Neg.neg k)
+            (Finset.sum (bonds L p)
+              (fun (e : Finset (V L)) => Finset.prod e (fun (x : V L) => z (s x)))))))
+      (HSMul.hSMul (Complex.ofReal (Neg.neg g)) (Finset.sum Finset.univ (fun (x : V L) => X L x)));
+  let mean : Real → Real → Nat → Real :=
+    fun (k v : Real) (R : Nat) =>
+    let L : Nat := HAdd.hAdd (HMul.hMul (OfNat.ofNat 2) R) (OfNat.ofNat 1);
+    let c : V L :=
+      Prod.mk (Fin.mk R (TFIMCKG.Reader.paper._proof_2 R))
+        (Fin.mk R (TFIMCKG.Reader.paper._proof_2 R));
+    let H : M L :=
+      HSub.hSub (Q L Bool.false k)
+        (HSMul.hSMul (Complex.ofReal v) (Finset.sum Finset.univ (fun (x : V L) => Z L x)));
+    let W : M L := NormedSpace.exp (Neg.neg H);
+    HDiv.hDiv (Complex.re (Matrix.trace (HMul.hMul (Z L c) W))) (Complex.re (Matrix.trace W));
+  let m : Real → Real :=
+    fun (k : Real) =>
+    Filter.limUnder (nhdsWithin (OfNat.ofNat 0) (Set.Ioi (OfNat.ofNat 0)))
+      (fun (v : Real) => Filter.limUnder Filter.atTop (mean k v));
+  let ordered : Set Real :=
+    Set.ofPred (fun (k : Real) => And (LE.le (OfNat.ofNat 0) k) (LT.lt (OfNat.ofNat 0) (m k)));
+  let κ : Real := InfSet.sInf ordered;
+  And
+    (forall (k : Real),
+    LE.le (OfNat.ofNat 0) k → And
+      (forall (v : Real),
+      LT.lt (OfNat.ofNat 0) v → Filter.Tendsto (mean k v) Filter.atTop
+        (nhds (Filter.limUnder Filter.atTop (mean k v))))
+      (Filter.Tendsto (fun (v : Real) => Filter.limUnder Filter.atTop (mean k v))
+        (nhdsWithin (OfNat.ofNat 0) (Set.Ioi (OfNat.ofNat 0))) (nhds (m k))))
+    (And (Set.Nonempty ordered)
+      (And (IsGLB ordered κ)
+        (And (LT.lt (OfNat.ofNat 0) κ)
+          (Exists
+            (fun (h : (forall (L : Nat) (p : Bool), Matrix.IsHermitian (Q L p K))) =>
+            let G : (forall (L : Nat), Bool → M L → Matrix («Ω» L) («Ω» L) Complex) :=
+              fun (L : Nat) (p : Bool) (ρ : M L) =>
+              let H : M L := Q L p K;
+              let U : M L := Subtype.val (Matrix.IsHermitian.eigenvectorUnitary (h L p));
+              let E : «Ω» L → Real := Matrix.IsHermitian.eigenvalues (h L p);
+              let γ : Real → Real :=
+                fun («ω» : Real) =>
+                Real.exp
+                  (HDiv.hDiv
+                    (Neg.neg (HPow.hPow (HAdd.hAdd «ω» (OfNat.ofNat 1)) (OfNat.ofNat 2)))
+                    (OfNat.ofNat 2));
+              let J :
+                Prod (V L) (Fin (OfNat.ofNat 3)) → Real → Matrix («Ω» L) («Ω» L)
+                  Complex :=
+                fun (a : Prod (V L) (Fin (OfNat.ofNat 3))) («ω» : Real) =>
+                HSMul.hSMul
+                  (HDiv.hDiv
+                    (HPow.hPow (HDiv.hDiv (OfNat.ofNat 2) Real.pi)
+                      (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 4)))
+                    (Real.sqrt (HMul.hMul (OfNat.ofNat 2) Real.pi)))
+                  (MeasureTheory.integral MeasureTheory.MeasureSpace.volume
+                    (fun (t : Real) =>
+                    HSMul.hSMul
+                      (Complex.exp
+                        (HSub.hSub (Neg.neg (HPow.hPow (Complex.ofReal t) (OfNat.ofNat 2)))
+                          (HMul.hMul (HMul.hMul Complex.I (Complex.ofReal «ω»))
+                            (Complex.ofReal t))))
+                      (HMul.hMul
+                        (HMul.hMul
+                          (NormedSpace.exp (HSMul.hSMul (HMul.hMul Complex.I (Complex.ofReal t)) H))
+                          (S L a))
+                        (NormedSpace.exp
+                          (HSMul.hSMul (HMul.hMul (Neg.neg Complex.I) (Complex.ofReal t)) H)))));
+              let R : Matrix («Ω» L) («Ω» L) Complex :=
+                Finset.sum Finset.univ
+                  (fun (a : Prod (V L) (Fin (OfNat.ofNat 3))) =>
+                  MeasureTheory.integral MeasureTheory.MeasureSpace.volume
+                    (fun («ω» : Real) =>
+                    HSMul.hSMul (γ «ω»)
+                      (HMul.hMul (Matrix.conjTranspose (J a «ω»)) (J a «ω»))));
+              let B : Matrix («Ω» L) («Ω» L) Complex :=
+                HSMul.hSMul (HDiv.hDiv Complex.I (OfNat.ofNat 2))
+                  (HMul.hMul
+                    (HMul.hMul U
+                      (DFunLike.coe Matrix.of
+                        (fun (i j : «Ω» L) =>
+                        HMul.hMul
+                          (Complex.ofReal
+                            (Real.tanh (HDiv.hDiv (HSub.hSub (E i) (E j)) (OfNat.ofNat 4))))
+                          (HMul.hMul (HMul.hMul (Matrix.conjTranspose U) R) U i j))))
+                    (Matrix.conjTranspose U));
+              HAdd.hAdd
+                (HSMul.hSMul (Neg.neg Complex.I) (HSub.hSub (HMul.hMul B ρ) (HMul.hMul ρ B)))
+                (Finset.sum Finset.univ
+                  (fun (a : Prod (V L) (Fin (OfNat.ofNat 3))) =>
+                  MeasureTheory.integral MeasureTheory.MeasureSpace.volume
+                    (fun («ω» : Real) =>
+                    let A : Matrix («Ω» L) («Ω» L) Complex := J a «ω»;
+                    HSMul.hSMul (γ «ω»)
+                      (HSub.hSub (HMul.hMul (HMul.hMul A ρ) (Matrix.conjTranspose A))
+                        (HSMul.hSMul (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 2))
+                          (HAdd.hAdd (HMul.hMul (HMul.hMul (Matrix.conjTranspose A) A) ρ)
+                            (HMul.hMul ρ (HMul.hMul (Matrix.conjTranspose A) A))))))));
+            Exists
+              (fun (T :
+                  (forall (L : Nat),
+                  Bool → ContinuousLinearMap (RingHom.id Complex) (M L) (M L))) =>
+              And (forall (L : Nat) (p : Bool) (ρ : M L), Eq (DFunLike.coe (T L p) ρ) (G L p ρ))
+                (And
+                  (forall (T' :
+                      (forall (L : Nat),
+                      Bool → ContinuousLinearMap (RingHom.id Complex) (M L) (M L))),
+                  (forall (L : Nat) (p : Bool) (ρ : M L),
+                    Eq (DFunLike.coe (T' L p) ρ) (G L p ρ)) →
+                  Eq T' T)
+                  (let D : Nat → Bool → Real → Set Real :=
+                    fun (L : Nat) (p : Bool) (t : Real) =>
+                    let W : M L := NormedSpace.exp (Neg.neg (Q L p K));
+                    let σ : M L := HSMul.hSMul (Inv.inv (Matrix.trace W)) W;
+                    Set.ofPred
+                      (fun (d : Real) =>
+                      Exists
+                        (fun (ρ : M L) =>
+                        And (Matrix.PosSemidef ρ)
+                          (And (Eq (Matrix.trace ρ) (OfNat.ofNat 1))
+                            (let A : M L :=
+                              HSub.hSub
+                                (DFunLike.coe
+                                  (NormedSpace.exp (HSMul.hSMul (Complex.ofReal t) (T L p))) ρ) σ;
+                            Eq
+                              (HDiv.hDiv
+                                (Complex.re
+                                  (Matrix.trace (CFC.sqrt (HMul.hMul (Matrix.conjTranspose A) A))))
+                                (OfNat.ofNat 2)) d))));
+                  let times : Nat → Bool → Real → Set Real :=
+                    fun (L : Nat) (p : Bool) (ε : Real) =>
+                    Set.ofPred
+                      (fun (t : Real) =>
+                      And (LE.le (OfNat.ofNat 0) t) (LE.le (SupSet.sSup (D L p t)) ε));
+                  let τ : Nat → Bool → Real → Real :=
+                    fun (L : Nat) (p : Bool) (ε : Real) => InfSet.sInf (times L p ε);
+                  And
+                    (forall (L : Nat) (p : Bool) (t : Real),
+                    IsGreatest (D L p t) (SupSet.sSup (D L p t)))
+                    (And
+                      (forall (L : Nat) (p : Bool) (ε : Real),
+                      LE.le (OfNat.ofNat 1) L → LT.lt (OfNat.ofNat 0) ε → IsLeast
+                        (times L p ε) (τ L p ε))
+                      (And
+                        (LT.lt (OfNat.ofNat 0) g → LT.lt K κ → Exists
+                          (fun (C : Real) =>
+                          And (LT.lt (OfNat.ofNat 0) C)
+                            (forall (L : Nat) (p : Bool),
+                            LE.le (OfNat.ofNat 1) L → (forall (ε : Real),
+                            LT.lt (OfNat.ofNat 0) ε → LT.lt ε (OfNat.ofNat 1) → LE.le
+                              (τ L p ε)
+                              (HMul.hMul C
+                                (HAdd.hAdd (Real.log (Nat.cast L))
+                                  (Real.log (HDiv.hDiv (OfNat.ofNat 1) ε))))))))
+                        (And
+                          (Eq K κ → Exists
+                            (fun (c : Real) =>
+                            And (LT.lt (OfNat.ofNat 0) c)
+                              (forall (L : Nat) (p : Bool),
+                              LE.le (OfNat.ofNat 8) L → LE.le
+                                (HDiv.hDiv (HMul.hMul c (HPow.hPow (Nat.cast L) (OfNat.ofNat 2)))
+                                  (HPow.hPow (Real.log (Nat.cast L)) (OfNat.ofNat 2)))
+                                (τ L p (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 4))))))
+                          (And
+                            (LT.lt (OfNat.ofNat 0) g → Eq K κ → Exists
+                              (fun (C : Real) =>
+                              And (LT.lt (OfNat.ofNat 0) C)
+                                (forall (L : Nat) (p : Bool),
+                                LE.le (OfNat.ofNat 1) L → (forall (ε : Real),
+                                LT.lt (OfNat.ofNat 0) ε → LT.lt ε (OfNat.ofNat 1) → LE.le
+                                  (τ L p ε)
+                                  (HMul.hMul
+                                    (HMul.hMul C
+                                      (HPow.hPow (HAdd.hAdd (Nat.cast L) (OfNat.ofNat 2)) C))
+                                    (HAdd.hAdd (OfNat.ofNat 1)
+                                      (Real.log (HDiv.hDiv (OfNat.ofNat 1) ε))))))))
+                            (And
+                              (LT.lt (OfNat.ofNat 0) g → LT.lt κ K → Exists
+                                (fun (c : Real) =>
+                                And (LT.lt (OfNat.ofNat 0) c)
+                                  (Exists
+                                    (fun (L₀ : Nat) =>
+                                    forall (L : Nat) (p : Bool),
+                                    LE.le L₀ L → LE.le (Real.exp (HMul.hMul c (Nat.cast L)))
+                                      (τ L p (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 4)))))))
+                              (LT.lt (OfNat.ofNat 0) g → Exists
+                                (fun (C : Real) =>
+                                And (LT.lt (OfNat.ofNat 0) C)
+                                  (forall (L : Nat) (p : Bool),
+                                  LE.le (OfNat.ofNat 3) L → LE.le
+                                    (τ L p (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 4)))
+                                    (Real.exp (HMul.hMul C (Nat.cast L))))))))))))))))))))
+
+axiom propext {a b : Sort 0} : Iff a b → Eq a b
+
+axiom Quot.sound.{u} {α : Sort u} {r : α → α → Sort 0} {a b : α} :
+  r a b → Eq (Quot.mk r a) (Quot.mk r b)
+
+axiom Classical.choice.{u} {α : Sort u} : Nonempty α → α
+
+Checked 43080 declarations with no errors

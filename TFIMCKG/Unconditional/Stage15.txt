@@ -1,0 +1,147 @@
+2026-12-28 · Product trajectory reference and exact partition function
+Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
+Base commit 435256d9109456a9babbb3ca2e08b3603f0f271b
+Mathlib 56a005855ea17e0b0958f73ec801ae140b0a1679
+
+Source SHA-256
+b9c949baefa3e74b123baa879cb974e94cff2fbc85e668834c86bd6fa5cc6b9f  TFIMCKG/Unconditional/Correspondence/Normalization.lean
+7eb098b71445c47d42b8e166ffc0ace2ee18d920d037645c4950661e9b53c90b  TFIMCKG/Unconditional/Correspondence/Reference.lean
+e80540aa3e274726f8ec1b092ad5a4df633e821a92a8a2c42040ec4bc14380ab  TFIMCKG/Unconditional/Correspondence/ReferenceBare.lean
+94e5d7619f4d6c8a612c4b2664f7892c837f679dd1741118ddb7f3329faa6dc8  TFIMCKG/Unconditional/Correspondence/ReferenceLaw.lean
+47804425613591282f2aeb30795e8db0c6d9204f8299741de36bd566c4a8e31e  TFIMCKG/Unconditional/Correspondence/ReferenceSplit.lean
+
+Kernel replay from imports passed
+replaying TFIMCKG.Unconditional.Correspondence.Reference
+replaying TFIMCKG.Unconditional.Correspondence.ReferenceSplit
+replaying TFIMCKG.Unconditional.Correspondence.ReferenceLaw
+replaying TFIMCKG.Unconditional.Correspondence.ReferenceBare
+replaying TFIMCKG.Unconditional.Correspondence.Normalization
+
+'TFIMCKG.rodReference_isProbability' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.rodBareLaw_isProbability' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.rodReference_map_rightRead' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.rodReference_map_curry' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.rodBareLaw_eq_poissonBridge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.rodReference_eq_pi' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.rodMeasure_eq_productGibbsWeight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.rodMeasure_map_curry_eq_productGibbsWeight' depends on axioms: [propext, Classical.choice, Quot.sound]
+TFIMCKG.rodReference_eq_pi (V : Type) [Fintype V] [DecidableEq V] [Nonempty V] [MeasurableSpace V]
+  [MeasurableSingletonClass V] (g : ℝ≥0) :
+  Measure.map (orderedWorldlineRealRead ∘ rodRightPath) (orderedUniformPoissonWorldline V g) =
+    Measure.map (⇑(MeasurableEquiv.curry V (↑OrderedUnitWorldlineTime) Bool).symm) (Measure.pi fun x => rodBareLaw g)
+TFIMCKG.rodMeasure_eq_productGibbsWeight {L : ℕ} (b : Boundary) (K : ℝ) (g : ℝ≥0) (hL : 0 < L) :
+  rodMeasure L b K g =
+    orderedNormalizedGibbsWeight
+      (Measure.map (⇑(MeasurableEquiv.curry (Site L) (↑OrderedUnitWorldlineTime) Bool).symm)
+        (Measure.pi fun x => rodBareLaw g))
+      (orderedRationalWorldlineEnergy spinSpatialSrc spinSpatialDst Empty.elim K Empty.elim ∘
+        orderedWorldlineRationalFromReal)
+TFIMCKG.rodMeasure_map_curry_eq_productGibbsWeight {L : ℕ} (b : Boundary) (K : ℝ) (g : ℝ≥0) (hL : 0 < L) :
+  Measure.map (⇑(MeasurableEquiv.curry (Site L) (↑OrderedUnitWorldlineTime) Bool)) (rodMeasure L b K g) =
+    orderedNormalizedGibbsWeight (Measure.pi fun x => rodBareLaw g)
+      ((orderedRationalWorldlineEnergy spinSpatialSrc spinSpatialDst Empty.elim K Empty.elim ∘
+          orderedWorldlineRationalFromReal) ∘
+        ⇑(MeasurableEquiv.curry (Site L) (↑OrderedUnitWorldlineTime) Bool).symm)
+TFIMCKG.integral_exp_rodAction {L : ℕ} (b : Boundary) (K : ℝ) (g : ℝ≥0) (hL : 0 < L) (hg : 0 < ↑g) :
+  ∫ (w : OrderedPoissonWorldlineSample (Site L)),
+      Real.exp (rodAction L b K w) ∂orderedUniformPoissonWorldline (Site L) g =
+    (NormedSpace.exp (-hamiltonian L b K ↑g)).trace.re / (2 * Real.cosh ↑g) ^ L ^ 2
+TFIMCKG.integral_exp_rodRightAction {L : ℕ} (b : Boundary) (K : ℝ) (g : ℝ≥0) (hL : 0 < L) (hg : 0 < ↑g) :
+  ∫ (w : OrderedPoissonWorldlineSample (Site L)),
+      Real.exp
+        (orderedWorldlineSignedEnergy spinSpatialSrc spinSpatialDst Empty.elim K (rodRightPath w)
+          Empty.elim) ∂orderedUniformPoissonWorldline (Site L) g =
+    (NormedSpace.exp (-hamiltonian L b K ↑g)).trace.re / (2 * Real.cosh ↑g) ^ L ^ 2
+TFIMCKG.rodMeasure_eq_rightDensity {L : ℕ} (b : Boundary) (K : ℝ) (g : ℝ≥0) (hL : 0 < L) (hg : 0 < ↑g) :
+  have μ := Measure.map (orderedWorldlineRealRead ∘ rodRightPath) (orderedUniformPoissonWorldline (Site L) g);
+  have A :=
+    orderedRationalWorldlineEnergy spinSpatialSrc spinSpatialDst Empty.elim K Empty.elim ∘
+      orderedWorldlineRationalFromReal;
+  rodMeasure L b K g =
+    μ.withDensity fun ω =>
+      ENNReal.ofReal
+        (Real.exp (A ω) / ((NormedSpace.exp (-hamiltonian L b K ↑g)).trace.re / (2 * Real.cosh ↑g) ^ L ^ 2))
+'TFIMCKG.partitionFunction_graphTFIM_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.graphTFIM_spinSpatial_eq_hamiltonian' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.orderedUniformPoissonWorldline_integral_exp_energy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.integral_exp_rodAction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.integral_exp_rodRightAction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.rodMeasure_eq_rightDensity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.check_rodMarkedMeasure_density' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.check_normalizer_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Current main.tex SHA-256 52301cae55da1ee324cee5227bfa934dfc01f7de88586ad0e56f35452ca9f0de
+Lines 1381–1390, p. 29. Independent statement and proof checks · PASS
+Reviewer ghs · Reference, ReferenceBare, ReferenceLaw, ReferenceSplit
+The one-site law draws a uniform sign and rate-g Poisson marks independently,
+conditions on even total count, then reads the parity through the observation
+time. The reference across sites is the exact product of these bridge laws
+including t=1. The proof works on the product sigma algebra for all g ≥ 0.
+Reviewer gross · Normalization
+Two mesh limits share a transfer factor. Its cancellation yields the absolute
+trace divisor in the trajectory weight. Four independent examples verify
+the complex trace formula, the case K=0, positivity, and the physical density.
+Both boundaries, all positive L, all real K, and positive g.
+
+Reviewed source and theorem fingerprints
+
+name	module	kind	ABISHA256	axioms
+TFIMCKG.rodReference_isProbability	TFIMCKG.Unconditional.Correspondence.ReferenceBare	theorem	9cfe87df96f09849ae006bcc7d663d164f83be1240745e2e26f6b8bc63d7a996	propext,Classical.choice,Quot.sound
+TFIMCKG.rodBareLaw	TFIMCKG.Unconditional.Correspondence.ReferenceBare	def	6fe850d995b0077945aaeb43a1256c4e97aa71025ea27f093d2deed4e21c453a	propext,Classical.choice,Quot.sound
+TFIMCKG.rodBareRead_measurable	TFIMCKG.Unconditional.Correspondence.ReferenceBare	theorem	f098adae12b853b431d4b2c2eff52af6d2f1fc4c90da3cdb531d3528ddc17f93	propext,Classical.choice,Quot.sound
+TFIMCKG.rodBareLaw_isProbability	TFIMCKG.Unconditional.Correspondence.ReferenceBare	theorem	b2748ea95a3210c43d36a442c24e4a6859fb2d44c8270f054d6f526187d4f2e9	propext,Classical.choice,Quot.sound
+TFIMCKG.rodReference_ae_avoids	TFIMCKG.Unconditional.Correspondence.ReferenceLaw	theorem	b0fe8e6e7d48ef0e213b3df9d7a3cf37eda28061fb61cbc6bab92204c3ff8ce7	propext,Classical.choice,Quot.sound
+TFIMCKG.rodReferenceRead_measurable	TFIMCKG.Unconditional.Correspondence.ReferenceLaw	theorem	b88289fd345d52aeba2ce20bc6ea378b1eb963f67646b42bcce16fa1075ea3b9	propext,Classical.choice,Quot.sound
+TFIMCKG.rodReference_map_rightRead	TFIMCKG.Unconditional.Correspondence.ReferenceLaw	theorem	058a635e4b69f79e2ce6bb704bf9b70286992194285e20124957dba8b3f3ae77	propext,Classical.choice,Quot.sound
+TFIMCKG.rodBareLaw_eq_strict	TFIMCKG.Unconditional.Correspondence.ReferenceLaw	theorem	72226b0770a8fa728a6be09802267ec43e9d75316f41c3f0926febe875f3b6b2	propext,Classical.choice,Quot.sound
+TFIMCKG.rodReference_map_curry	TFIMCKG.Unconditional.Correspondence.ReferenceSplit	theorem	6759c58017991e84b24b4901a093525810b61fb563260290d603a9263b098962	propext,Classical.choice,Quot.sound
+TFIMCKG.rodBareLaw_eq_poissonBridge	TFIMCKG.Unconditional.Correspondence.Reference	theorem	01f0829d3f00b37c5e354d75c2ad5e0a86c37d2f875ba622c2e8f01fe0257d25	propext,Classical.choice,Quot.sound
+TFIMCKG.rodReference_eq_pi	TFIMCKG.Unconditional.Correspondence.Reference	theorem	b8fac8b880729e10896372333672d91bf0dd267d062d37803e039371c9c971e8	propext,Classical.choice,Quot.sound
+TFIMCKG.rodMeasure_eq_productGibbsWeight	TFIMCKG.Unconditional.Correspondence.Reference	theorem	2b1e69e403321a32b735ecb792c72568756d7c1bbd1761342446de988e207cbf	propext,Classical.choice,Quot.sound
+TFIMCKG.rodMeasure_map_curry_eq_productGibbsWeight	TFIMCKG.Unconditional.Correspondence.Reference	theorem	33d3ac1c66697e309ec65e9ff3a694c4214c8f15e91562cb81d4e5236e8fd35a	propext,Classical.choice,Quot.sound
+
+name	headerSHA256	bodySHA256
+TFIMCKG.rodReference_isProbability	6a8a852cece6b9eb7c71d36be3690d7729689a62354a760105718729cc24a131	1ce0d50fea85bf1322e96e96a528dc58552321018698595ffcb6de1c88f62bdb
+TFIMCKG.rodBareLaw	4c81325625daaacf22a35bbb48e7032fffbe798a4b19ca161f4271e14a04f37a	243bbdf85958f1c4cb10ef9af2e597c72f490b3ebce02be4cf5c7be3b15c5f65
+TFIMCKG.rodBareRead_measurable	42f6cf9e05dad3476c23e485e1c9a7ff05350d7689e4a357b791bebdff234fcb	90dc14158f701aa77f60b0e6bb78b403e8b5407c508ae9619c72d5e833b4a4b5
+TFIMCKG.rodBareLaw_isProbability	84e31eddd8b763b8c740a04d6113187c6f51d678caa7705e71e1b7457830cc3b	fde2e8d87b3e841cf3a10869dc9d488b749354f577b64c8d8ea5d5e73466d127
+TFIMCKG.rodReference_ae_avoids	ea6295f50851f706b063a1fb1ead27709202e292ac4ae496acd0fa9b94e4587f	af3d89e37f934b9cfd1460d335d864b8e241037f7c009b7487a3d29cec1c3ef8
+TFIMCKG.rodReferenceRead_measurable	b26de56fe684df0b813d9606a05c30568ec8baceed8538ada4214bb4531df8f1	2696a5a7449bc7ccfca9e5ba75d66d05d523dc503118239b2784ad6781708a9e
+TFIMCKG.rodReference_map_rightRead	983d2c97242a721ffa67791f2d4cae2f604b05df7bb83170892e81f1fa6811aa	f9ceee77c5906dc801c986bc8237ccb545c28ea0e418a0aad7dbd64310f74ff7
+TFIMCKG.rodBareLaw_eq_strict	75a43072398b01214206fc0d2af9e33d5e359a75d09f8b3c6c503953b543e20f	0e18d5d0720cb7fc639c6e1c0896ba5c01280cbc41eb58027e898b771a5d3385
+private.TFIMCKG.Unconditional.Correspondence.ReferenceSplit.siteEvent	236a04ef75ffb6b452f8d04d165d19750449f279ca10c2fe9e999d6d578dd58a	c998250abdb8966dbe66f6384bb93e60ef90b899de8448ba3a38b2af2baa4489
+private.TFIMCKG.Unconditional.Correspondence.ReferenceSplit.siteEvent_measurable	e4f59970dd5e834c7fd50f79536974aa2eb12627e0a9d01695f7ef2ea30a2b47	d7958f2f6fccfec1408ee0e20c42dccb642c4bdd546984d928b158d34b008f74
+private.TFIMCKG.Unconditional.Correspondence.ReferenceSplit.siteEvent_relabel	ab33b2be422f8e5175d9a5da4153641177edf00c9add3738529aa2ec788e5274	c84e074236ffe23071eee5856f8cf58aa4791849a0bd095f1b1a6fcae34670a9
+private.TFIMCKG.Unconditional.Correspondence.ReferenceSplit.siteEvent_split	a698f65105430e479da7a7c714b8c9a381094466ec8a1495fc8ff53465001d82	30fb770b54d4a81761002b8d75df0be50105ec2cc74540050e71c9810966e4ec
+private.TFIMCKG.Unconditional.Correspondence.ReferenceSplit.siteEvent_unit	1a0a6d5b09e269ec2a846c0259b8efc46b2de1654cc914036776325703a14c68	f371b038d56d2951a53287cbcbdbc3aef7895bb88250d1a8cb7d4337b3feebe3
+private.TFIMCKG.Unconditional.Correspondence.ReferenceSplit.siteEvent_pi	4368476766074b9eb1ae11be180a2ddb87b01634737e8373395b3a8ebcb8b0b5	3e97c70cd43fd308cb5a51d76a992a3a0296df2f5bfd7d11cb214d8eedf05cc2
+TFIMCKG.rodReference_map_curry	3b167c209dccf5282a6e3314ecf39cfd3c82585876294ba328c062cd3dcc233a	db949ee7216c1e0da6408ccf0ee1f761dfa1411b753e6c00adae56aa208d3083
+TFIMCKG.rodBareLaw_eq_poissonBridge	df8381106d2f4707a31ddeb18328d9f7b5dfcd7209427da6d959fd79548cdade	7b3fbf1da485fba424b9529de59daac9dd426f8061d0f5c4cf11e2a08ee41218
+TFIMCKG.rodReference_eq_pi	2243d54b624d9822d30f59a88fc12e8b681a275bc1f74d64da78f6a612cbf81e	1e6793e812657040f449fbdcc6ecf043ec9ce2e6e6d66c61c1bced28d96151c8
+TFIMCKG.rodMeasure_eq_productGibbsWeight	2f8c63eac0e7151b6f7604b90c61b8d6d0a94047b0c70a78853dc7a69b354179	30d45891e8e951c49eb4cfacd4f05a309212a4c06f7c8577335b3f84fc164154
+TFIMCKG.rodMeasure_map_curry_eq_productGibbsWeight	8fc0bcf7babbd3f259f458bff4f981c0d1d0ff331a971b566105c019555ef4d5	dbd1d585851bc6a6e8a553336a9dac19850d6826ea3073c7cf4c2194d5569ef2
+
+TFIMCKG.partitionFunction_graphTFIM_zero TFIMCKG.Unconditional.Correspondence.Normalization 4876 da0a32d36129d62a060a0801b664daa5df7caf9fe752a42ab0502905db65b26c propext,Classical.choice,Quot.sound
+TFIMCKG.orderedUniformPoissonWorldline_integral_exp_energy TFIMCKG.Unconditional.Correspondence.Normalization 10919 682ae68f5e742be31114c45077db6627e80682795d12bf8c85f961c670b0e4bc propext,Classical.choice,Quot.sound
+TFIMCKG.graphTFIM_spinSpatial_eq_hamiltonian TFIMCKG.Unconditional.Correspondence.Normalization 2617 10cc4239a05c286d4e4b3e36c27ba694b6a36f423399215fdd0656da6d54ceac propext,Classical.choice,Quot.sound
+TFIMCKG.integral_exp_rodAction TFIMCKG.Unconditional.Correspondence.Normalization 19427 ed9ee5eaa42d914cab0dd49a837fcff085f2daac782674d2ff91a128f0442cbd propext,Classical.choice,Quot.sound
+TFIMCKG.integral_exp_rodRightAction TFIMCKG.Unconditional.Correspondence.Normalization 21591 8b627d3a079e74ececa76d9cabd8cd9594f56507691ba8e60104ec659f13820f propext,Classical.choice,Quot.sound
+TFIMCKG.rodMeasure_eq_rightDensity TFIMCKG.Unconditional.Correspondence.Normalization 29411 58c36f069a5bf08ec5321163fe5d87ed5c0b62668f86185b8c0aea96d4d0b2c8 propext,Classical.choice,Quot.sound
+Passed the three-axiom check for 6 noninternal names in the Normalization module.
+module declarations: ['TFIMCKG.graphTFIM_spinSpatial_eq_hamiltonian', 'TFIMCKG.integral_exp_rodAction', 'TFIMCKG.integral_exp_rodRightAction', 'TFIMCKG.orderedUniformPoissonWorldline_integral_exp_energy', 'TFIMCKG.partitionFunction_graphTFIM_zero', 'TFIMCKG.rodMeasure_eq_rightDensity']
+
+name	file	line	header-sha256	body-sha256
+partitionFunction_graphTFIM_zero	Normalization.lean	30	f8f2e3748890e6afa9470f750540a65bf52fa531a180f860ef52a887f37019c2	540abe61b079ccdf6914ed3742b7e6a67abe04279eb7130411025166ffa6f01a
+rodMesh_weight	Normalization.lean	42	0dfc30736c81f654b25f31e90a1953f5cc92c7759032b83d2f59da0474b4e4a7	7982c371c8703ae1844e8622f0fde41181ac57360c3c7b582bdc13440a684a3d
+rodMesh_exp_mean	Normalization.lean	55	4185a171976c18c97e9215bd37cfbd9528fda7d4bd233f869dc9c369fb624211	fff2e642a7e54667a1030de73f6b07e984a45d7558aaa532cae694731c065152
+orderedUniformPoissonWorldline_integral_exp_energy	Normalization.lean	72	298754a33d3ae5d8f13030d8069cb662bf6ef7c7ae187b1207f39abe97a8b910	e479cbda0f792e46a178c2bc1fbab3596ee7603b018e0916f71f3b00c2b54f2b
+graphTFIM_spinSpatial_eq_hamiltonian	Normalization.lean	118	34300a7568f6a9385aa75d5024d1dd8b8393d92d1ffe1b9d6f4d4b8904e243a2	1bcc7dad3d1920f2d5f705c26c8fa378a057b9ae4edf05c253f75ad45746c7bd
+integral_exp_rodAction	Normalization.lean	132	3efd7bbeb0d4e1204708c0e07b89e6ff85352eecc86614c0a2c8a6ad7d5f86e4	d1c37ab958eb2f89449c053331eb21370ce11ea9b91ce58058ddcacec487c918
+integral_exp_rodRightAction	Normalization.lean	143	d42a76aa986e05feec3904b9f6ece0a4fe1fcd4beac7ced5052ebf44f4970595	e67f6388088634163be1153be6a8aaea73a00a0a6dfd7488c26d86a58feb13af
+rodMeasure_eq_rightDensity	Normalization.lean	154	9ed2660f0bbf6285c90b54d84af696177ead91a32c9b07c5f9023612df410ee1	5e06453ea056a3e064f507988b926fa4e2e45a9b90841fb514dc7a37add83c6a
+
+Transitive scan using docs/audits/december/ReleaseClosure.lean.txt restricted to this stage and its new imports
+Stage modules 107, declarations 1355, non-internal 616
+Declarations visited 97677
+Axioms [Quot.sound, Classical.choice, propext]
+CLOSURE SCAN PASSED

@@ -1,0 +1,53 @@
+2026-12-28 · Uniform single-pair entropy derivative
+Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
+Base commit 435256d9109456a9babbb3ca2e08b3603f0f271b
+Mathlib 56a005855ea17e0b0958f73ec801ae140b0a1679
+
+Source SHA-256
+2f8fe52518d711376f9f4ec301abd38f0dc25b0c643458206039124c4b9d4e87  TFIMCKG/Unconditional/CDL/Cauchy.lean
+5dd8b4442aaadc29b85d9b5b8f51573b8d64a755996828b45024edd8bcb6eeaa  TFIMCKG/Unconditional/CDL/Contraction.lean
+6eb8b753468b90e6fdd95a7cb27bf86c0e90cddeb11981362cca7386a3443c6a  TFIMCKG/Unconditional/CDL/Differential.lean
+35495c69ccd9e29c2d3bfb67db4436472246105e5ba08c2d6aad3002f58f64d4  TFIMCKG/Unconditional/CDL/Divided.lean
+92dc5ad43ec73f4a1a2bb4d9db097f5e357aad9eabcab1f9cab7a1d5d616d8bf  TFIMCKG/Unconditional/CDL/Endpoint.lean
+b3d9eb3209f36992219e6428572b8798fab356dded820707282a13b094383f19  TFIMCKG/Unconditional/CDL/Fourier.lean
+c680096786c773965c8124590487779c485b375214a0a277e1c6c40ea78625eb  TFIMCKG/Unconditional/CDL/Kernel.lean
+33d7c13b46c62122e9b554ce6e6dc7208ab06b84f6b7be847fccca15796f2288  TFIMCKG/Unconditional/CDL/LogDerivative.lean
+3e9697f5fd506d533b97cb405c5db368cf1c1d1ae14309c59cfeae8a25d5a20f  TFIMCKG/Unconditional/CDL/Modes.lean
+2aba521d7448c47e55c874e4a68b761aa67c1d51d0f2b8d922e1987442880b91  TFIMCKG/Unconditional/CDL/ModesDerivative.lean
+b44d76c392af5baea0473b0f54ba743117a5200a1e76234fb41215e681c7f994  TFIMCKG/Unconditional/CDL/Pair.lean
+3b4a9fdb8d2cfdd845c8d0e03d10110ab28b051cb754e34ce5bb2771d4c88e0e  TFIMCKG/Unconditional/CDL/SinglePair.lean
+ed04316b40114924d9ece601fbc450fdddc4e01cc84ebc4de128761001ff6343  TFIMCKG/Unconditional/CDL/Symbols.lean
+fc4b79ee53e3979ae0e1645797827d5864b5a5a338222ea32c18fc3f486e86d0  TFIMCKG/Unconditional/CDL/Trial.lean
+
+Kernel replay from imports passed
+replaying TFIMCKG.Unconditional.CDL.Fourier
+replaying TFIMCKG.Unconditional.CDL.Pair
+replaying TFIMCKG.Unconditional.CDL.SinglePair
+replaying TFIMCKG.Unconditional.CDL.Modes
+replaying TFIMCKG.Unconditional.CDL.Kernel
+replaying TFIMCKG.Unconditional.CDL.Contraction
+replaying TFIMCKG.Unconditional.CDL.Divided
+replaying TFIMCKG.Unconditional.CDL.LogDerivative
+replaying TFIMCKG.Unconditional.CDL.Trial
+replaying TFIMCKG.Unconditional.CDL.ModesDerivative
+replaying TFIMCKG.Unconditional.CDL.Cauchy
+replaying TFIMCKG.Unconditional.CDL.Symbols
+replaying TFIMCKG.Unconditional.CDL.Endpoint
+replaying TFIMCKG.Unconditional.CDL.Differential
+
+TFIMCKG.entropyFlowCDLSinglePairBound_exists : ∃ c, 0 ≤ c ∧ EntropyFlowCDLSinglePairBound c
+'TFIMCKG.entropyFlowCDLSinglePairBound_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.CDL.kernel_factorization' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.CDL.contraction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.CDL.logD_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.CDL.RootMode.refD_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.CDL.pairTerm_re' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.CDL.pairTerm_full' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.CDL.signal_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.entropyFlowEntropyAmbient_hasFDerivAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Transitive scan using docs/audits/december/ReleaseClosure.lean.txt restricted to this stage and its new imports
+Stage modules 14, declarations 231, non-internal 113
+Declarations visited 57379
+Axioms [Quot.sound, Classical.choice, propext]
+CLOSURE SCAN PASSED

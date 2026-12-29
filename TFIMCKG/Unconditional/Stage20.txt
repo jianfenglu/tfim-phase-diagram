@@ -1,0 +1,276 @@
+2026-12-28 · Stage 20 · An explicit statement of the five square-lattice bounds
+Remaining for the square at EX1, EX2, BG_DISCHARGE, DSS_DISCHARGE, ORD_BG,
+GHS, SLOW_CRIT, SLOW_ORD, K1–K9, K4Prime and the five-bound assembly — 0.
+
+Base commit 435256d9109456a9babbb3ca2e08b3603f0f271b
+Stage 19 Git tree e6e866f04b703ec7ccf84d3b1fd9868bcc75029a
+Lean 4.35.0, eb6cafb7290e8bd5f2937522d8d804f58f02bafc
+Mathlib 56a005855ea17e0b0958f73ec801ae140b0a1679
+main.tex SHA-256 52301cae55da1ee324cee5227bfa934dfc01f7de88586ad0e56f35452ca9f0de
+Sources.sha256 SHA-256 2366ca74f314c1d10f0b46885a0cbdcc885163e2ff1d4acf2587cfb60ae1ecee
+
+What to inspect
+
+    def TFIMCKG.Reader.paper : Prop := ...
+    theorem TFIMCKG.Reader.explicitSquare : TFIMCKG.Reader.paper
+
+The second declaration has no universe parameters, explicit or implicit
+arguments or hypotheses. The first is an exposed definition. Its value is
+the entire proposition, including the quantifiers on K, g, the side length,
+the boundary flag and accuracy. Read MathlibStatement.lean.txt, lines 27–108.
+Only Init and six mathlib modules appear in its list of direct imports.
+The proof in Explicit.lean.txt imports this statement and the Stage 19
+reader theorem, which uses the production theorem TFIMCKG.tfim_mixing_2d.
+The complete proof and all transitive dependencies are present in the export.
+
+Review
+
+Independent Codex reviewer, gross. Verdict PASS on the elaborated statement,
+the proof and integration. A separate build reproduced all nine public,
+private and server object files of the three modules byte for byte. The
+reviewer compared the source and printed formulas with the current TeX and
+the compiled PDF. The manuscript comparison is a mathematical
+review. Lean and the other checkers verify the formal proof.
+
+Theorem 1.1, p. 4, lines 207–215. The five estimates on lines 99–108 of
+MathlibStatement.lean.txt use one constant per inequality at fixed K and g,
+uniform in volume, tolerance and boundary. The critical lower bound includes
+zero transverse field and starts at side eight. Both variable-accuracy
+bounds use the full open unit interval. The critical upper bound includes
+the small periodic squares. The last upper bound holds for all K ≥ 0,
+g > 0 and L ≥ 3. It therefore includes the ordered case.
+
+Pages 9–10 and 13–14, lines 425–451 and 579–600. Each unordered bond
+appears once. Spin true has Z eigenvalue +1. All three Pauli updates have
+unit weight. The Hamiltonian uses dimensionless K and g. The Gaussian
+Fourier transform, frequency shift, coherent correction, commutator and
+dissipator give a unique continuous complex-linear map on all matrices.
+The proof compares the action pointwise at both boundaries. It uses the
+exponential of that same map with the extensive clock.
+
+Pages 13–15, including lines 549–553. The state space includes singular
+positive semidefinite matrices of trace one. The error is half the real
+trace of the positive square root of A†A. The maximum over states and
+minimum qualifying nonnegative time are attained at the physical sizes
+and tolerances. The centered free-box limit precedes the limit as the
+positive longitudinal field decreases to zero. Both limits are proved
+to exist. The ordered set has a member and a positive greatest lower
+bound. There is no assumption of mixing, convergence or a positive rate.
+
+Isolation and fingerprints
+
+The statement was elaborated with no TFIM directories on the Lean search
+path. An independent probe loading Lean and the isolated statement found
+zero project modules among 5,213 modules. The sole public non-internal
+declaration in the statement module is paper. Of its 239 distinct direct
+constants after masking proof subterms, 60 are from Init and 179 from
+Mathlib. The reviewer also inspected the unmasked references and generated
+auxiliaries. These fingerprints from the review driver distinguish the
+definition value from the type of its proof.
+
+03c5cf7e797fef7abccaa826f56312155e43bcaccd63ba5fc11fabfa1b3d8c3e
+    Canonical kind, levels, type and value of TFIMCKG.Reader.paper
+8005837b30245e7ed5172451728aaea448a9f590172cb8d8d369ea8a23948929
+    Canonical value alone, UTF-8 driver representation
+6e46b5c3dec63886fa67da65fb75b7a313ed740510cdcbf253c56ad30d6f44d3
+    Canonical kind, levels and type of TFIMCKG.Reader.explicitSquare
+458e930860ee66f7fd6244523997e7f140caa4d84f805887aa38583ffce75597
+    Source proof body of TFIMCKG.Reader.explicitSquare
+
+Supplementary file SHA-256 values
+1e797421232af02b604e883b3c365d07ed5e9133143592e22f328b1db4d510dd  MathlibStatement.lean.txt
+8dda59ca710c02bc2b9e32d5ea8aa6a7ab003bf6b88066959d162726b299bbc1  Explicit.lean.txt
+dd58c27a61264957fd36b465e75d018063ee5aa449f55d182fbfc62ee9330532  ExplicitTests.lean.txt
+5bc3826760dabb42c57bdd06d03ba5486125ff6db57160c6e0a007df591ca6d7  statement.py
+c43a4d7db0a8ea5428025c300ab301ebbe4ba184bb794798f08227ace476b69c  compare_roots.py
+c2dc38a84d51b478d73f55c0493bfdfb8f433cf3620b0d86c3033dcc2b17dbe1  NanodaPaper.txt
+afd9d7c6d9a00fb6f35076218adb65d2a0b8e1097921b80e9c80e16b931c61c5  PaperDiff.lean.txt
+df1305558c88702d476d6a086bc0614dc117ca11750beacab3c8debae17ba71b  sensitivity.py
+
+Reproduce from the checkout root, using two new output directories
+
+    python3 -B TFIMCKG/Unconditional/statement.py --fresh --out explicit-proof
+    python3 -B TFIMCKG/Unconditional/statement.py --reader-first --out reader-proof
+
+The driver checks pinning before elaboration. It builds the proof files
+in a temporary directory and tests both direct application without any
+arguments and the existence of an initial state at distance greater than
+one quarter at the critical side length eight, for either boundary and
+every nonnegative transverse field. Both tests passed. Kernel replay
+covered MathlibStatement, Manuscript and Explicit separately. The direct
+run additionally replayed Explicit with all imports from an empty environment.
+
+The driver verifies the literal final theorem type in the export and
+requires the definition of paper to have type Prop. It requires the reader,
+the production theorem and the new theorem. All theorem proofs are present.
+Only propext, Classical.choice and Quot.sound are permitted. No extra axiom
+or new external mathematical input is used.
+
+Exports and replay
+
+Independent mathlib-only proposition including its dependencies
+257,168,920 bytes
+SHA-256 a28c1e159f9ea357bcd8259c4b440bd83e10589bc99cf1760f5b2d51a5974b8c
+Lean accepted this export. Lean4Lean checked 41,144 declarations.
+Nanoda checked 43,080 declarations with no errors. The cached and
+source-built dependency runs produced identical proposition exports and
+identical printed definitions. See NanodaPaper.txt.
+
+Complete direct proof, with the entire independent export as a byte prefix
+1,198,658,829 bytes
+SHA-256 b44d4c83d7a1de9f4625c880aad87f175f096034711500dd9880b174e6b0e945
+
+Complete proof in reader-first order with cached dependencies
+1,198,571,151 bytes
+SHA-256 26ce3f31a3a1502d6a62dfc61de80ceefe4dff3514c84925586d5ff42c0373ba
+
+Complete proof in reader-first order with dependencies built from source
+1,198,571,151 bytes
+SHA-256 4e3b7f21170e8f2cf5eee52f395a7f77733933da830856b10e2744b9e8da1bcc
+
+Each reader-first export begins with all the bytes of its Stage 19 reader
+export. The cached version extends that file by 1,847,841 bytes containing
+four additional definitions and 45 additional theorems. This ordering
+permits storage of just the additional bytes alongside the reader proof.
+The full file is checked as one unit.
+
+On the complete proof, both export orders passed all three checkers.
+
+    leanchecker --from-export Square.ndjson
+    Lean default kernel accepts the solution
+
+    nanoda_bin check.json
+    Checked 98327 declarations with no errors
+
+    lean4lean --import Square.ndjson
+    checked 95696 declarations
+
+There are 95,699 declaration blocks including four quotient names.
+Lean4Lean counts the quotient package once. Nanoda counts 1,382
+constructors and 1,246 recursors in addition to the blocks. In particular,
+95,696 + 3 + 1,382 + 1,246 = 98,327. Both cover the complete file.
+
+An initial Nanoda 0.4.19 run failed in pretty_printer while rendering
+the dependent local definitions with proof display disabled. The driver
+uses full printing for the independent proposition. On the complete proof
+it requests the two theorem signatures. Printing the definition with proof
+details enabled also succeeded on the unchanged full export. Neither the
+proof bytes nor the axiom policy changed.
+
+Comparing the two orders
+
+    python3 -B TFIMCKG/Unconditional/compare_roots.py --alpha explicit-proof/Square.ndjson reader-proof/Square.ndjson
+
+This supplementary comparison resolves name, universe and expression
+indices. It hashes expressions from the leaves and compares the resulting
+declaration blocks by name. It checks the fields of mutual inductive
+blocks, constructors, recursors and computation rules. It preserves de
+Bruijn indices, binder domains, bodies, values, universe arguments and
+constant names. Both exports have 21,371,560 expression records.
+
+With binder labels alone ignored the digests differ
+31d5be491d37120b7e168340790a916d9910e9c0bb446e6fdf5b74293856e87d
+54c0198b33728ed46f81d245a07ae5f389cc4e2e4bd50239b41f2e4a5d83d9cb
+Different blocks 67 {('thm', 'value'): 36, ('def', 'type,value'): 5, ('thm', 'type'): 12, ('thm', 'type,value'): 12, ('def', 'value'): 2}
+
+These four types and values already agree with binder information retained
+TFIMCKG.Reader.explicitSquare type 7513e16c4022ef468472f4b557a1cae2786f5b3d64cf3017aeebded565bf5d6d value 91ddb05835fd7fca8780e8324aef1e72872552fddaf379199a891e2d092732d7
+TFIMCKG.Reader.paper type 04d793b3a3ad768332dc68ef20aeedb6a6c07b6e68da139f7db63b2fb53ed832 value 165248ee801ea23c2839f830959d1c0961345b6a6efa823b2450971dc11aa229
+TFIMCKG.Reader.square type 3bdb564c93ab9161de01e16283bd493edb8598110ae3593c52e217f47020ce5e value 93bf74ca1ad601e09bfb49358c169117e726aab7e4908f38816c5c7fa2aa2527
+TFIMCKG.tfim_mixing_2d type d8dcbbb42762ea186beffe8c2f792a2994bb9753200c99a69474738e150103ac value 383591df891d6b1e3c6383ddebab3ecfb1ff682428373a194d6b127cff0e3084
+
+Of the 67 affected blocks, 60 are theorems and seven are definitions.
+The default comparison reports each of the differences.
+Lean.Expr.eqv ignores binder names and binder annotations. LeanExport uses
+that equality for its expression table. With --alpha the comparison also
+omits binderInfo on lambdas and universal quantifiers. All 95,699 blocks
+match under that convention. The resulting manifest SHA-256 is
+1c8d435f41a1530331886dd68dcf7cfd1d48dcea8573346b8a96bc3c09cdc963
+
+The two reader-first builds compared separately in declaration order
+Following declaration _private.Mathlib.Analysis.Calculus.ContDiff.FaaDiBruno.0.faaDiBruno_aux2.match_1_1 renamed binders 4
+Following declaration _private.Mathlib.Analysis.Calculus.ContDiff.FaaDiBruno.0.faaDiBruno_aux2 renamed binders 2
+Name table sizes 628080 628080
+Declaration records {'inductive': 1244, 'def': 17322, 'thm': 77068, 'axiom': 3, 'quot': 4, 'opaque': 58}
+Binder name differences {'forallE': 2, 'lam': 4}
+PASS. Declaration contents, expression indices and proof terms agree modulo binder names.
+
+Tests
+
+The source checks rejected changes to each of six pinned driver inputs, a
+changed production theorem file and an unexpected additional module.
+The export guard rejected 13 altered sample traces and three bad prefixes.
+The order comparison rejected 41 negative controls in its default mode.
+The --alpha variant was tested on 39 changes, accepting only the two
+binderInfo changes. The portable reassembly rejected seven altered inputs
+including a changed continuation with recomputed local checksums.
+
+To test the actual mathematical expression behind the theorem name, run
+
+    python3 -B TFIMCKG/Unconditional/sensitivity.py
+
+The script first checks that the proposition is reproducible. For each
+temporary variant it changes one feature of the original formula and
+requires the resulting proposition to compile in isolation. PaperDiff reads
+all three object parts, including the private data. It checks the exact
+name in the theorem type and compares the definition values using
+Lean.Expr.eqv. In two cases the original compiled proof is also replayed
+against the new definition. Only a kernel type mismatch in the actual
+theorem counts as a rejection in this test.
+
+Original definition and proof accepted.
+Line 52, exchange sign. New proposition compiled and differed.
+Line 43, boundary selection. New proposition compiled and differed.
+Line 53, transverse sign. New proposition compiled and differed.
+Line 58, longitudinal field sign. New proposition compiled and differed.
+Line 61, order of limits. New proposition compiled and differed.
+Kernel rejected the unchanged proof at order of limits
+Line 62, threshold strictness. New proposition compiled and differed.
+Line 75, Fourier prefactor. New proposition compiled and differed.
+Line 73, Gaussian shift. New proposition compiled and differed.
+Line 82, coherent sign. New proposition compiled and differed.
+Line 92, initial states. New proposition compiled and differed.
+Line 94, half norm. New proposition compiled and differed.
+Line 95, accuracy endpoint. New proposition compiled and differed.
+Line 99, disordered field range. New proposition compiled and differed.
+Line 101, critical size cutoff. New proposition compiled and differed.
+Kernel rejected the unchanged proof at critical size cutoff
+Line 104, critical polynomial. New proposition compiled and differed.
+Line 105, ordered phase strictness. New proposition compiled and differed.
+Line 107, exponential size cutoff. New proposition compiled and differed.
+Line 93, clock speed. New proposition compiled and differed.
+Original definition and proof accepted.
+TRANSCRIPTION CONTROLS PASSED 18
+
+These tests detect different expressions. They do not prove the alternatives
+false. A separate exploratory run re-elaborated the source proof against
+the 18 alternatives. For 16, the first diagnostic was a type mismatch or
+failed reflexivity. For the Fourier prefactor and Gaussian shift it was
+a timeout. Two additional replays on altered formulas were stopped for
+memory use, one with a reversed exchange sign and the other with a
+modified Fourier prefactor. Neither the timeouts nor the stopped runs
+count as kernel rejections. The original proof passed in every mode.
+
+The alternate run uses the dependencies built from source in Stage 19.
+That clean build compiled 2,445 production modules, 4,064 dependencies
+and nine standalone proofs. The ordinary and extended audit logs each
+matched the corresponding run with cached dependencies byte for byte.
+The Stage 19 reader and library certificates also passed from an unpacked
+offline kit in an empty home directory with only Python and a stock Lean
+4.35.0 distribution on PATH. Stage 20 changes no production module, frozen
+interface or package pin.
+
+Scope and outstanding work
+
+Nine theorems under Drafts and the K7 definition are sealed. There are
+zero unfinished bodies, unregistered holes or production imports of the
+standalone proofs. No new seal, pending author ruling or erratum candidate
+arose in this stage. K4Prime, K5, K6, K8 and K9 retain their original
+conditional signatures. Their required inputs are supplied by proofs.
+No literature premise remains in the five-bound result.
+
+The verification concerns the two-dimensional conclusions of Theorem 1.1
+for the free and periodic square. It makes no claim about higher dimensions,
+the general strong LPPL theorem, the exact critical exponent or a line-by-line
+certification of the arguments in every appendix. See docs/CURRENT-2D.md
+and the Stage 19 record for the model identifications and full library audit.

@@ -1,0 +1,480 @@
+module
+
+public import TFIMCKG.Unconditional.All
+public import TFIMCKG.DisorderedSusceptibilityWorldlineRegistration
+public import TFIMCKG.NewResults.Rods.Complex
+import Mathlib.MeasureTheory.Function.ConditionalExpectation.Real
+
+/-!
+Independent specification checks. This temporary audit imports only production
+sources. No example serves as a lemma in the development.
+-/
+open TFIMCKG TFIMCKG.Mixing Filter MeasureTheory
+open scoped Matrix MatrixOrder Matrix.Norms.L2Operator ComplexOrder Topology
+
+-- Compare the five clauses with the infimum of worst-case half trace distance.
+example (K g : ℝ) (hg : 0 ≤ g) (hK : 0 ≤ K) :
+    (0 < g → K < tfimThermalCriticalCoupling g →
+      ∃ C : ℝ, 0 < C ∧ ∀ b : Boundary, ∀ L : ℕ, 0 < L → ∀ ε : ℝ, ε ∈ Set.Ioo (0 : ℝ) 1 →
+        sInf {t : ℝ | 0 ≤ t ∧ sSup (distances L b K g t) ≤ ε} ≤
+          C * (Real.log L + Real.log (1 / ε))) ∧
+    (K = tfimThermalCriticalCoupling g →
+      ∃ c : ℝ, 0 < c ∧ ∀ b : Boundary, ∀ L : ℕ, 8 ≤ L →
+        c * (L : ℝ)^2 / (Real.log L)^2 ≤
+          sInf {t : ℝ | 0 ≤ t ∧ sSup (distances L b K g t) ≤ 1/4}) ∧
+    (0 < g → K = tfimThermalCriticalCoupling g →
+      ∃ C : ℝ, 0 < C ∧ ∀ b : Boundary, ∀ L : ℕ, 0 < L → ∀ ε : ℝ, ε ∈ Set.Ioo (0 : ℝ) 1 →
+        sInf {t : ℝ | 0 ≤ t ∧ sSup (distances L b K g t) ≤ ε} ≤
+          C * ((L : ℝ) + 2)^C * (1 + Real.log (1/ε))) ∧
+    (0 < g → tfimThermalCriticalCoupling g < K →
+      ∃ c : ℝ, 0 < c ∧ ∃ N : ℕ, ∀ b : Boundary, ∀ L : ℕ, N ≤ L →
+        Real.exp (c * L) ≤ sInf {t : ℝ | 0 ≤ t ∧ sSup (distances L b K g t) ≤ 1/4}) ∧
+    (0 < g → tfimThermalCriticalCoupling g < K →
+      ∃ C : ℝ, 0 < C ∧ ∀ b : Boundary, ∀ L : ℕ, 3 ≤ L →
+        sInf {t : ℝ | 0 ≤ t ∧ sSup (distances L b K g t) ≤ 1/4} ≤ Real.exp (C * L)) := by
+  obtain ⟨D, CL, CU, OL, OU⟩ := tfim_mixing_2d
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · intro hp hs
+    obtain ⟨C,hC,h⟩ := D K g hK hp hs
+    exact ⟨C,hC,fun b L hL ε hε => by
+      rw [← mixingTime_eq_inf_sup]
+      exact h L b hL ε hε.1 hε.2⟩
+  · rintro rfl
+    obtain ⟨c,hc,h⟩ := CL g hg
+    exact ⟨c,hc,fun b L hL => by
+      rw [← mixingTime_eq_inf_sup]
+      exact h L b hL⟩
+  · rintro hp rfl
+    obtain ⟨C,hC,h⟩ := CU g hp
+    exact ⟨C,hC,fun b L hL ε hε => by
+      rw [← mixingTime_eq_inf_sup]
+      exact h L b hL ε hε.1 hε.2⟩
+  · intro hp ho
+    obtain ⟨c,hc,N,h⟩ := OL K g hp ho
+    exact ⟨c,hc,N,fun b L hL => by
+      rw [← mixingTime_eq_inf_sup]
+      exact h L b hL⟩
+  · intro hp _
+    obtain ⟨C,hC,h⟩ := OU K g hK hp
+    exact ⟨C,hC,fun b L hL => by
+      rw [← mixingTime_eq_inf_sup]
+      exact h L b hL⟩
+
+example :
+    ∃ c : ℝ, 0 < c ∧ ∀ (L : ℕ) (b : Boundary), 8 ≤ L →
+      c * (L : ℝ)^2 / (Real.log L)^2 ≤
+        mixingTime L b (tfimThermalCriticalCoupling 0) 0 (1/4) := tfim_mixing_2d.2.1 0 le_rfl
+
+example (g : ℝ) (hg : 0 < g) :
+    ∃ C : ℝ, 0 < C ∧ ∀ L ∈ ({1, 2} : Finset ℕ), ∀ ε : ℝ, 0 < ε → ε < 1 →
+      mixingTime L .periodic (tfimThermalCriticalCoupling g) g ε ≤
+        C * ((L : ℝ) + 2)^C * (1 + Real.log (1 / ε)) := by
+  obtain ⟨C,hC,h⟩ := tfim_mixing_2d.2.2.1 g hg
+  refine ⟨C, hC, fun L hL => h L .periodic ?_⟩
+  simp only [Finset.mem_insert, Finset.mem_singleton] at hL
+  omega
+
+-- Uniform accuracy threshold at one site, including singular states.
+example (K g : ℝ) (hK : 0 ≤ K) (hg : 0 < g) :
+    ∃ u : ℝ, 0 < u ∧ u < 1 ∧ ∀ (b : Boundary) (ε : ℝ), u ≤ ε →
+      mixingTime 1 b K g ε = 0 := by
+  obtain ⟨u,hu,h1,h⟩ := initial_bound K g
+  refine ⟨u,hu,h1,fun b ε he => le_antisymm ?_ ?_⟩
+  · exact TFIMCKG.Mixing.upper le_rfl fun ρ hρ htr => (h b ρ hρ htr).trans he
+  · exact mixingTime_nonneg b (by decide) hK hg.le (hu.trans_le he)
+
+-- Nondegenerate domains, square root, generator exponential and physical traces.
+-- Equality with the ordinary complex-valued trace, and its positive square root property.
+example {n : Type*} [Fintype n] [DecidableEq n] (X : Matrix n n ℂ) :
+    let A := CFC.sqrt (Xᴴ * X)
+    A.PosSemidef ∧ A * A = Xᴴ * X ∧ (matrixTraceNorm X : ℂ) = A.trace := by
+  intro A
+  have hA : A.PosSemidef := Matrix.nonneg_iff_posSemidef.mp (CFC.sqrt_nonneg _)
+  refine ⟨hA,CFC.sqrt_mul_sqrt_self _ (Matrix.posSemidef_conjTranspose_mul_self X).nonneg,?_⟩
+  rw [matrixTraceNorm_eq_trace_sqrt]
+  exact Complex.ext rfl (Complex.nonneg_iff.mp hA.trace_nonneg).2
+
+-- The same expression with the exponential of the actual generator.
+example (L : ℕ) (b : Boundary) (K g ε : ℝ) :
+    mixingTime L b K g ε =
+      sInf {t : ℝ | 0 ≤ t ∧ sSup {d : ℝ |
+        ∃ ρ : Matrix (SpinConfig (Site L)) (SpinConfig (Site L)) ℂ,
+          ρ.PosSemidef ∧ ρ.trace = 1 ∧
+            let hQ := hamiltonian_isHermitian L b K g
+            let T := gaussianGeneratorLinearMap hQ (pauliProposals L)
+            let X := NormedSpace.exp ((t:ℂ) • T.toContinuousLinearMap) ρ - gibbsState _ hQ
+            (CFC.sqrt (Xᴴ * X)).trace.re / 2 = d} ≤ ε} := by
+  rw [mixingTime_eq_schatten]
+  simp only [gaussianStateEvolution_eq_physical_exp]
+
+-- No empty real infimum even at g = 0 and for one site.
+example {L : ℕ} (b : Boundary) {K g ε : ℝ} (hL : 1 ≤ L) (hK : 0 ≤ K)
+    (hg : 0 ≤ g) (he : 0 < ε) :
+    {t : ℝ | 0 ≤ t ∧ sSup (distances L b K g t) ≤ ε}.Nonempty ∧
+      BddBelow {t : ℝ | 0 ≤ t ∧ sSup (distances L b K g t) ≤ ε} := by
+  obtain ⟨t,ht,hm⟩ := timeSet_nonempty (b:=b) hL hK hg he
+  exact ⟨⟨t,ht,(mixed_iff_sup ht).mp hm⟩,⟨0,fun _ hu => hu.1⟩⟩
+
+-- The thermal formula takes real traces because the denominator is positive real and
+-- the numerator is real by Hermiticity and cyclicity, even before taking a limit.
+example (K g v : ℝ) (R : ℕ) :
+    let Q := hamiltonian (2*R+1) .free K g - (v:ℂ) • ∑ x : Site (2*R+1), pauliZ x
+    let W := NormedSpace.exp (-Q)
+    0 < W.trace.re ∧ W.trace.im = 0 ∧
+      (pauliZ (criticalBoxCenter R) * W).trace.im = 0 ∧
+      ((thermalCenteredMean R K g v : ℝ) : ℂ) =
+        (pauliZ (criticalBoxCenter R) * W).trace / W.trace := by
+  intro Q W
+  have hZ : (∑ x : Site (2*R+1), pauliZ x).IsHermitian := by
+    change (∑ x : Site (2*R+1), pauliZ x)ᴴ = _
+    simp [Matrix.conjTranspose_sum, pauliZ_conjTranspose]
+  have hQ : Q.IsHermitian := (hamiltonian_isHermitian _ _ _ _).sub (hZ.smul
+    (by simp [IsSelfAdjoint]))
+  have hW : W.PosDef := gibbsWeight_posDef Q hQ
+  have hw := Complex.pos_iff.mp hW.trace_pos
+  have hn : (pauliZ (criticalBoxCenter R) * W).trace.im = 0 := by
+    apply Complex.conj_eq_iff_im.mp
+    rw [← Complex.star_def, ← Matrix.trace_conjTranspose, Matrix.conjTranspose_mul,
+      hW.isHermitian.eq, pauliZ_conjTranspose, Matrix.trace_mul_comm]
+  refine ⟨hw.1,hw.2.symm,hn,?_⟩
+  change (((W * pauliZ (criticalBoxCenter R)).trace.re / W.trace.re : ℝ) : ℂ) = _
+  rw [Matrix.trace_mul_comm, Complex.ofReal_div]
+  exact congrArg₂ (· / ·) (Complex.ext rfl hn.symm) (Complex.ext rfl hw.2)
+
+-- Both limits have their asserted values on the domain of the infimum.
+example {K g : ℝ} (hK : 0 ≤ K) (hg : 0 ≤ g) :
+    (∀ v : ℝ, 0 < v → Tendsto (fun R : ℕ => thermalCenteredMean R K g v)
+      atTop (𝓝 (thermalInfinitePositiveField K g v))) ∧
+    Tendsto (fun v => limUnder atTop (fun R : ℕ => thermalCenteredMean R K g v))
+      (𝓝[>] (0:ℝ)) (𝓝 (tfimThermalMagnetization K g)) ∧
+    limUnder (𝓝[>] (0:ℝ)) (fun v => limUnder atTop
+      (fun R : ℕ => thermalCenteredMean R K g v)) = tfimThermalMagnetization K g := by
+  have h := thermal_limit (tfimThermalMagnetization_limit hK hg)
+  exact ⟨fun _ hv => thermalPositiveField_tendsto hK hg hv.le, h, h.limUnder_eq⟩
+
+-- The explicit nested-limit ordering set is bounded below and nonempty, also at g=0.
+example (g : ℝ) (hg : 0 ≤ g) :
+    let S := {K : ℝ | 0 ≤ K ∧ 0 < limUnder (𝓝[>] (0:ℝ))
+      (fun v => limUnder atTop (fun R : ℕ => thermalCenteredMean R K g v))}
+    S.Nonempty ∧ BddBelow S ∧ 0 < tfimThermalCriticalCoupling g := by
+  intro S
+  obtain ⟨K,hK,m,hm,H⟩ := tfim_thermalOrderedSet_nonempty g hg
+  exact ⟨⟨K,hK,hm.trans_eq (thermal_limit H).limUnder_eq.symm⟩,
+    ⟨0,fun _ h => h.1⟩,tfim_thermalCriticalCoupling_pos hg⟩
+
+-- All half trace distances are in the unit interval at physical times.
+example (L : ℕ) (b : Boundary) (K g t : ℝ) (ht : 0 ≤ t) :
+    let S := {d : ℝ | ∃ ρ : Matrix (SpinConfig (Site L)) (SpinConfig (Site L)) ℂ,
+      ρ.PosSemidef ∧ ρ.trace = 1 ∧
+        let X := gaussianStateEvolution (hamiltonian_isHermitian L b K g)
+          (pauliProposals L) t ρ - gibbsState _ (hamiltonian_isHermitian L b K g)
+        (CFC.sqrt (Xᴴ * X)).trace.re / 2 = d}
+    S.Nonempty ∧ S ⊆ Set.Icc (0 : ℝ) 1 := by
+  intro S
+  let h := hamiltonian_isHermitian L b K g
+  let σ := gibbsState _ h
+  have ps : σ.PosSemidef := (gibbsState_posDef _ h).posSemidef
+  have tr : σ.trace = 1 := gibbsState_trace _ h
+  refine ⟨⟨_,σ,ps,tr,rfl⟩,?_⟩
+  rintro d ⟨ρ,hρ,hr,e⟩
+  rw [← e]
+  let Y := gaussianStateEvolution h (pauliProposals L) t ρ
+  change (CFC.sqrt ((Y-σ)ᴴ * (Y-σ))).trace.re / 2 ∈ Set.Icc (0:ℝ) 1
+  rw [← matrixTraceNorm_eq_trace_sqrt]
+  refine ⟨div_nonneg (norm_nonneg _) (by norm_num),?_⟩
+  have hc : matrixTraceNorm Y ≤ 1 :=
+    (gaussianStateEvolution_trace_norm_contractive h (pauliProposals L)
+      (pauliProposals_isHermitian L) t ht ρ).trans_eq (matrixTraceNorm_posSemidef_one hρ hr)
+  have hsum := matrixTraceNorm_triangle Y 0 σ
+  rw [matrixTraceNorm_sub_comm 0 σ, sub_zero, sub_zero, matrixTraceNorm_posSemidef_one ps tr] at hsum
+  linarith only [hc,hsum]
+
+-- The finite physical-time integral in the sharpness predicate exists.
+example (K g : ℝ) (hK : 0 ≤ K) (hg : 0 < g) (R : ℕ) (y : Site (2*R+1)) :
+    IntervalIntegrable (disorderedBGPoissonPhysicalTimePair K g hK hg R y) volume 0 g := by
+  have hc := (disorderedSusceptibilityTrace_continuous (2*R+1) .free K g
+    (criticalBoxCenter R) y).comp (continuous_id.div_const g)
+  refine (hc.intervalIntegrable 0 g).congr_uIoo ?_
+  intro t ht
+  rw [Set.uIoo_of_lt hg] at ht
+  exact (disorderedBGFiniteMarkedPoisson_eq_trace (2*R+1) K g hK hg (criticalBoxCenter R)
+    y (u := t/g) ⟨(div_pos ht.1 hg).le, (div_lt_one hg).mpr ht.2⟩).symm
+
+-- Earlier conditional conclusions and the precise clocks from the article.
+example
+    (g : ℝ) (hg : 0 < g) :
+    let K := tfimThermalCriticalCoupling g
+    (∃ A : ℝ,0<A ∧ ∀ (L : ℕ) (b : Boundary),8≤L →
+      let σ := gibbsDensity _ (hamiltonian_isHermitian L b K g)
+      let η := A*Real.log ((L:ℝ)+2)^2/(L:ℝ)^2
+      tfimGaussianKMSGap L b K g≤η ∧
+      (∀ α : ℝ,(∀ ρ : FaithfulDensityMatrix (SpinConfig (Site L)),
+        α*umegakiEntropy ρ σ≤gaussianEntropyProduction (hamiltonian_isHermitian L b K g)
+          (pauliProposals L) ρ) → α≤2*η) ∧
+      (∀ t : ℝ,0≤t → (∀ ρ : Matrix (SpinConfig (Site L)) (SpinConfig (Site L)) ℂ,
+        ρ.PosSemidef → ρ.trace=1 → matrixTraceNorm
+          (gaussianStateEvolution (hamiltonian_isHermitian L b K g) (pauliProposals L) t ρ-σ.matrix)/2≤1/4) →
+        Real.log 2 / η≤t)) ∧
+    (∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ (L : ℕ) (b : Boundary),
+      ((b = .free ∧ 1 ≤ L) ∨ (b = .periodic ∧ 3 ≤ L)) →
+      c * Real.rpow ((L : ℝ) + 2) (-C) ≤ tfimGaussianKMSGap L b K g ∧
+      (∀ ρ : FaithfulDensityMatrix (SpinConfig (Site L)),
+        c * Real.rpow ((L : ℝ) + 2) (-C - 2) *
+          umegakiEntropy ρ (gibbsDensity _ (hamiltonian_isHermitian L b K g)) ≤
+            gaussianEntropyProduction (hamiltonian_isHermitian L b K g) (pauliProposals L) ρ) ∧
+      ∀ ε : ℝ, 0 < ε → ε ≤ 1 / 2 → ∀ t : ℝ,
+        c⁻¹ * Real.rpow ((L : ℝ) + 2) C *
+          ((L : ℝ)^2 / 2 * (Real.log 2 + 4*K + 2*g) + Real.log (1 / (2*ε))) ≤ t →
+        ∀ ρ : Matrix (SpinConfig (Site L)) (SpinConfig (Site L)) ℂ,
+          ρ.PosSemidef → ρ.trace = 1 →
+            matrixTraceNorm (gaussianStateEvolution (hamiltonian_isHermitian L b K g)
+              (pauliProposals L) t ρ -
+                (gibbsDensity _ (hamiltonian_isHermitian L b K g)).matrix) / 2 ≤ ε) :=
+  ⟨tfim_critical_three_rates_logTwo_at_fixed_field hg.le,
+    tfim_critical_polynomial_rates_proof g hg⟩
+
+example (K g : ℝ) (hg : 0 < g) (ho : tfimThermalCriticalCoupling g < K) :
+    (OrderedGaussianExponentialSlowdown .periodic K (g:ℝ) ∧
+      OrderedGaussianExponentialSlowdown .free K (g:ℝ)) ∧
+    (∃ C : ℝ, 0 < C ∧ ∀ (L : ℕ) (b : Boundary),
+      ((b = .free ∧ 1 ≤ L) ∨ (b = .periodic ∧ 3 ≤ L)) →
+      Real.exp (-C * ((L : ℝ) + 1)) ≤ tfimGaussianKMSGap L b K g ∧
+      (∀ ρ : FaithfulDensityMatrix (SpinConfig (Site L)),
+        Real.exp (-C * ((L : ℝ) + 1)) *
+          umegakiEntropy ρ (gibbsDensity _ (hamiltonian_isHermitian L b K g)) ≤
+            gaussianEntropyProduction (hamiltonian_isHermitian L b K g) (pauliProposals L) ρ) ∧
+      ∀ ε : ℝ, 0 < ε → ε < 1 → ∀ t : ℝ,
+        Real.exp (C * ((L : ℝ) + 1)) * (1 + Real.log ε⁻¹) ≤ t →
+        ∀ ρ : Matrix (SpinConfig (Site L)) (SpinConfig (Site L)) ℂ,
+          ρ.PosSemidef → ρ.trace = 1 →
+            matrixTraceNorm (gaussianStateEvolution (hamiltonian_isHermitian L b K g)
+              (pauliProposals L) t ρ -
+                (gibbsDensity _ (hamiltonian_isHermitian L b K g)).matrix) / 2 ≤ ε) :=
+  ⟨tfim_ordered_slowdown K g hg ho, tfim_exponential_rates_proof K g
+    ((tfim_thermalCriticalCoupling_pos hg.le).trans ho).le hg⟩
+
+example
+    (g : ℝ) (hg : 0 < g) :
+    let K := tfimThermalCriticalCoupling g
+    ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ (L : ℕ) (b : Boundary)
+      (hadm : (b = .free ∧ 1 ≤ L) ∨ (b = .periodic ∧ 3 ≤ L)),
+      c * Real.rpow ((L : ℝ) + 2) (-C) ≤
+        rodHeatBathGap L b K g (by rcases hadm with h | h <;> omega) hg :=
+  rodGap g hg
+
+example
+    (g : ℝ) (hg : 0 < g) :
+    let K := tfimThermalCriticalCoupling g
+    ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ (L : ℕ) (b : Boundary)
+      (hadm : (b = .free ∧ 1 ≤ L) ∨ (b = .periodic ∧ 3 ≤ L)),
+      c * Real.rpow (min 1 (rodHeatBathGap L b K g
+        (by rcases hadm with h | h <;> omega) hg) / ((L : ℝ)^2 + 2)) C ≤
+          tfimGaussianKMSGap L b K g :=
+  rodComparison g hg
+
+example (K g : ℝ) (hK : 0 ≤ K) (hg : 0 < g) (hs : K < tfimThermalCriticalCoupling g) :
+    ∃ a : ℝ,0<a ∧ ∀ (L : ℕ) (b : Boundary),
+      let Q := hamiltonian L b K g
+      let hQ := hamiltonian_isHermitian L b K g
+      ∀ρ : FaithfulDensityMatrix (SpinConfig (Site L)),
+        a*umegakiEntropy ρ (gibbsDensity Q hQ)≤gaussianEntropyProduction hQ (pauliProposals L) ρ :=
+  disorderedMLSI K g hK hg hs
+
+example (K g : ℝ) (hK : 0 ≤ K) (hg : 0 < g) (hs : K < tfimThermalCriticalCoupling g) :
+    ∃ a : ℝ,0<a ∧ ∀ (L : ℕ) (b : Boundary),
+      let Q := hamiltonian L b K g
+      let hQ := hamiltonian_isHermitian L b K g
+      let σ := gibbsDensity Q hQ
+      ∀ (ρ : SpinCutMatrix (Site L)),ρ.PosSemidef → ρ.trace=1 → ∀ t≥0,
+        exteriorEntropyClosed (gaussianStateEvolution hQ (pauliProposals L) t ρ) σ≤
+          Real.exp (-a*t)*exteriorEntropyClosed ρ σ :=
+  disorderedClosedEntropy K g hK hg hs
+
+example (g : ℝ) (hg : 0 < g) :
+    let K := tfimThermalCriticalCoupling g
+    ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ (L : ℕ) (b : Boundary),
+      ((b = .free ∧ 1 ≤ L) ∨ (b = .periodic ∧ 3 ≤ L)) →
+      c * Real.rpow ((L : ℝ) + 2) (-C) ≤ tfimGaussianKMSGap L b K g ∧
+      (∀ ρ : FaithfulDensityMatrix (SpinConfig (Site L)),
+        c * Real.rpow ((L : ℝ) + 2) (-C - 2) *
+          umegakiEntropy ρ (gibbsDensity _ (hamiltonian_isHermitian L b K g)) ≤
+            gaussianEntropyProduction (hamiltonian_isHermitian L b K g) (pauliProposals L) ρ) ∧
+      ∀ ε : ℝ, 0 < ε → ε ≤ 1 / 2 →
+        sInf {t : ℝ | 0 ≤ t ∧ sSup {d : ℝ |
+        ∃ ρ : Matrix (SpinConfig (Site L)) (SpinConfig (Site L)) ℂ,
+          ρ.PosSemidef ∧ ρ.trace = 1 ∧
+            let X := gaussianStateEvolution (hamiltonian_isHermitian L b K g)
+              (pauliProposals L) t ρ - gibbsState _ (hamiltonian_isHermitian L b K g)
+            (CFC.sqrt (Xᴴ * X)).trace.re / 2 = d} ≤ ε} ≤ c⁻¹ * Real.rpow ((L : ℝ) + 2) C *
+          ((L : ℝ)^2 / 2 * (Real.log 2 + 4*K + 2*g) + Real.log (1 / (2*ε))) := by
+  simpa only [mixingTime_eq_schatten] using criticalRates g hg
+
+example (K g : ℝ) (hK : 0 ≤ K) (hg : 0 < g) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (L : ℕ) (b : Boundary),
+      ((b = .free ∧ 1 ≤ L) ∨ (b = .periodic ∧ 3 ≤ L)) →
+      Real.exp (-C * ((L : ℝ) + 1)) ≤ tfimGaussianKMSGap L b K g ∧
+      (∀ ρ : FaithfulDensityMatrix (SpinConfig (Site L)),
+        Real.exp (-C * ((L : ℝ) + 1)) *
+          umegakiEntropy ρ (gibbsDensity _ (hamiltonian_isHermitian L b K g)) ≤
+            gaussianEntropyProduction (hamiltonian_isHermitian L b K g) (pauliProposals L) ρ) ∧
+      ∀ ε : ℝ, 0 < ε → ε < 1 →
+        sInf {t : ℝ | 0 ≤ t ∧ sSup {d : ℝ |
+        ∃ ρ : Matrix (SpinConfig (Site L)) (SpinConfig (Site L)) ℂ,
+          ρ.PosSemidef ∧ ρ.trace = 1 ∧
+            let X := gaussianStateEvolution (hamiltonian_isHermitian L b K g)
+              (pauliProposals L) t ρ - gibbsState _ (hamiltonian_isHermitian L b K g)
+            (CFC.sqrt (Xᴴ * X)).trace.re / 2 = d} ≤ ε} ≤ Real.exp (C * ((L : ℝ) + 1)) * (1 + Real.log (1/ε)) := by
+  simpa only [mixingTime_eq_schatten] using exponentialRates K g hK hg
+
+example (K g : ℝ) (hK : 0 ≤ K) (hg : 0 < g) (hs : K < tfimThermalCriticalCoupling g) :
+    ∃ a : ℝ, 0 < a ∧ ∀ (L : ℕ) (b : Boundary),
+      let hQ := hamiltonian_isHermitian L b K g
+      let σ := gibbsState _ hQ
+      ∀ (ρ : Matrix (SpinConfig (Site L)) (SpinConfig (Site L)) ℂ),
+        ρ.PosSemidef → ρ.trace = 1 → ∀ t ≥ 0,
+          let A := gaussianStateEvolution hQ (pauliProposals L) t ρ
+          (cfc (fun x : ℝ => x * Real.log x) A - A * cfc Real.log σ).trace.re ≤
+            Real.exp (-a*t) * (cfc (fun x : ℝ => x * Real.log x) ρ - ρ * cfc Real.log σ).trace.re :=
+  disorderedClosedEntropy K g hK hg hs
+
+example (g : ℝ) (hg : 0 ≤ g) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (L : ℕ) (b : Boundary), 8 ≤ L →
+      tfimGaussianKMSGap L b (tfimThermalCriticalCoupling g) g ≤
+        C * (Real.log ((L : ℝ)+2))^2 / (L:ℝ)^2 :=
+  criticalGap g hg
+
+example (K g : ℝ) (hg : 0 < g) (hK : tfimThermalCriticalCoupling g < K) :
+    ∃ C c : ℝ, 0 < C ∧ 0 < c ∧ ∃ N : ℕ, ∀ L ≥ N, ∀ b : Boundary,
+      tfimGaussianKMSGap L b K g ≤ C * Real.exp (-(c * L)) :=
+  orderedGap K g hg hK
+
+-- Use the L² infimum over all tests, with no volume normalization.
+open ProbabilityTheory
+
+example (L : ℕ) (b : Boundary) (K g : ℝ) (hL : 0 < L) (hg : 0 < g) :
+    let μ := rodMeasure L b K ⟨g, hg.le⟩
+    rodHeatBathGap L b K g hL hg =
+      sInf {r : ℝ | ∃ f : OrderedUnitRodArray (Site L) → ℝ,
+        MemLp f 2 μ ∧ 0 < variance f μ ∧
+        r = (∑ x : Site L, ∫ ω, condVar (rodExterior x) f μ ω ∂μ) / variance f μ} :=
+  rodHeatBathGap_eq_sInf_memLp L b K g hL hg
+
+example (g : ℝ) (hg : 0 < g) :
+    let K := tfimThermalCriticalCoupling g
+    ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ (L : ℕ) (b : Boundary),
+      ((b = .free ∧ 1 ≤ L) ∨ (b = .periodic ∧ 3 ≤ L)) →
+      let μ := rodMeasure L b K ⟨g, hg.le⟩
+      c * Real.rpow ((L:ℝ)+2) (-C) ≤
+        sInf {r : ℝ | ∃ f : OrderedUnitRodArray (Site L) → ℝ,
+          MemLp f 2 μ ∧ 0 < variance f μ ∧
+          r = (∑ x : Site L, ∫ ω, condVar (rodExterior x) f μ ω ∂μ) / variance f μ} := by
+  simpa only [rodHeatBathGap_eq_sInf_memLp, rodDirichlet] using Mixing.rodGap g hg
+
+example (g : ℝ) (hg : 0 < g) :
+    let K := tfimThermalCriticalCoupling g
+    ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ (L : ℕ) (b : Boundary),
+      ((b = .free ∧ 1 ≤ L) ∨ (b = .periodic ∧ 3 ≤ L)) →
+      let μ := rodMeasure L b K ⟨g, hg.le⟩
+      let gapTrajectory := sInf {r : ℝ | ∃ f : OrderedUnitRodArray (Site L) → ℝ,
+        MemLp f 2 μ ∧ 0 < variance f μ ∧
+        r = (∑ x : Site L, ∫ ω, condVar (rodExterior x) f μ ω ∂μ) / variance f μ}
+      c * Real.rpow (min 1 gapTrajectory / ((L : ℝ)^2 + 2)) C ≤ tfimGaussianKMSGap L b K g := by
+  simpa only [rodHeatBathGap_eq_sInf_memLp, rodDirichlet] using Mixing.rodComparison g hg
+
+-- Pass all the way to the quotient, with the sum of integrated conditional variances explicit.
+example (L : ℕ) (b : Boundary) (K g : ℝ) (hL : 0 < L) (hg : 0 < g) :
+    let μ := rodMeasure L b K ⟨g,hg.le⟩
+    rodHeatBathGap L b K g hL hg = sInf {r : ℝ | ∃ f : Lp ℝ 2 μ,
+      0 < variance (⇑f) μ ∧
+      r = (∑ x : Site L, ∫ ω, condVar (rodExterior x) (⇑f) μ ω ∂μ) / variance (⇑f) μ} := by
+  intro μ
+  rw [rodHeatBathGap_eq_sInf_memLp]
+  congr 1
+  ext r
+  constructor
+  · rintro ⟨f,hf,hv,rfl⟩
+    have he : (⇑(hf.toLp f)) =ᵐ[μ] f := hf.coeFn_toLp
+    refine ⟨hf.toLp f,?_,?_⟩
+    · rwa [variance_congr he]
+    · rw [variance_congr he, rodDirichlet]
+      congr 1
+      apply Finset.sum_congr rfl
+      intro x _
+      exact integral_congr_ae (condVar_congr_ae he.symm)
+  · rintro ⟨f,hv,rfl⟩
+    exact ⟨⇑f,Lp.memLp f,hv,rfl⟩
+
+-- Every term is integrable. No conditional expectation or total integral defaults to zero.
+example (L : ℕ) (b : Boundary) (K g : ℝ) (hL : 0 < L) (hg : 0 < g) :
+    let μ := rodMeasure L b K ⟨g,hg.le⟩
+    ∀ f : OrderedUnitRodArray (Site L) → ℝ, MemLp f 2 μ →
+      Integrable f μ ∧ Integrable (fun ω => f ω ^ 2) μ ∧
+      ∀ x : Site L, Integrable (fun ω => (f ω - μ[f | rodExterior x] ω)^2) μ ∧
+        Integrable (condVar (rodExterior x) f μ) μ := by
+  intro μ f hf
+  let _ : IsProbabilityMeasure μ := (rodHeatBathGap_characterization L b K g hL hg).1
+  refine ⟨hf.integrable one_le_two,hf.integrable_sq,?_⟩
+  intro x
+  have hc : MemLp (μ[f | rodExterior x]) 2 μ := hf.condExp one_le_two
+  exact ⟨(hf.sub hc).integrable_sq,integrable_condExp⟩
+
+-- Both infimum hypotheses are witnessed independently of the rates.
+example (L : ℕ) (b : Boundary) (K g : ℝ) (hL : 0 < L) (hg : 0 < g) :
+    let μ := rodMeasure L b K ⟨g,hg.le⟩
+    let S := {r : ℝ | ∃ f : OrderedUnitRodArray (Site L) → ℝ, MemLp f 2 μ ∧
+      0 < variance f μ ∧ r = rodDirichlet μ f / variance f μ}
+    S.Nonempty ∧ BddBelow S ∧ 0 ≤ sInf S ∧ sInf S ≤ 1 := by
+  intro μ S
+  obtain ⟨hμ,⟨r,f,hf,hb,hv,hr⟩,hl,hu,_⟩ := rodHeatBathGap_characterization L b K g hL hg
+  let _ : IsProbabilityMeasure μ := hμ
+  have hs : rodHeatBathGap L b K g hL hg = sInf S := rodHeatBathGap_eq_sInf_memLp L b K g hL hg
+  refine ⟨⟨r,f,rodTest_memLp μ f hf hb,hv,hr⟩,⟨0,?_⟩,hl.trans_eq hs,hs.symm.trans_le hu⟩
+  rintro _ ⟨F,_,hF,rfl⟩
+  exact div_nonneg (rodDirichlet_nonneg μ F) hF.le
+
+-- Check the same infimum when real and imaginary variances of square-integrable
+-- complex observables are combined as in the project's complex comparison.
+example (L : ℕ) (b : Boundary) (K g : ℝ) (hL : 0 < L) (hg : 0 < g) :
+    let μ := rodMeasure L b K ⟨g,hg.le⟩
+    let V := fun F : OrderedUnitRodArray (Site L) → ℂ =>
+      (∫ ω, ‖F ω‖^2 ∂μ) - ‖∫ ω, F ω ∂μ‖^2
+    let D := fun F : OrderedUnitRodArray (Site L) → ℂ =>
+      rodDirichlet μ (fun ω => (F ω).re) + rodDirichlet μ (fun ω => (F ω).im)
+    rodHeatBathGap L b K g hL hg = sInf {r : ℝ | ∃ F : OrderedUnitRodArray (Site L) → ℂ,
+      MemLp F 2 μ ∧ 0 < V F ∧ r = D F / V F} := by
+  intro μ V D
+  let S := {r : ℝ | ∃ F : OrderedUnitRodArray (Site L) → ℂ,
+      MemLp F 2 μ ∧ 0 < V F ∧ r = D F / V F}
+  obtain ⟨hμ,hn,_⟩ := rodHeatBathGap_characterization L b K g hL hg
+  let _ : IsProbabilityMeasure μ := hμ
+  have hsub : rodRayleighSet μ ⊆ S := by
+    rintro _ ⟨f,hf,⟨B,hB⟩,hv,rfl⟩
+    let F := fun ω => (f ω : ℂ)
+    have hF : MemLp F 2 μ := MemLp.of_bound
+      (Complex.continuous_ofReal.measurable.comp hf).aestronglyMeasurable B
+      (ae_of_all μ (fun ω => by simpa [F,Real.norm_eq_abs] using hB ω))
+    have he : V F = variance f μ := by
+      rw [show V F = _ from (variance_re_add_variance_im hF).symm]
+      simp [F,variance_eq_integral measurable_const.aemeasurable]
+    have hd : D F = rodDirichlet μ f := by
+      simp [D,F,rodDirichlet,condVar_const (rodExterior_le _)]
+    exact ⟨F, hF, he.symm ▸ hv, by rw [hd,he]⟩
+  have hb : ∀ r ∈ S, rodHeatBathGap L b K g hL hg ≤ r := by
+    rintro _ ⟨F,hF,hv,rfl⟩
+    apply (le_div_iff₀ hv).mpr
+    rw [show V F = _ from (variance_re_add_variance_im hF).symm, mul_add]
+    exact add_le_add (rodHeatBathGap_mul_variance_le L b K g hL hg _ hF.re)
+      (rodHeatBathGap_mul_variance_le L b K g hL hg _ hF.im)
+  exact le_antisymm (le_csInf (hn.mono hsub) hb)
+    (csInf_le_csInf ⟨_,hb⟩ hn hsub)
+
+-- The same quotient for the right-continuous physical readout.
+example (L : ℕ) (b : Boundary) (K g : ℝ)
+    (hL : 0 < L) (hg : 0 < g) :
+    let μ := (rodMarkedMeasure L b K ⟨g, hg.le⟩).map (orderedWorldlineRealRead ∘ rodRightPath)
+    rodHeatBathGap L b K g hL hg =
+      sInf {r : ℝ | ∃ f : OrderedUnitRodArray (Site L) → ℝ,
+        MemLp f 2 μ ∧ 0 < variance f μ ∧ r = rodDirichlet μ f / variance f μ} := by
+  have h := rodMarkedMeasure_map_rightRead b K ⟨g, hg.le⟩ hL
+  rw [h]
+  exact rodHeatBathGap_eq_sInf_memLp L b K g hL hg

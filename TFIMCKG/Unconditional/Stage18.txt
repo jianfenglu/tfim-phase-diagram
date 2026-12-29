@@ -1,0 +1,289 @@
+2026-12-28 · Pure input, exact conversion constants and attained worst-case time
+Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
+Base commit 435256d9109456a9babbb3ca2e08b3603f0f271b
+Mathlib 56a005855ea17e0b0958f73ec801ae140b0a1679
+
+Source SHA-256
+271f30127f814874c4dae8450b7c70d069adcbea74f18f9de5d6480fe0088693  TFIMCKG/Unconditional/Correspondence/Conversions.lean
+4216a6dd63b8f11ea30568df3b0c7f1419c0fb183c18777ad408fd1977909077  TFIMCKG/Unconditional/Correspondence/EntropyTime.lean
+511f0cd610aff6150538d3956e96c21add764dff46f9178272030873eb6eea35  TFIMCKG/Unconditional/Correspondence/Floor.lean
+f5a13cb90238bfa2bd1fe1a526a77d779f3cf941e1915792384307d0970eb0db  TFIMCKG/Unconditional/Correspondence/Hitting.lean
+16774f48c40a083e306619a7e639fce4e900943d88ddf9cde62f3b8fd190d1a6  TFIMCKG/Unconditional/Correspondence/Pure.lean
+cfe379e35bd0e632aa52787330be47c1616f3dfe35da771c42fe119dcffb1461  TFIMCKG/Unconditional/Correspondence/Square.lean
+
+Kernel replay from imports passed
+replaying TFIMCKG.Unconditional.Correspondence.Square
+replaying TFIMCKG.Unconditional.Correspondence.Hitting
+replaying TFIMCKG.Unconditional.Correspondence.Conversions
+replaying TFIMCKG.Unconditional.Correspondence.EntropyTime
+replaying TFIMCKG.Unconditional.Correspondence.Floor
+replaying TFIMCKG.Unconditional.Correspondence.Pure
+
+TFIMCKG.tfim_pure_slow_mode (L : ℕ) (b : TFIMCKG.Boundary) (K g : ℝ) (hL : 0 < L) :
+  ∃ v,
+    ‖v‖ = 1 ∧
+      have P := Matrix.vecMulVec v.ofLp (star v.ofLp);
+      P.PosSemidef ∧
+        P.trace = 1 ∧
+          P * P = P ∧
+            P.rank = 1 ∧
+              ∀ (t : ℝ),
+                0 ≤ t →
+                  Real.exp (-(TFIMCKG.tfimGaussianKMSGap L b K g * t)) / 2 ≤
+                    TFIMCKG.matrixTraceNorm
+                        ((TFIMCKG.gaussianStateEvolution ⋯ (TFIMCKG.pauliProposals L) t) P -
+                          TFIMCKG.gibbsState (TFIMCKG.hamiltonian L b K g) ⋯) /
+                      2
+'TFIMCKG.tfim_pure_slow_mode' depends on axioms: [propext, Classical.choice, Quot.sound]
+TFIMCKG.FaithfulDensityMatrix.smul_one_le_iff_of_isLeast.{u_1} {n : Type u_1} [Fintype n] [DecidableEq n]
+  (σ : TFIMCKG.FaithfulDensityMatrix n) {m : ℝ} (hm : IsLeast (Set.range ⋯.eigenvalues) m) (c : ℝ) :
+  c • 1 ≤ σ.matrix ↔ c ≤ m
+'TFIMCKG.FaithfulDensityMatrix.smul_one_le_iff_of_isLeast' depends on axioms: [propext, Classical.choice, Quot.sound]
+TFIMCKG.tfim_gibbs_minimum (L : ℕ) (b : TFIMCKG.Boundary) (K g : ℝ) :
+  have σ := TFIMCKG.gibbsDensity (TFIMCKG.hamiltonian L b K g) ⋯;
+  ∃ m,
+    IsLeast (Set.range ⋯.eigenvalues) m ∧
+      0 < m ∧
+        m ≤ 1 ∧
+          m • 1 ≤ σ.matrix ∧
+            (∀ (c : ℝ), c • 1 ≤ σ.matrix ↔ c ≤ m) ∧
+              Real.log m⁻¹ ≤ ↑L ^ 2 * Real.log 2 + 2 * ‖TFIMCKG.hamiltonian L b K g‖
+'TFIMCKG.tfim_gibbs_minimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+TFIMCKG.exteriorEntropyClosed_gibbs_le_log_card_add_two_norm.{u_1} {n : Type u_1} [Fintype n] [DecidableEq n]
+  [Nonempty n] (Q : Matrix n n ℂ) (hQ : Q.IsHermitian) (A : Matrix n n ℂ) (hA : A.PosSemidef) (htr : A.trace = 1) :
+  TFIMCKG.exteriorEntropyClosed A (TFIMCKG.gibbsDensity Q hQ) ≤ Real.log ↑(Fintype.card n) + 2 * ‖Q‖
+'TFIMCKG.exteriorEntropyClosed_gibbs_le_log_card_add_two_norm' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+TFIMCKG.Mixing.entropy_le_opNorm (L : ℕ) (b : TFIMCKG.Boundary) (K g : ℝ)
+  (ρ : Matrix (TFIMCKG.SpinConfig (TFIMCKG.Site L)) (TFIMCKG.SpinConfig (TFIMCKG.Site L)) ℂ) (hρ : ρ.PosSemidef)
+  (htr : ρ.trace = 1) :
+  TFIMCKG.exteriorEntropyClosed ρ (TFIMCKG.gibbsDensity (TFIMCKG.hamiltonian L b K g) ⋯) ≤
+    ↑L ^ 2 * Real.log 2 + 2 * ‖TFIMCKG.hamiltonian L b K g‖
+'TFIMCKG.Mixing.entropy_le_opNorm' depends on axioms: [propext, Classical.choice, Quot.sound]
+TFIMCKG.Mixing.entropy_le_volume (L : ℕ) (b : TFIMCKG.Boundary) (K g : ℝ)
+  (ρ : Matrix (TFIMCKG.SpinConfig (TFIMCKG.Site L)) (TFIMCKG.SpinConfig (TFIMCKG.Site L)) ℂ) (hρ : ρ.PosSemidef)
+  (htr : ρ.trace = 1) :
+  TFIMCKG.exteriorEntropyClosed ρ (TFIMCKG.gibbsDensity (TFIMCKG.hamiltonian L b K g) ⋯) ≤
+    ↑L ^ 2 * (Real.log 2 + 4 * |K| + 2 * |g|)
+'TFIMCKG.Mixing.entropy_le_volume' depends on axioms: [propext, Classical.choice, Quot.sound]
+TFIMCKG.Mixing.mixingTime_le_of_MLSI (L : ℕ) (b : TFIMCKG.Boundary) (K g α B ε : ℝ) (hα : 0 < α) (hε : 0 < ε)
+  (hε' : ε ≤ 1)
+  (hM :
+    ∀ (ρ : TFIMCKG.FaithfulDensityMatrix (TFIMCKG.SpinConfig (TFIMCKG.Site L))),
+      α * TFIMCKG.umegakiEntropy ρ (TFIMCKG.gibbsDensity (TFIMCKG.hamiltonian L b K g) ⋯) ≤
+        TFIMCKG.gaussianEntropyProduction ⋯ (TFIMCKG.pauliProposals L) ρ)
+  (hB :
+    ∀ (ρ : Matrix (TFIMCKG.SpinConfig (TFIMCKG.Site L)) (TFIMCKG.SpinConfig (TFIMCKG.Site L)) ℂ),
+      ρ.PosSemidef →
+        ρ.trace = 1 → TFIMCKG.exteriorEntropyClosed ρ (TFIMCKG.gibbsDensity (TFIMCKG.hamiltonian L b K g) ⋯) ≤ B) :
+  TFIMCKG.Mixing.mixingTime L b K g ε ≤ (Real.log (1 + B) + 2 * Real.log (1 / ε)) / α
+'TFIMCKG.Mixing.mixingTime_le_of_MLSI' depends on axioms: [propext, Classical.choice, Quot.sound]
+TFIMCKG.Mixing.log_two_div_gap_le_mixingTime (L : ℕ) (b : TFIMCKG.Boundary) (K g : ℝ) (hL : 0 < L) (hK : 0 ≤ K)
+  (hg : 0 ≤ g) : Real.log 2 / TFIMCKG.tfimGaussianKMSGap L b K g ≤ TFIMCKG.Mixing.mixingTime L b K g (1 / 4)
+'TFIMCKG.Mixing.log_two_div_gap_le_mixingTime' depends on axioms: [propext, Classical.choice, Quot.sound]
+TFIMCKG.Mixing.conversions_of_spectral_floor (L : ℕ) (b : TFIMCKG.Boundary) (K g : ℝ) (hL : 0 < L) (m : ℝ) (hm : 0 < m)
+  (hm' : m ≤ 1) (hf : m • 1 ≤ (TFIMCKG.gibbsDensity (TFIMCKG.hamiltonian L b K g) ⋯).matrix) :
+  have h := ⋯;
+  have δ := TFIMCKG.tfimGaussianKMSGap L b K g;
+  δ / (2 * (2 + Real.log m⁻¹)) ≤ TFIMCKG.tfimGaussianOrdinaryMLSI L b K g ∧
+    (∀ (ρ : Matrix (TFIMCKG.SpinConfig (TFIMCKG.Site L)) (TFIMCKG.SpinConfig (TFIMCKG.Site L)) ℂ),
+        ρ.PosSemidef →
+          ρ.trace = 1 →
+            ∀ (t : ℝ),
+              0 ≤ t →
+                TFIMCKG.matrixTraceNorm
+                      ((TFIMCKG.gaussianStateEvolution h (TFIMCKG.pauliProposals L) t) ρ -
+                        TFIMCKG.gibbsState (TFIMCKG.hamiltonian L b K g) h) /
+                    2 ≤
+                  1 / 2 * √m⁻¹ * Real.exp (-δ * t)) ∧
+      ∀ (ε : ℝ),
+        0 < ε → ε ≤ 1 / 2 → TFIMCKG.Mixing.mixingTime L b K g ε ≤ δ⁻¹ * (Real.log m⁻¹ / 2 + Real.log (1 / (2 * ε)))
+'TFIMCKG.Mixing.conversions_of_spectral_floor' depends on axioms: [propext, Classical.choice, Quot.sound]
+TFIMCKG.Mixing.conversions_at_gibbs_minimum (L : ℕ) (b : TFIMCKG.Boundary) (K g : ℝ) (hL : 0 < L) :
+  have h := ⋯;
+  have σ := TFIMCKG.gibbsDensity (TFIMCKG.hamiltonian L b K g) h;
+  have m := sInf (Set.range ⋯.eigenvalues);
+  have δ := TFIMCKG.tfimGaussianKMSGap L b K g;
+  have α := TFIMCKG.tfimGaussianOrdinaryMLSI L b K g;
+  IsLeast (Set.range ⋯.eigenvalues) m ∧
+    0 < m ∧
+      m ≤ 1 ∧
+        Real.log m⁻¹ ≤ ↑L ^ 2 * Real.log 2 + 2 * ‖TFIMCKG.hamiltonian L b K g‖ ∧
+          0 < α ∧
+            δ / (2 * (2 + Real.log m⁻¹)) ≤ α ∧
+              α ≤ 2 * δ ∧
+                (∀ (ρ : Matrix (TFIMCKG.SpinConfig (TFIMCKG.Site L)) (TFIMCKG.SpinConfig (TFIMCKG.Site L)) ℂ),
+                    ρ.PosSemidef →
+                      ρ.trace = 1 →
+                        ∀ (t : ℝ),
+                          0 ≤ t →
+                            TFIMCKG.matrixTraceNorm
+                                  ((TFIMCKG.gaussianStateEvolution h (TFIMCKG.pauliProposals L) t) ρ - σ.matrix) /
+                                2 ≤
+                              1 / 2 * √m⁻¹ * Real.exp (-δ * t)) ∧
+                  ∀ (ε : ℝ),
+                    0 < ε →
+                      ε ≤ 1 / 2 →
+                        TFIMCKG.Mixing.mixingTime L b K g ε ≤ δ⁻¹ * (Real.log m⁻¹ / 2 + Real.log (1 / (2 * ε)))
+'TFIMCKG.Mixing.conversions_at_gibbs_minimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+TFIMCKG.Mixing.mixingTime_le_optimal_opNorm (L : ℕ) (b : TFIMCKG.Boundary) (K g ε : ℝ) (hL : 0 < L) (hε : 0 < ε)
+  (hε' : ε ≤ 1) :
+  TFIMCKG.Mixing.mixingTime L b K g ε ≤
+    (Real.log (1 + (↑L ^ 2 * Real.log 2 + 2 * ‖TFIMCKG.hamiltonian L b K g‖)) + 2 * Real.log (1 / ε)) /
+      TFIMCKG.tfimGaussianOrdinaryMLSI L b K g
+'TFIMCKG.Mixing.mixingTime_le_optimal_opNorm' depends on axioms: [propext, Classical.choice, Quot.sound]
+TFIMCKG.Mixing.mixingTime_le_optimal_volume (L : ℕ) (b : TFIMCKG.Boundary) (K g ε : ℝ) (hL : 0 < L) (hε : 0 < ε)
+  (hε' : ε ≤ 1) :
+  TFIMCKG.Mixing.mixingTime L b K g ε ≤
+    (Real.log (1 + ↑L ^ 2 * (Real.log 2 + 4 * |K| + 2 * |g|)) + 2 * Real.log (1 / ε)) /
+      TFIMCKG.tfimGaussianOrdinaryMLSI L b K g
+'TFIMCKG.Mixing.mixingTime_le_optimal_volume' depends on axioms: [propext, Classical.choice, Quot.sound]
+TFIMCKG.Mixing.compact_states.{u_1} (n : Type u_1) [Fintype n] [DecidableEq n] [Nonempty n] :
+  IsCompact {ρ | ρ.PosSemidef ∧ ρ.trace = 1}
+'TFIMCKG.Mixing.compact_states' depends on axioms: [propext, Classical.choice, Quot.sound]
+TFIMCKG.Mixing.max_distance (L : ℕ) (b : TFIMCKG.Boundary) (K g t : ℝ) :
+  IsGreatest (TFIMCKG.Mixing.distances L b K g t) (sSup (TFIMCKG.Mixing.distances L b K g t))
+'TFIMCKG.Mixing.max_distance' depends on axioms: [propext, Classical.choice, Quot.sound]
+TFIMCKG.Mixing.mixed_mono_time {L : ℕ} {b : TFIMCKG.Boundary} {K g ε s t : ℝ} (hst : s ≤ t)
+  (hm : TFIMCKG.Mixing.Mixed L b K g ε s) : TFIMCKG.Mixing.Mixed L b K g ε t
+'TFIMCKG.Mixing.mixed_mono_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+TFIMCKG.Mixing.closed_times (L : ℕ) (b : TFIMCKG.Boundary) (K g ε : ℝ) :
+  IsClosed {t | 0 ≤ t ∧ TFIMCKG.Mixing.Mixed L b K g ε t}
+'TFIMCKG.Mixing.closed_times' depends on axioms: [propext, Classical.choice, Quot.sound]
+TFIMCKG.Mixing.first_mixing_time (L : ℕ) (b : TFIMCKG.Boundary) (K g ε : ℝ) (hL : 0 < L) (hε : 0 < ε) :
+  IsLeast {t | 0 ≤ t ∧ TFIMCKG.Mixing.Mixed L b K g ε t} (TFIMCKG.Mixing.mixingTime L b K g ε)
+'TFIMCKG.Mixing.first_mixing_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+TFIMCKG.Mixing.times_eq_closed_ray (L : ℕ) (b : TFIMCKG.Boundary) (K g ε : ℝ) (hL : 0 < L) (hε : 0 < ε) :
+  {t | 0 ≤ t ∧ sSup (TFIMCKG.Mixing.distances L b K g t) ≤ ε} = Set.Ici (TFIMCKG.Mixing.mixingTime L b K g ε)
+'TFIMCKG.Mixing.times_eq_closed_ray' depends on axioms: [propext, Classical.choice, Quot.sound]
+TFIMCKG.Mixing.mixingTime_antitoneOn (L : ℕ) (b : TFIMCKG.Boundary) (K g : ℝ) (hL : 0 < L) :
+  AntitoneOn (TFIMCKG.Mixing.mixingTime L b K g) (Set.Ioi 0)
+'TFIMCKG.Mixing.mixingTime_antitoneOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Manuscript correspondence and independent review · PASS
+Current main.tex SHA-256 52301cae55da1ee324cee5227bfa934dfc01f7de88586ad0e56f35452ca9f0de
+Current Proposition 2.7, pp. 13 and 38, main.tex lines 549–574.
+The domain here is the finite square Gaussian CKG sampler.
+Earlier Proposition 2.6 had the extra numerator pi in item (vi).
+The verified coefficient matches the current manuscript exactly.
+
+Reviewer dss · Pure · PASS
+One unit vector gives a rank-one Hermitian projection with trace one.
+It witnesses the trace-distance lower bound at the exact gap for all
+nonnegative times, including t = 0. A direct test gives the quarter-error
+bound from that same projector.
+
+Reviewer gross · EntropyTime and Conversions · PASS
+The all-state cost is bounded by L² log 2 + 2 times the operator norm.
+The MLSI-to-time inequality includes epsilon = 1. The gap-to-time
+inequality includes epsilon = 1/2. The optimal rate is positive and
+at least gap / (2 (2 + log(1/m))) for the actual minimum eigenvalue m.
+The spectral bound and the mixing guarantee allow singular inputs.
+
+Reviewer ghs · Floor and Hitting · PASS
+The minimum m is attained and positive, and is the largest c such that
+c I is at most the Gibbs state in matrix order. The worst-case distance
+is a maximum. For positive volume and positive tolerance the hitting set
+is nonempty and is exactly the closed ray starting at the mixing time.
+For every earlier nonnegative time a state violates the criterion.
+
+Square.lean is an import-only entry point.
+CheckConversions.lean.txt contains 42 examples. CheckSeals.lean.txt
+contains nine full-mode examples applied to the actual frozen theorems.
+This includes the five statements with explicit historical inputs.
+The tests use proved instances and make no new mathematical assumptions.
+The standalone imports are confined to a temporary directory.
+
+Reviewed statement and proof fingerprints
+
+Pure
+name	kind	canonical-sha256	axioms
+TFIMCKG.tfim_pure_slow_mode	theorem	19b68ac6032840c08883ca954b54e83cb8ae402120f334f97580c6fb1e2c80a7	propext,Classical.choice,Quot.sound
+
+line	kind	name	statement-sha256	body-sha256
+22	private theorem	TFIMCKG.rank_one_of_outer_trace	4d872d77d995dd48de1d0f83996b96038d912243c8e7c08eabb341cdcfb14d5a	d468b36027aa2f2872fb97e1a4360199658100f4c321dcf9c4b117dcd0a6a086
+32	private theorem	TFIMCKG.extremal_eigenprojector	be339e392413cac4c14ea665bcbc2bfa958b96d5fc27d585cc56d5b19a723e24	82153d90589806b212194b568099f6706e526943d5d1c7dfb889a561095db279
+65	theorem	TFIMCKG.tfim_pure_slow_mode	3f6dc5df75e414f2ea4e1f1124a43cbeb268a014c1b3f3858570cecf26bf6c69	4c50cbd5514e7a493f1a1f938995845e3c8333469fa46d8c89eca0b520a1070b
+
+
+Floor
+name	module	kind	ABISHA256	axioms
+TFIMCKG.FaithfulDensityMatrix.smul_one_le_iff_of_isLeast	TFIMCKG.Unconditional.Correspondence.Floor	theorem	1d769a1f2aae4d171afa0ed3c65ac727f377ca9d9040377f5ad9cad300ef6805	propext,Classical.choice,Quot.sound
+TFIMCKG.tfim_gibbs_minimum	TFIMCKG.Unconditional.Correspondence.Floor	theorem	1a27a0c60e013ba679995da6499993b6c9d00f088702bce5e55e9f6f0dd7db8b	propext,Classical.choice,Quot.sound
+
+name	headerSHA256	bodySHA256
+TFIMCKG.FaithfulDensityMatrix.smul_one_le_iff_of_isLeast	4b850cbfd010866a1d12e38e601db4af5bf81506fe2ddbd6baecf800cdd4cd9e	ebc5e8e7c596a1e26490e7456e51786d4dee804254ed640b4d787a112e8dee54
+TFIMCKG.tfim_gibbs_minimum	b81eb993a3923a6595eda4f1a02a52daed4816e8ed93b518f8d1abb050b3a7f4	c4a2ee745fa2d47f355f6712065c48b2cc9937c66a28a1aa421179ff0bd6dd33
+
+
+EntropyTime
+TFIMCKG.exteriorEntropyClosed_gibbs_le_log_card_add_two_norm TFIMCKG.Unconditional.Correspondence.EntropyTime 7465 d9e381198119be5923e5793786b5584946e163d044f606a43eed8277d2cb3de3 propext,Classical.choice,Quot.sound
+universe levels ['u_1']
+TFIMCKG.Mixing.entropy_le_opNorm TFIMCKG.Unconditional.Correspondence.EntropyTime 18621 6561954bf65519d1b25630f31f9f7f3520454f9eef8f1c3ff54e1439157520ab propext,Classical.choice,Quot.sound
+universe levels []
+TFIMCKG.Mixing.entropy_le_volume TFIMCKG.Unconditional.Correspondence.EntropyTime 15707 2316d16ae771e4b5e13faeea3513c0a2466d9bd445a4de326a21ca7c66c00761 propext,Classical.choice,Quot.sound
+universe levels []
+TFIMCKG.Mixing.mixingTime_le_of_MLSI TFIMCKG.Unconditional.Correspondence.EntropyTime 31426 23bdd6ed51049f305cdd27a63629773693016181f8a8e180583fe0028cc9cc5b propext,Classical.choice,Quot.sound
+universe levels []
+TFIMCKG.Mixing.log_two_div_gap_le_mixingTime TFIMCKG.Unconditional.Correspondence.EntropyTime 4739 0b4a73ef00c4c08124ffa9ac86f6bcb6c755083c6f64acc05bae35828aadc52b propext,Classical.choice,Quot.sound
+universe levels []
+Passed the three-axiom check for 5 noninternal names in the EntropyTime module.
+module declarations: ['TFIMCKG.Mixing.entropy_le_opNorm', 'TFIMCKG.Mixing.entropy_le_volume', 'TFIMCKG.Mixing.log_two_div_gap_le_mixingTime', 'TFIMCKG.Mixing.mixingTime_le_of_MLSI', 'TFIMCKG.exteriorEntropyClosed_gibbs_le_log_card_add_two_norm']
+
+name	file	line	header-sha256	body-sha256
+exteriorEntropyClosed_gibbs_le_log_card_add_two_norm	EntropyTime.lean	20	6947861ee650f762e21871722f5513cafb22b461627e9e8345b02f647686fbbe	afe4197bd5854dde5310015b21397faa17e2b816270da30ccd1cbbcd5a1fb2d5
+entropy_le_opNorm	EntropyTime.lean	37	e3e5458fdaf0a2fc800842bda71e7fa4135f3d8a0bbeb53ff073f2efe7aca066	22a13d940d52c2178c8a1518c3d052a045b4327ea5c6adb19ba60e62c6f37361
+entropy_le_volume	EntropyTime.lean	51	dbe01b3083adfcde295ebf9ed63499e89af453d4eb610eca6a4cdb299ab741a3	f137a5af66f195f427eb10f83dd4d6acf354a5f285064a36ca2ad64b18f493ef
+mixingTime_le_of_MLSI	EntropyTime.lean	61	f27cad6885c231782c2ae518c4f8520859dba42ae889a37b547a2993677ef492	d2591ddc5b99d27069695815d84b8d46be8c479da1616015a659f2895d642d28
+log_two_div_gap_le_mixingTime	EntropyTime.lean	84	c9129d90b7de0ab14236591d302d552c69c275561c12c350ccc9c5eb691a3667	01bb3299388afbd7817d52a814092d5e27ac8e6fc5d098b1f3373731ca75d87e
+
+
+Conversions
+TFIMCKG.Mixing.conversions_of_spectral_floor TFIMCKG.Unconditional.Correspondence.Conversions 60784 46857b1b25d5bb87089e163051d37438bca1892c27078cfc31cc82895b1a3074 propext,Classical.choice,Quot.sound
+universe levels []
+TFIMCKG.Mixing.conversions_at_gibbs_minimum TFIMCKG.Unconditional.Correspondence.Conversions 72097 35c4843b88a66e5e349a73c6f0a50050f390832162d4c2bd5446d733f8412cb2 propext,Classical.choice,Quot.sound
+universe levels []
+TFIMCKG.Mixing.mixingTime_le_optimal_opNorm TFIMCKG.Unconditional.Correspondence.Conversions 13766 2a115a7a270c5649a1ce830baf80def12a2433a6b012d036d5a60eb18a1e9af2 propext,Classical.choice,Quot.sound
+universe levels []
+TFIMCKG.Mixing.mixingTime_le_optimal_volume TFIMCKG.Unconditional.Correspondence.Conversions 10852 510aeab1d9c0dd61bc3ac89a79d270e811d930231367bfdf03ccf5746088bc40 propext,Classical.choice,Quot.sound
+universe levels []
+Passed the three-axiom check for 4 noninternal names in the Conversions module.
+module declarations: ['TFIMCKG.Mixing.conversions_at_gibbs_minimum', 'TFIMCKG.Mixing.conversions_of_spectral_floor', 'TFIMCKG.Mixing.mixingTime_le_optimal_opNorm', 'TFIMCKG.Mixing.mixingTime_le_optimal_volume']
+
+name	file	line	header-sha256	body-sha256
+gap_clock	Conversions.lean	21	d8683b5b9fff07781f82a3101a43c16ce65dfd54f0126e173fc2df88d6e26aef	408d122be0d96cf222a444c09be07050d6e50b0eff04eaef25fb533d8522677a
+conversions_of_spectral_floor	Conversions.lean	43	7c8491f15e1972fe4a7125bc26173ed1138dd650da81b8c0b74a09cb6a546b8a	b3835c39ad7a0879ccf831ecb3bac1142f1acd659628e9fcfe2f792a540d060a
+conversions_at_gibbs_minimum	Conversions.lean	71	d2e4554d9fad552504e4411a320730cfbe16f5bab830067b359755bbc0bff20d	fdf43cfcd0fb719e36b167d9827b5ae4d216c37cb379027d43342c95130fb3ba
+mixingTime_le_optimal_opNorm	Conversions.lean	97	5173b06993d3cda2cd1f206458c24f5b69e82d5aa2bbf8262237fbb17c94d934	3968b58116826289a859856e42fd36bd202d423c4404ae1c35ab79ad56c3a607
+mixingTime_le_optimal_volume	Conversions.lean	107	aa67a56cb4db5c837fe9842db39c29028950bf403304d652c08fb47486e40597	80710649425fb1af29cb5cb7ebb22192a2a562f3203f4ac6b6c60408ad586164
+
+_private.TFIMCKG.Unconditional.Correspondence.Conversions.0.TFIMCKG.Mixing.gap_clock TFIMCKG.Unconditional.Correspondence.Conversions 11499 1a4de937a5a10f18eb1beeb0a59d9737ca897805eb89d50a9ec5a6e9243e3ddc propext,Classical.choice,Quot.sound
+universe levels []
+
+
+Hitting
+name	module	kind	ABISHA256	axioms
+TFIMCKG.Mixing.compact_states	TFIMCKG.Unconditional.Correspondence.Hitting	theorem	0390fda7bc5f8fb2772d776d28454ad79c0a8dcfe633a36c0e5862c25033c6ce	propext,Classical.choice,Quot.sound
+TFIMCKG.Mixing.max_distance	TFIMCKG.Unconditional.Correspondence.Hitting	theorem	a44dbf56a1ec4e0e4faa37923bf0785ea6cde99f35e94a3c4df3b9764bd17bc1	propext,Classical.choice,Quot.sound
+TFIMCKG.Mixing.mixed_mono_time	TFIMCKG.Unconditional.Correspondence.Hitting	theorem	4aaeb6a427b9caa4fe8c465b56ee3c87f83e29849d6ef473f5081017d3f35c2d	propext,Classical.choice,Quot.sound
+TFIMCKG.Mixing.closed_times	TFIMCKG.Unconditional.Correspondence.Hitting	theorem	a4a88431dca654b2ed82eb17485471a653ad09d29513e377312ffc0a24c98a27	propext,Classical.choice,Quot.sound
+TFIMCKG.Mixing.first_mixing_time	TFIMCKG.Unconditional.Correspondence.Hitting	theorem	a7edceb22a5b36bf98f2e0698c1c41beb5c738d49c1da3a5a38880d6b7689afb	propext,Classical.choice,Quot.sound
+TFIMCKG.Mixing.times_eq_closed_ray	TFIMCKG.Unconditional.Correspondence.Hitting	theorem	d62c41d070a1aeac9e3f4cda58ab304c9108466dba8ff265a648e66ea6bfb224	propext,Classical.choice,Quot.sound
+TFIMCKG.Mixing.mixingTime_antitoneOn	TFIMCKG.Unconditional.Correspondence.Hitting	theorem	8cb38f0cc1ba057903dd2712aa46a128fad7713bd78ffd325adc051dd5c0cd90	propext,Classical.choice,Quot.sound
+
+name	headerSHA256	bodySHA256
+TFIMCKG.Mixing.compact_states	35b0bcba184d78adc76305886f5087c01617b147e9b9467286df5f8518ce60fc	01bd0899b3e52610f17dc97268547ecd92c913b185efb3f527f10f1b06fdb978
+TFIMCKG.Mixing.max_distance	4f38031fd51090a4154dfc3f5480f0d0cb22dc70e7f72f1c505c13a3dfefbaa1	f9249334ad2996e3bd8d651fa796e750f85d78fd8f1e6546fdb0bb399f1688d0
+TFIMCKG.Mixing.mixed_mono_time	edbeddbe8fe77b20e12d24347f0c8fd72b5eb54ec75ce42925c7986982867835	325e472f39dab3e501b8d30d34be1ef55f1554affa2e3d674dfff6b8c1b1ac26
+TFIMCKG.Mixing.closed_times	37ca076b7637fc4d446c69d278239b1fb813a064388f7a965fd2942215d47552	6ad972dd77de375e4568af2da7326d40a3b02b4beb8b7af195d29efd0d303c0d
+TFIMCKG.Mixing.first_mixing_time	20002f36c27f55dc67b0308ba733fc635b57c6ce2a9f99c7851a2c1fb779f1d8	c9747aa1eac9ca452280f33c835b9a186103374de1fb1587238b352a2db55c2d
+TFIMCKG.Mixing.times_eq_closed_ray	c280321b2da0983ff88381743839a609c9893ad7af7b28a604898c94a5cda7c0	0718a73a2b60e3a6095822d51b98650a803a0d4195328018c05e8af375c7cc10
+TFIMCKG.Mixing.mixingTime_antitoneOn	d0a6f043fafc7b42364f73a4f6c94d6e1dbe54d55645c147cfcd14ddbefea792	78745fad639443f69cab20bc1994eccbbc946d8c45e9947dad9fc61d6ce39892
+
+
+Transitive scan using docs/audits/december/ReleaseClosure.lean.txt restricted to this stage and its new imports
+Stage modules 124, declarations 1498, non-internal 704
+Declarations visited 97875
+Axioms [Quot.sound, Classical.choice, propext]
+CLOSURE SCAN PASSED

@@ -1,0 +1,39 @@
+2026-12-28 · Tracial qubit product Gross bound
+Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
+Base commit 435256d9109456a9babbb3ca2e08b3603f0f271b
+Mathlib 56a005855ea17e0b0958f73ec801ae140b0a1679
+
+Source SHA-256
+8ac7cedde8d6f589f80b073af3ecf79bbce0e5569bbe1593f3138a063558d2cb  TFIMCKG/Unconditional/Gross/Convolution.lean
+ea79257a99841cfd0d6d5a5cf88735dc9520ddafb5c881141f60151328a8f985  TFIMCKG/Unconditional/Gross/Diagonal.lean
+17b8f0848ce68e0abba4157a4c2a49fb468ef56ae2bf3b50a7be18008f2f42eb  TFIMCKG/Unconditional/Gross/Entropy.lean
+f69da9f8e79d71a33253fb8e1be2c3c13820e6d37d25d4e54385d203b231b399  TFIMCKG/Unconditional/Gross/FourthMoment.lean
+a311d0dab20cd25b44a5166aca5f93254afa5a7f1437c7878c2a0338abe78675  TFIMCKG/Unconditional/Gross/Gram.lean
+a9d9042304a59db4b66d1505a9beec7f6bbefc16bcfb5c6478ae7025bdd17791  TFIMCKG/Unconditional/Gross/Interpolation.lean
+67779bae7dc93f59f201aef55809d73d616a750561460ab3275452f125b45be9  TFIMCKG/Unconditional/Gross/Main.lean
+e411ec235eacb04cc7632cdb9f06d48529815a6b894809b2ae24da31d2f783a0  TFIMCKG/Unconditional/Gross/Product.lean
+6e6352a3d33927ce5d6709f8c3f5e8c75b5d5a27611d184611c488feff107d4a  TFIMCKG/Unconditional/Gross/Strip.lean
+162fe18de5920801da9dbc392f0975c8121176f6b8dc97b20dde6d6fb4a46ebf  TFIMCKG/Unconditional/Gross/Weights.lean
+af49afae13a13b3b6e01a39e535d5d257211c31d7ed6ee98d7bdc73a88432f5b  TFIMCKG/Unconditional/Gross/Weyl.lean
+
+Kernel replay from imports passed
+replaying TFIMCKG.Unconditional.Gross.Entropy
+replaying TFIMCKG.Unconditional.Gross.Gram
+replaying TFIMCKG.Unconditional.Gross.Weights
+replaying TFIMCKG.Unconditional.Gross.Interpolation
+replaying TFIMCKG.Unconditional.Gross.FourthMoment
+replaying TFIMCKG.Unconditional.Gross.Product
+replaying TFIMCKG.Unconditional.Gross.Weyl
+replaying TFIMCKG.Unconditional.Gross.Convolution
+replaying TFIMCKG.Unconditional.Gross.Diagonal
+replaying TFIMCKG.Unconditional.Gross.Strip
+replaying TFIMCKG.Unconditional.Gross.Main
+
+TFIMCKG.qubitProductGross : ∃ C, 0 ≤ C ∧ TFIMCKG.EntropyFlowProductGrossBound C
+'TFIMCKG.qubitProductGross' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Transitive scan using docs/audits/december/ReleaseClosure.lean.txt restricted to this stage and its new imports
+Stage modules 11, declarations 74, non-internal 16
+Declarations visited 52042
+Axioms [Quot.sound, Classical.choice, propext]
+CLOSURE SCAN PASSED

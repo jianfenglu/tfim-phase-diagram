@@ -1,0 +1,88 @@
+2026-12-28 · Finite subcritical free susceptibility on the square
+Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
+Base commit 435256d9109456a9babbb3ca2e08b3603f0f271b
+Mathlib 56a005855ea17e0b0958f73ec801ae140b0a1679
+
+Source SHA-256
+374a6d521ff3cb46180d81847e1065f5fb2250159cd2375c2d6c3ed439fe7905  TFIMCKG/Unconditional/Iteration/Slope.lean
+8bf606da629bfdfcc673e56038ea48dbd1df93128771f279d56594c0c264d736  TFIMCKG/Unconditional/Sharpness/Budget.lean
+327342aa0df6b30c0c309a995a95f9f53156c507e65b3d15033b26071a1a1066  TFIMCKG/Unconditional/Sharpness/Free.lean
+54278f35d5b226eb603b94d761f65d976c1c98a40659db1507ece644ebef42fb  TFIMCKG/Unconditional/Sharpness/GhostCut.lean
+127b1a9f9f192d5cff8de09ab1ab06cca15588a255f632087b0cc91dbcc084ff  TFIMCKG/Unconditional/Sharpness/Halving.lean
+2082ffa016dc784ebbb1d74fb39b87475583f42830a86f50e3e20700ee03383c  TFIMCKG/Unconditional/Sharpness/Rates.lean
+c9777924ac3e6fe3d65ea368d14ab180fc52afafe2b8e089aa347af0697b1610  TFIMCKG/Unconditional/Sharpness/Score.lean
+8f41b68aa53b5b71f4ba3225d7d2eb2288a7698e12d3e8641b0a471cb11f9e03  TFIMCKG/Unconditional/Slope/Finite.lean
+803b8cd84b1ca2dd7d78da531d2c083f0f4c4234020057fafbfe69017e59e9b4  TFIMCKG/Unconditional/Slope/Mesh.lean
+999951b1280c0c7dc5c163271ec2ac167259b1c8d41aee670783bc3fd1f0be50  TFIMCKG/Unconditional/Slope/Tilt.lean
+1debf6f6efe9cbf594c246fc786e8916c59912ecb32ca27adf4cc342f0f31a76  TFIMCKG/Unconditional/Transfer/Step.lean
+
+Kernel replay from imports passed
+replaying TFIMCKG.Unconditional.Iteration.Slope
+replaying TFIMCKG.Unconditional.Transfer.Step
+replaying TFIMCKG.Unconditional.Slope.Finite
+replaying TFIMCKG.Unconditional.Slope.Tilt
+replaying TFIMCKG.Unconditional.Slope.Mesh
+replaying TFIMCKG.Unconditional.Sharpness.Score
+replaying TFIMCKG.Unconditional.Sharpness.Cut
+replaying TFIMCKG.Unconditional.Sharpness.Transcript
+replaying TFIMCKG.Unconditional.Sharpness.Coupling
+replaying TFIMCKG.Unconditional.Sharpness.Rates
+replaying TFIMCKG.Unconditional.Sharpness.GhostCut
+replaying TFIMCKG.Unconditional.Sharpness.Budget
+replaying TFIMCKG.Unconditional.Sharpness.Conditional
+replaying TFIMCKG.Unconditional.Sharpness.Isolation
+replaying TFIMCKG.Unconditional.Sharpness.Halving
+replaying TFIMCKG.Unconditional.Sharpness.Pin
+replaying TFIMCKG.Unconditional.Sharpness.OSSS
+replaying TFIMCKG.Unconditional.Sharpness.Free
+replaying TFIMCKG.Unconditional.Sharpness.Cost
+replaying TFIMCKG.Unconditional.Sharpness.Cluster
+
+'TFIMCKG.Slope.tilt_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Slope.criticalMeshSusceptibility_response' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Slope.criticalTimeSusceptibility_response' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Slope.centered_le_slope' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.finite_susceptibility_of_slope' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+TFIMCKG.subcritical_slope_of_inputs (K g : ℝ) (hK : 0 ≤ K) (hg : 0 < g) (hsub : K < tfimThermalCriticalCoupling g)
+  (step :
+    ∀ (P : ℝ),
+      0 < P →
+        ∃ A D,
+          0 < A ∧
+            0 < D ∧
+              ∀ (k h B : ℝ),
+                k ≤ P →
+                  0 < h →
+                    h ≤ 1 →
+                      0 < B →
+                        0 < k - D * B →
+                          thermalInfinitePositiveField k g h < B →
+                            thermalInfinitePositiveField (k - D * B) g (h / 2) ≤
+                              thermalInfinitePositiveField k g h / 2 + A * B ^ 2) :
+  ∃ C h, (∀ (n : ℕ), 0 < h n) ∧ Tendsto h atTop (𝓝 0) ∧ ∀ (n : ℕ), thermalInfinitePositiveField K g (h n) ≤ C * h n
+'TFIMCKG.subcritical_slope_of_inputs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Iteration.positiveField_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Iteration.small_field' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+'TFIMCKG.thermal_step_of_inputs' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+TFIMCKG.subcritical_susceptibility_finite (K g : ℝ) (hK : 0 ≤ K) (hg : 0 < g)
+  (hsub : K < tfimThermalCriticalCoupling g) : DisorderedInfiniteSusceptibilityFinite K g
+TFIMCKG.subcriticalSharpness : DisorderedBGPoissonFreeSharpness
+def TFIMCKG.DisorderedBGPoissonFreeSharpness : Prop :=
+∀ (K g : ℝ) (hK : 0 ≤ K) (hg : 0 < g),
+  K < tfimThermalCriticalCoupling g →
+    ∃ B,
+      Filter.Tendsto (fun R => ∑ y, ∫ (t : ℝ) in 0..g, disorderedBGPoissonPhysicalTimePair K g hK hg R y t) Filter.atTop
+        (nhds B)
+'TFIMCKG.Sharpness.finite_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Sharpness.path_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.subcritical_susceptibility_finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.subcriticalSharpness' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Transitive scan using docs/audits/december/ReleaseClosure.lean.txt restricted to this stage and its new imports
+Stage modules 20, declarations 303, non-internal 181
+Declarations visited 44669
+Axioms [Quot.sound, Classical.choice, propext]
+CLOSURE SCAN PASSED

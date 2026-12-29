@@ -1,0 +1,519 @@
+2026-12-28 · Stage 19 · Independent proof replay and manuscript correspondence
+Remaining for the square at EX1, EX2, BG_DISCHARGE, DSS_DISCHARGE, ORD_BG,
+GHS, SLOW_CRIT, SLOW_ORD, K1–K9, K4Prime and the five-bound assembly — 0.
+
+Base commit 435256d9109456a9babbb3ca2e08b3603f0f271b
+Stage 18 Git tree c21ddd6e00173b5585976669858e3584e2400781
+Lean 4.35.0, eb6cafb7290e8bd5f2937522d8d804f58f02bafc
+Mathlib 56a005855ea17e0b0958f73ec801ae140b0a1679
+Current main.tex SHA-256 52301cae55da1ee324cee5227bfa934dfc01f7de88586ad0e56f35452ca9f0de
+Sources.sha256 SHA-256 2366ca74f314c1d10f0b46885a0cbdcc885163e2ff1d4acf2587cfb60ae1ecee
+
+Theorem 1.1, p. 4, lines 207–215. The reader form also uses lines 425–451,
+549–555 and 579–600. The supplied TeX produced stable cross-references
+on two successive passes. See docs/CURRENT-2D.md for scope and constants.
+
+Proof review
+Reviewer names such as dss and gross in the stage records identify
+separate Codex agents. They checked the correspondence with the manuscript.
+The kernel and export checks below test the formal proof terms.
+
+Independent reviewer dss · TFIMCKG.Reader.square · PASS
+The approved reader source has SHA-256
+40da269838ed67ac3af8b93c4777da81b506738b3458bdd7205bffdb2285a013.
+Canonical elaborated kind, levels and type
+3ec9aea2d67c6dd8a9c6b913cbfcf8c48c957c969c735b21fc3ab594d7e263f7
+Statement through the assignment token
+cca9d5b6490094ac0bf2b60fde1f35cd257245454b824c72d8c87833facda37f
+Proof body
+aa68061e9bd2eae3fbca9f62741b767de3bc8bffa50d73e411bd7cdb42818e13
+Reviewed docs/CURRENT-2D.md
+53c8bf8dcbc7ec6251f83928ad410b966e08bfe48f5b539fd68da6ac19ca8d3a
+
+The reviewer checked the current TeX and its PDF on pp. 4, 9–10, 13–14.
+The public, private and server object files matched an independent rebuild
+byte for byte. The two signs are the only outer hypotheses. The same
+constants work for both boundaries. The state generator in the integral is
+the one exponentiated in the mixing time. The matrix norm scopes agree on
+the exponential. The distance uses the trace of the positive square root.
+The volume limit is inside the one-sided field limit. Supporting theorems
+give convergence and nonempty defining sets.
+
+ReaderTests.lean.txt combines the nine independent examples. They check the
+positive critical quarter-error time at g = 0 and L = 8, the single-site
+rapid bound with no additive size term, real powers at criticality and a
+common size range for the two ordered exponentials at K = K* + 1. They
+also check normalization, the exponential, the trace norm and nonvacuity.
+
+The reader is a separate test outside the production library. The earlier
+independent reviews are recorded in Stage1.txt through Stage18.txt.
+All nine standalone theorems are sealed. K4Prime, K5, K6, K8 and K9
+retain their original conditional types. CheckSeals supplies the inputs.
+K7 has a definition and characterization. No outstanding seal, draft import
+by production code, unfinished body, new erratum or author ruling for
+these conclusions. The stronger historical factor pi remains unclaimed.
+
+Additional files, SHA-256 relative to TFIMCKG/Unconditional
+40da269838ed67ac3af8b93c4777da81b506738b3458bdd7205bffdb2285a013  Manuscript.lean.txt
+a16a3feeef3b7f35ad6a74d1b1cd63ae2b152ce39bd1aacd86a94a0434e43bbc  ReaderTests.lean.txt
+b331ee97f3e5339c0c4a5a0140a335c96a353fa7edf7c7cc9ab55306511b173e  ExportAll.lean.txt
+8a0944b23e9a7a8a50e61d59a8a8b29591a9526fd4469b832ea0a37171dda8a7  certificate.py
+5b92561f7218096e5092f281fd44e02733d2c1271e6577e54db9314f1d42170b  compare.py
+6a15eba896693426d3703d12c8ecd2df603e722a1d04633929a29eee95e0e6e0  Nanoda.txt
+
+Pristine project build
+The initial library build directory was absent. The nine pinned packages
+used existing dependency artifacts. The project sources were built from
+scratch. The separate tree matched all 2,973 tracked files and modes.
+Before and after build, 2454 Lean inputs match Sources.sha256. Verified all 2467 pins.
+Batch 0 builds 1995 Build completed successfully (6072 jobs).
+Batch 900 builds 341 Build completed successfully (6267 jobs).
+Batch 1800 builds 109 Build completed successfully (6481 jobs).
+Warnings from unchanged legacy sources only. 3082 reported, 1085 distinct first lines in 400 files.
+Built 2445 records, 2445 unique of 2445 expected. Missing 0 extra 0
+All nine dependency revisions match the lockfile with no tracked changes.
+Production inventory PASS
+
+Guards and negative controls
+Static checks and the frozen interface checker passed.
+The source graph passed coverage, reachability and review checks.
+The source graph preserves the initial status fields.
+The quarantine test passed a clean control and four expected rejections.
+The original audit driver passed 18 named reports.
+The pin and declaration controls rejected ten malformed inputs.
+The certificate controls rejected changes to the four pinned inputs,
+a missing reader proof, an extra axiom and a missing requested root.
+On a small separate test, Nanoda rejected an unlisted axiom and an
+ill-typed proof. These negative tests never edited a proof in the project.
+
+Portable export
+python3 -B TFIMCKG/Unconditional/certificate.py --out square-proof --nanoda
+python3 -B TFIMCKG/Unconditional/certificate.py --out library-proof --full --nanoda
+
+Each file was produced twice with the same project objects and matched
+byte for byte. The clean build with the pinned cache reproduced the entire
+reader export exactly. See below for the library comparison.
+Both replayed in Lean with leanchecker --from-export and independently with
+nanoda_bin 0.4.19. The proof types printed by Nanoda are in Nanoda.txt.
+The reader file has 1,196,723,310 bytes and covers 98,278 declarations.
+SHA-256 639a31ae9430dd7fce8592c24fd17922188cb6915b12288217b7e17005b5f154
+The full file has 1,306,626,167 bytes and covers 106,372 declarations.
+SHA-256 fe7133bc59a2b403d7fcc4cb9d1c25b6ee3dc4a467a36d854039e3d35663cbda
+The full file includes all 27,394 total project declarations and the reader
+root. All 27,395 requested names were present. The Lean closure scan also
+covers the 45 generated partial executable companions, checks their total
+parents and rejects any non-total dependency of a total declaration.
+Independent clean project build using cached dependencies
+Raw bytes 1,306,625,975
+SHA-256 033b7ac168e03d668d79263d57f8bb82bc1b18d6822cd3990fab0fdc9395f24f
+The project root lists matched. The first 24,009,847 lines were identical.
+The two name tables differed by four entries totaling 192 bytes. Resolving
+the name indices left 4,645 records per file. One forallE binder at
+expression 23238312 used a different generated display name in the equation
+theorem TFIMCKG.elbowBond.eq_6 from NewResults/Annulus/Quadrant.lean.
+No binder domain, expression reference, declaration name or proof term
+differed modulo this one renaming. The original files were left intact.
+Lean, Nanoda and Lean4Lean all accepted both complete library exports.
+Reported declaration counts and the two types printed by Nanoda matched.
+
+Supplementary Lean4Lean checks of the portable certificates
+The direct .olean reader in the installed Lean4Lean binary reported an
+incompatible header before checking proof terms. Portable import succeeded
+on the exact same NDJSON files used by the other two checkers.
+
+lean4lean --import Square.ndjson
+Reader export       checked 95647 declarations
+Whole-library file  checked 103620 declarations
+
+The two counts reconcile with Nanoda's. The reader export includes 1,382
+constructors, 1,246 recursors and three additional quotient names.
+The library file includes 1,464 constructors, 1,285 recursors and three
+additional quotient names. Lean4Lean introduces those names as parts of
+other declarations.
+
+Second clean build including dependencies
+
+This run began with an empty project build directory, a shallow checkout
+of each dependency at its exact revision, and no .olean files in any of
+those trees. Git object checks passed on all nine repositories. The Lean
+distribution supplied the standard library. The Lean search path contained
+only this checkout, its local packages and the Lean distribution. Git
+could only use local file transport. Lake and mathlib caches were disabled.
+
+Reproduction from a new checkout with the nine pinned packages present
+and empty build directories, using the Lean 4.35.0 toolchain
+
+export GIT_ALLOW_PROTOCOL=file MATHLIB_NO_CACHE_ON_UPDATE=1
+export LAKE_NO_CACHE=1 LAKE_ARTIFACT_CACHE=0
+unset LEAN_PATH LEAN_SRC_PATH
+python3 -B TFIMCKG/Unconditional/verify.py --pinned --full --fresh
+
+For the recorded run the 2,445 library targets were first compiled by
+lake --no-cache build in three batches. All 6,509 .olean modules below
+had exactly one matching build record. All dependency commits and tracked
+files matched before and after building. Cli is pinned but the proof
+imports no Cli modules.
+
+Cli 0 compiled modules
+LeanSearchClient 4 compiled modules
+Qq 14 compiled modules
+aesop 132 compiled modules
+batteries 73 compiled modules
+importGraph 35 compiled modules
+mathlib 3780 compiled modules
+plausible 13 compiled modules
+proofwidgets 13 compiled modules
+Recorded build multiplicities {1: 6509}
+Project 2445 dependency 4064 total 6509 compiled .olean modules with corresponding Built records.
+400 unchanged project files with warnings. No warnings from new project sources.
+
+The full verification log matched the one from the cached dependency
+build byte for byte. Its SHA-256 was
+35e6d9020ccaa74d93c1cd61c4ca743d57ee9186784b7cd190e0beece9a45e2d.
+The nine additional standalone modules were compiled during that run.
+
+The reader and library certificates were regenerated with the two
+commands in the portable export section. For each file the structural
+hash matched that of the corresponding file made with cached dependencies.
+This hash includes the metadata and all non-name records in export order.
+The script resolves name indices to their string and integer components.
+It omits the display name of each lambda, forall and let binder. It keeps
+indices, binder information, types, values, all other names and proof
+terms. It writes compact UTF-8 JSON with sorted keys and one LF per record
+for the SHA-256 calculation. It requires the same ordering of records.
+
+python3 -B TFIMCKG/Unconditional/compare.py --digest Square.ndjson
+
+Reader export
+1,196,723,310 bytes
+Raw SHA-256 0ef76d38750c37903b2418da7fc9ddddd5fd05b0ae5899a255cf94670505cabe
+Structural SHA-256 504bb7618868afbe1f09567e9ff33704cc84b9eff937191d385d45dab8f315dd
+Lean default kernel accepted the export.
+Nanoda checked 98,278 declarations. Both theorem statements matched.
+Lean4Lean checked 95,647 declarations.
+Following declaration _private.Mathlib.Analysis.Calculus.ContDiff.FaaDiBruno.0.faaDiBruno_aux2.match_1_1 renamed binders 4
+Following declaration _private.Mathlib.Analysis.Calculus.ContDiff.FaaDiBruno.0.faaDiBruno_aux2 renamed binders 2
+Name table sizes 627716 627716
+Declaration records {'inductive': 1244, 'def': 17318, 'thm': 77023, 'axiom': 3, 'quot': 4, 'opaque': 58}
+Binder name differences {'forallE': 2, 'lam': 4}
+PASS. Declaration contents, expression indices and proof terms agree modulo binder names.
+
+All export
+1,306,625,976 bytes
+Raw SHA-256 04e6f1ab1be38d7bf47ef618f289a4f510583dc3ac4f85060adadf3467897ca9
+Structural SHA-256 4016368d0d56175abee9bc163c6714cd7684e98c39b787b53fd05249a22403e0
+Lean default kernel accepted the export.
+Nanoda checked 106,372 declarations. Both theorem statements matched.
+Lean4Lean checked 103,620 declarations.
+Following declaration _private.Mathlib.Analysis.Calculus.ContDiff.FaaDiBruno.0.faaDiBruno_aux2.match_1_1 renamed binders 4
+Following declaration _private.Mathlib.Analysis.Calculus.ContDiff.FaaDiBruno.0.faaDiBruno_aux2 renamed binders 2
+Following declaration TFIMCKG.elbowBond.eq_3 renamed binders 1
+Following declaration TFIMCKG.elbowBond.eq_4 renamed binders 1
+Following declaration TFIMCKG.elbowBond.eq_1 renamed binders 1
+Following declaration TFIMCKG.elbowBond.eq_5 renamed binders 1
+Following declaration TFIMCKG.elbowBond.eq_2 renamed binders 1
+Name table sizes 663645 663641
+Declaration records {'inductive': 1283, 'def': 18759, 'thm': 83513, 'axiom': 3, 'quot': 4, 'opaque': 61}
+Binder name differences {'forallE': 7, 'lam': 4}
+PASS. Declaration contents, expression indices and proof terms agree modulo binder names.
+
+These comparisons use the original exports as the reference. Changing
+the mathlib build changed three generated name components in the reader
+file. They are labels in the proof of the Faà di Bruno formula. The
+differences refer to six binder records. The full export had these same
+six binder renamings, plus another five in the generated equations
+TFIMCKG.elbowBond.eq_1 through eq_5. Neither comparison found any changed
+bound-variable index, binder type, declaration name or proof term up to
+renaming.
+
+The source build also passed the extended check
+
+python3 -B TFIMCKG/Unconditional/verify.py --pinned --full --each --fresh
+
+The kernel replayed all 2,454 modules separately and then replayed the
+aggregate with all imports from an empty environment. Both builds gave
+byte-identical logs for this extended run. SHA-256 of either log
+fd2b00653a7a5d337131bfd65356f9fb177c8350b22a304acfb43585e996a1d0
+
+Additional checks
+The default command with no options passed the 128 production examples,
+95 named axiom reports and individual replay of 125 modules. The commands
+shown in the README for the reader examples also passed.
+
+The compressed exports were unpacked separately into empty directories.
+Their raw digests matched before and after checking. The Lean kernel,
+Nanoda and Lean4Lean accepted both. Nanoda reproduced its saved output
+including the two theorem statements. A second structural comparison
+of the two full exports checked the complete streams in declaration
+order. Resolving references to names left only the binder change reported
+above. It compared 83,513 theorem records.
+
+python3 -B TFIMCKG/Unconditional/compare.py first.ndjson second.ndjson
+Following declaration TFIMCKG.elbowBond.eq_6 renamed binders 1
+Name table sizes 663645 663641
+Declaration records {'inductive': 1283, 'def': 18759, 'thm': 83513, 'axiom': 3, 'quot': 4, 'opaque': 61}
+Binder name differences {'forallE': 1}
+PASS. Declaration contents, expression indices and proof terms agree modulo binder names.
+Tests of this utility accepted identical data and binder name changes.
+They rejected different expression references, type or proof indices,
+declaration or parameter names, binder information and truncation.
+
+Reader kernel replay and logical axioms
+'TFIMCKG.tfim_mixing_2d' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Reader.square' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying Manuscript
+
+Full pinned project check
+python3 -B TFIMCKG/Unconditional/verify.py --pinned --full --fresh
+
+leanprover/lean4:v4.35.0 Mathlib 56a005855ea17e0b0958f73ec801ae140b0a1679
+Verified 2467 pinned inputs, including 2454 project sources
+Checked 126 proof digests and 10 sealed entries
+Building 2445 target(s) and dependencies
+CheckStatements passed (31 examples)
+CheckTrajectory passed (21 examples)
+CheckSampler passed (34 examples)
+CheckConversions passed (42 examples)
+References in proof bodies
+TFIMCKG.Mixing.rapidMixing → TFIMCKG.Mixing.disorderedMLSI
+TFIMCKG.Mixing.rapidMixing → TFIMCKG.Mixing.disorderedMLSI → TFIMCKG.subcriticalSharpness
+TFIMCKG.Mixing.rapidMixing → TFIMCKG.Mixing.disorderedMLSI → TFIMCKG.finiteIsingDSS
+TFIMCKG.Mixing.rapidMixing → TFIMCKG.Mixing.disorderedMLSI → TFIMCKG.qubitProductGross
+TFIMCKG.Mixing.rapidMixing → TFIMCKG.Mixing.disorderedMLSI → TFIMCKG.entropyFlowCDLSinglePairBound_exists
+TFIMCKG.Mixing.criticalSlowdown → TFIMCKG.Mixing.criticalLower → TFIMCKG.tfim_critical_three_rates_logTwo_at_fixed_field
+TFIMCKG.Mixing.criticalMixing → TFIMCKG.tfim_critical_polynomial_rates_proof
+TFIMCKG.Mixing.criticalMixing → TFIMCKG.tfim_critical_polynomial_rates_proof → TFIMCKG.subcriticalSharpness
+TFIMCKG.Mixing.criticalMixing → TFIMCKG.tfim_critical_polynomial_rates_proof → TFIMCKG.finiteIsingDSS
+TFIMCKG.Mixing.orderedSlowdown → TFIMCKG.tfim_ordered_slowdown
+TFIMCKG.Mixing.orderedSlowdown → TFIMCKG.tfim_ordered_slowdown → TFIMCKG.Ordered.registrations → TFIMCKG.orderedBGFinitePlusGhostMean_tendsto
+TFIMCKG.Mixing.orderedSlowdown → TFIMCKG.tfim_ordered_slowdown → TFIMCKG.orderedBGNativeDyadicCountableAgreement
+TFIMCKG.Mixing.orderedSlowdown → TFIMCKG.tfim_ordered_slowdown → TFIMCKG.finiteIsingGHS
+TFIMCKG.Mixing.orderedSlowdown → TFIMCKG.tfim_ordered_slowdown → TFIMCKG.Unique.upperPair_tendsto
+TFIMCKG.Mixing.orderedSlowdown → TFIMCKG.tfim_ordered_slowdown → TFIMCKG.Upper.uniqueness_of_inputs
+TFIMCKG.Mixing.exponentialUpper → TFIMCKG.tfim_exponential_rates_proof
+References in the statement and definitions
+TFIMCKG.tfim_mixing_2d → TFIMCKG.Mixing.mixingTime
+TFIMCKG.tfim_mixing_2d → TFIMCKG.tfimThermalCriticalCoupling
+TFIMCKG.tfim_mixing_2d → TFIMCKG.Mixing.mixingTime → TFIMCKG.Mixing.Mixed → TFIMCKG.hamiltonian
+TFIMCKG.tfim_mixing_2d → TFIMCKG.Mixing.mixingTime → TFIMCKG.Mixing.Mixed → TFIMCKG.pauliProposals
+TFIMCKG.tfim_mixing_2d → TFIMCKG.Mixing.mixingTime → TFIMCKG.Mixing.Mixed → TFIMCKG.gibbsState
+TFIMCKG.tfim_mixing_2d → TFIMCKG.Mixing.mixingTime → TFIMCKG.Mixing.Mixed → TFIMCKG.gaussianStateEvolution
+TFIMCKG.tfim_mixing_2d → TFIMCKG.Mixing.mixingTime → TFIMCKG.Mixing.Mixed → TFIMCKG.gaussianStateEvolution → TFIMCKG.gaussianUnweightedVectorGenerator → TFIMCKG.gaussianGeneratorLinearMap → TFIMCKG.gaussianGenerator
+TFIMCKG.tfim_mixing_2d → TFIMCKG.Mixing.mixingTime → TFIMCKG.Mixing.Mixed → TFIMCKG.matrixTraceNorm
+Root TFIMCKG.tfim_mixing_2d reaches 97275 declarations
+Project contribution 20027 declarations in 2188 modules
+Axioms [Quot.sound, Classical.choice, propext]
+THEOREM DEPENDENCIES PASSED
+Project modules 2368, declarations 26896, non-internal 13564
+Compiler recursion companions 45
+Declarations visited 104814
+Axioms [Quot.sound, Classical.choice, propext]
+CLOSURE SCAN PASSED
+Compiling the nine standalone seals
+CheckSeals passed (9 examples)
+Project modules 2454, declarations 27439, non-internal 13867
+Compiler recursion companions 45
+Declarations visited 105488
+Axioms [Quot.sound, Classical.choice, propext]
+CLOSURE SCAN PASSED
+TFIMCKG.tfim_mixing_2d :
+  (∀ (K g : ℝ),
+      0 ≤ K →
+        0 < g →
+          K < TFIMCKG.tfimThermalCriticalCoupling g →
+            ∃ C,
+              0 < C ∧
+                ∀ (L : ℕ) (b : TFIMCKG.Boundary),
+                  1 ≤ L →
+                    ∀ (ε : ℝ),
+                      0 < ε → ε < 1 → TFIMCKG.Mixing.mixingTime L b K g ε ≤ C * (Real.log ↑L + Real.log (1 / ε))) ∧
+    (∀ (g : ℝ),
+        0 ≤ g →
+          ∃ c,
+            0 < c ∧
+              ∀ (L : ℕ) (b : TFIMCKG.Boundary),
+                8 ≤ L →
+                  c * ↑L ^ 2 / Real.log ↑L ^ 2 ≤
+                    TFIMCKG.Mixing.mixingTime L b (TFIMCKG.tfimThermalCriticalCoupling g) g (1 / 4)) ∧
+      (∀ (g : ℝ),
+          0 < g →
+            ∃ C,
+              0 < C ∧
+                ∀ (L : ℕ) (b : TFIMCKG.Boundary),
+                  1 ≤ L →
+                    ∀ (ε : ℝ),
+                      0 < ε →
+                        ε < 1 →
+                          TFIMCKG.Mixing.mixingTime L b (TFIMCKG.tfimThermalCriticalCoupling g) g ε ≤
+                            C * (↑L + 2).rpow C * (1 + Real.log (1 / ε))) ∧
+        (∀ (K g : ℝ),
+            0 < g →
+              TFIMCKG.tfimThermalCriticalCoupling g < K →
+                ∃ c,
+                  0 < c ∧
+                    ∃ N,
+                      ∀ (L : ℕ) (b : TFIMCKG.Boundary),
+                        N ≤ L → Real.exp (c * ↑L) ≤ TFIMCKG.Mixing.mixingTime L b K g (1 / 4)) ∧
+          ∀ (K g : ℝ),
+            0 ≤ K →
+              0 < g →
+                ∃ C,
+                  0 < C ∧
+                    ∀ (L : ℕ) (b : TFIMCKG.Boundary),
+                      3 ≤ L → TFIMCKG.Mixing.mixingTime L b K g (1 / 4) ≤ Real.exp (C * ↑L)
+TFIMCKG.Mixing.mixingTime_eq_schatten (L : ℕ) (b : TFIMCKG.Boundary) (K g ε : ℝ) :
+  TFIMCKG.Mixing.mixingTime L b K g ε =
+    sInf
+      {t |
+        0 ≤ t ∧
+          sSup
+              {d |
+                ∃ ρ,
+                  ρ.PosSemidef ∧
+                    ρ.trace = 1 ∧
+                      have X :=
+                        (TFIMCKG.gaussianStateEvolution ⋯ (TFIMCKG.pauliProposals L) t) ρ -
+                          TFIMCKG.gibbsState (TFIMCKG.hamiltonian L b K g) ⋯;
+                      (CFC.sqrt (X.conjTranspose * X)).trace.re / 2 = d} ≤
+            ε}
+'TFIMCKG.tfim_mixing_2d' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.subcriticalSharpness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.finiteIsingDSS' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.finiteIsingGHS' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.qubitProductGross' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.entropyFlowCDLSinglePairBound_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.tfim_ordered_slowdown' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.tfim_critical_polynomial_rates_proof' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.rodHeatBathGap_eq_sInf_memLp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.rodHeatBathGap_mul_variance_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.rodMarkedMeasure_map_rightRead' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.rodRightRead_ae_regular' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.rodMeasure_eq_rightGibbsWeight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.rodBareLaw_eq_poissonBridge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.rodReference_eq_pi' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.rodMeasure_eq_productGibbsWeight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.integral_exp_rodRightAction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.rodMeasure_eq_rightDensity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.rodUpdateIntegral_one_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.rod_condExp_eq_neighbor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.rodHeatBathGenerator_eq_neighbor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.rodDirichlet_eq_neighbor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.rodHeatBathGap_eq_neighbor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.hamiltonian_eq_pauli_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.bohrMultiplier_tanh_eigenmatrix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.integrable_gaussianJump_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.gaussianJump_eq_fourier' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.tfimGaussianGenerator_integrable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.tfimGaussianGenerator_eq_physical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.gaussianParentForm_eq_hs_energy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.gaussianParentForm_kmsSandwich' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.gaussianHeisenberg_kms_rayleigh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.tfimGaussianKMSGap_isLeast_parent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.tfimGaussianKMSGap_variational' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.pauliProposals_sum_adjoint_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.normalizedPauliProposals_sum_adjoint_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.gaussianRateOperator_normalizedPauli' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.gaussianCoherent_normalizedPauli' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.gaussianGenerator_normalizedPauli' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.gaussianStateEvolution_normalizedPauli' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.ofReal_exteriorEntropyClosed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.continuousOn_exteriorEntropyClosed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.exteriorEntropyClosed_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.ofReal_gaussianEntropyProduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.gaussianEntropyProduction_hasDerivWithinAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.gaussian_MLSI_iff_closedEntropy_decay' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.tfim_pure_slow_mode' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.FaithfulDensityMatrix.smul_one_le_iff_of_isLeast' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.tfim_gibbs_minimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.exteriorEntropyClosed_gibbs_le_log_card_add_two_norm' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TFIMCKG.Mixing.mixingTime_eq_inf_sup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Mixing.timeSet_nonempty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Mixing.matrixTraceNorm_eq_trace_sqrt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Mixing.mixingTime_eq_schatten' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Mixing.criticalCoupling_eq_limits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Mixing.disorderedMLSI' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Mixing.rapidMixing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Mixing.criticalSlowdown' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Mixing.criticalMixing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Mixing.orderedSlowdown' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Mixing.exponentialUpper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Mixing.rodGap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Mixing.rodComparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Mixing.disorderedClosedEntropy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Mixing.criticalGap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Mixing.orderedGap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Mixing.criticalRates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Mixing.exponentialRates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Mixing.normalizedPauli_timeSet_nonempty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Mixing.normalizedPauli_mixingTime' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Mixing.optimalMLSI' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Mixing.optimalMLSI_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Mixing.optimalMLSI_exp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Mixing.disorderedOptimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Mixing.criticalOptimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Mixing.exponentialOptimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Mixing.criticalOptimalUpper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Mixing.orderedOptimalUpper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Mixing.criticalOptimalBoth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Mixing.orderedOptimalBoth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Mixing.entropy_le_opNorm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Mixing.entropy_le_volume' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Mixing.mixingTime_le_of_MLSI' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Mixing.log_two_div_gap_le_mixingTime' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Mixing.conversions_of_spectral_floor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Mixing.conversions_at_gibbs_minimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Mixing.mixingTime_le_optimal_opNorm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Mixing.mixingTime_le_optimal_volume' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Mixing.compact_states' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Mixing.max_distance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Mixing.mixed_mono_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Mixing.closed_times' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Mixing.first_mixing_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Mixing.times_eq_closed_ray' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Mixing.mixingTime_antitoneOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.exterior_original_disordered_MLSI_from_BG_Poisson_and_standard_DSS' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TFIMCKG.exterior_original_disordered_closed_entropy_decay_from_BG_Poisson_and_standard_DSS' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TFIMCKG.tfim_zero_field_uniform_original_closed_entropy_decay' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TFIMCKG.tfim_CKG_both_exponential_from_BG_native_nonexceptional_shell' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TFIMCKG.tfim_critical_three_rates_at_fixed_field' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.tfim_critical_three_rates_logTwo_of_separated_heat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.tfim_critical_three_rates_logTwo_at_fixed_field' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.tfim_trace_distance_decay' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.tfim_mlsi_of_kms_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.tfim_exponential_rates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.rodHeatBathGap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.rod_critical_polynomial_gap_from_BG_and_DSS' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.tfim_critical_rod_comparison_from_BG_and_DSS' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.tfim_critical_polynomial_rates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.tfim_critical_polynomial_rates_from_BG_and_DSS' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.tfim_critical_two_sided_from_BG_and_DSS' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.tfim_ordered_two_sided_from_BG_native_nonexceptional_shell' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TFIMCKG.rodHeatBathGap_characterization' depends on axioms: [propext, Classical.choice, Quot.sound]
+Verified 113 axiom reports
+Replaying 134 individual modules from imports
+Replayed 134 modules from imports
+Replaying the aggregate and all its imports from an empty environment
+replaying VerifiedSquare with --fresh
+VERIFICATION PASSED
+
+The clean checkout also passed the longer command
+python3 -B TFIMCKG/Unconditional/verify.py --pinned --full --each --fresh
+The output up to individual replay agreed with the first run.
+Verified 113 axiom reports
+Replaying 2454 individual modules from imports
+Replayed 2454 modules from imports
+Replaying the aggregate and all its imports from an empty environment
+replaying VerifiedSquare with --fresh
+VERIFICATION PASSED

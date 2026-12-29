@@ -1,0 +1,113 @@
+module
+
+public import Lean
+
+/-!
+Import just the five-bound theorem. Trace references in proof terms, then
+follow the physical definitions starting at the statement. These checks are
+separate from the inclusive dependency and kernel-replay checks.
+-/
+
+open Lean
+public section
+namespace TFIMCKG.Audit
+
+def root : Name := `TFIMCKG.tfim_mixing_2d
+
+def checkpoints : List (Name × List Name) := [
+  (`TFIMCKG.Mixing.rapidMixing,
+    [`TFIMCKG.Mixing.disorderedMLSI, `TFIMCKG.subcriticalSharpness,
+      `TFIMCKG.finiteIsingDSS, `TFIMCKG.qubitProductGross,
+      `TFIMCKG.entropyFlowCDLSinglePairBound_exists]),
+  (`TFIMCKG.Mixing.criticalSlowdown, [`TFIMCKG.tfim_critical_three_rates_logTwo_at_fixed_field]),
+  (`TFIMCKG.Mixing.criticalMixing,
+    [`TFIMCKG.tfim_critical_polynomial_rates_proof, `TFIMCKG.subcriticalSharpness,
+      `TFIMCKG.finiteIsingDSS]),
+  (`TFIMCKG.Mixing.orderedSlowdown,
+    [`TFIMCKG.tfim_ordered_slowdown, `TFIMCKG.orderedBGFinitePlusGhostMean_tendsto,
+      `TFIMCKG.orderedBGNativeDyadicCountableAgreement, `TFIMCKG.finiteIsingGHS,
+      `TFIMCKG.Unique.upperPair_tendsto, `TFIMCKG.Upper.uniqueness_of_inputs]),
+  (`TFIMCKG.Mixing.exponentialUpper, [`TFIMCKG.tfim_exponential_rates_proof])]
+
+def physical : List Name :=
+  [`TFIMCKG.Mixing.mixingTime, `TFIMCKG.tfimThermalCriticalCoupling,
+    `TFIMCKG.hamiltonian, `TFIMCKG.pauliProposals, `TFIMCKG.gibbsState,
+    `TFIMCKG.gaussianStateEvolution, `TFIMCKG.gaussianGenerator, `TFIMCKG.matrixTraceNorm]
+
+def paths (env : Environment) (start : Name) (targets : List Name) (fromType : Bool) :
+    IO Unit := do
+  let mut parent : Std.HashMap Name Name := {}
+  parent := parent.insert start start
+  let mut queue := #[start]
+  let mut i := 0
+  while i < queue.size && !targets.all parent.contains do
+    let n := queue[i]!
+    i := i + 1
+    let some ci := env.find? n | throw (IO.userError s!"unresolved constant {n}")
+    let mut deps := #[]
+    if n == start && fromType then
+      deps := ci.type.getUsedConstants
+    else if let some body := ci.value? (allowOpaque := true) then
+      deps := body.getUsedConstants
+    for d in deps do
+      if parent.contains d then continue
+      let some j := env.getModuleIdxFor? d | continue
+      if !(`TFIMCKG).isPrefixOf env.header.moduleNames[j.toNat]! then continue
+      parent := parent.insert d n
+      queue := queue.push d
+  for target in targets do
+    unless parent.contains target do
+      throw (IO.userError s!"no reference path from {start} to {target}")
+    let mut n := target
+    let mut chain := [n.toString]
+    while n != start do
+      n := parent[n]!
+      chain := n.toString :: chain
+    IO.println (String.intercalate " → " chain)
+
+def check (env : Environment) : IO Unit := do
+  let some (.thmInfo thm) := env.find? root | throw (IO.userError "missing theorem")
+  if thm.type.isForall then throw (IO.userError "unexpected outer argument")
+  let direct := thm.value.getUsedConstantsAsSet
+  IO.println "References in proof bodies"
+  for (branch, required) in checkpoints do
+    unless direct.contains branch do throw (IO.userError s!"missing direct proof {branch}")
+    paths env branch required false
+    (← IO.getStdout).flush
+  IO.println "References in the statement and definitions"
+  paths env root physical true
+  let mut modules : NameSet := {}
+  let mut axioms : NameSet := {}
+  let mut seen : Std.HashSet Name := {}
+  let mut projectCount := 0
+  let mut stack := #[root]
+  repeat
+    let some n := stack.back? | break
+    stack := stack.pop
+    if seen.contains n then continue
+    seen := seen.insert n
+    let some ci := env.find? n | throw (IO.userError s!"unresolved {n}")
+    if ci.isUnsafe || ci.isPartial then throw (IO.userError s!"non-total dependency {n}")
+    if let .axiomInfo _ := ci then axioms := axioms.insert n
+    if let some j := env.getModuleIdxFor? n then
+      let m := env.header.moduleNames[j.toNat]!
+      if (`Drafts).isPrefixOf m then throw (IO.userError s!"standalone module {m}")
+      if (`TFIMCKG).isPrefixOf m then
+        projectCount := projectCount + 1
+        modules := modules.insert m
+    for d in ci.getUsedConstantsAsSet do
+      if !seen.contains d then stack := stack.push d
+  let allowed := [`propext, `Classical.choice, `Quot.sound]
+  unless axioms.toList.length == allowed.length && allowed.all axioms.contains do
+    throw (IO.userError s!"unexpected axioms {axioms.toList}")
+  IO.println s!"Root {root} reaches {seen.size} declarations"
+  IO.println s!"Project contribution {projectCount} declarations in {modules.toList.length} modules"
+  IO.println s!"Axioms {axioms.toList}"
+  IO.println "THEOREM DEPENDENCIES PASSED"
+
+end TFIMCKG.Audit
+
+def main : IO Unit := do
+  Lean.initSearchPath (← Lean.findSysroot)
+  let env ← Lean.importModules #[{module := `TFIMCKG.Unconditional.Mixing.Main}] {} (loadExts := false)
+  TFIMCKG.Audit.check env

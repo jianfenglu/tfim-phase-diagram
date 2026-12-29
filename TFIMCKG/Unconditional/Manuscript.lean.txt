@@ -1,0 +1,101 @@
+module
+
+public import TFIMCKG.Unconditional.Correspondence.Square
+
+/-!
+Reader's check of the five two-dimensional assertions in main.tex,
+lines 207–215, including the physical formulas in lines 425–451, 549–555
+and 579–600. The only outer hypotheses are the signs of the two couplings.
+Run with the companion repository's pinned Lake environment.
+-/
+
+open TFIMCKG TFIMCKG.Mixing Filter MeasureTheory
+open scoped ComplexOrder Matrix MatrixOrder Matrix.Norms.L2Operator Topology
+
+#print axioms TFIMCKG.tfim_mixing_2d
+
+-- The same five estimates in the notation of the current article.
+-- The stationary state is normalized by the ordinary complex trace.
+-- All positive semidefinite trace-one matrices are tested.
+public theorem TFIMCKG.Reader.square (K g : ℝ) (hK : 0 ≤ K) (hg : 0 ≤ g) :
+    let Q := fun (L : ℕ) (b : Boundary) (k : ℝ) => hamiltonian L b k g
+    let S := pauliProposals
+    let T := fun (L : ℕ) (b : Boundary) =>
+      gaussianGeneratorLinearMap (hamiltonian_isHermitian L b K g) (S L)
+    let κ := sInf {k : ℝ | 0 ≤ k ∧ 0 < limUnder (𝓝[>] (0:ℝ)) (fun v =>
+      limUnder atTop (fun R : ℕ =>
+        let H := Q (2*R+1) .free k - (v:ℂ) • ∑ x : Site (2*R+1), pauliZ x
+        let W := NormedSpace.exp (-H)
+        (pauliZ (criticalBoxCenter R) * W).trace.re / W.trace.re))}
+    let τ := fun (L : ℕ) (b : Boundary) (ε : ℝ) =>
+      let W := NormedSpace.exp (-(Q L b K))
+      let σ := W.trace⁻¹ • W
+      sInf {t : ℝ | 0 ≤ t ∧ sSup {d : ℝ |
+        ∃ ρ : Matrix (SpinConfig (Site L)) (SpinConfig (Site L)) ℂ,
+          ρ.PosSemidef ∧ ρ.trace = 1 ∧
+            let X := NormedSpace.exp ((t : ℂ) • (T L b).toContinuousLinearMap) ρ - σ
+            (CFC.sqrt (Xᴴ * X)).trace.re / 2 = d} ≤ ε}
+    -- Equations (2.10) and (2.1)–(2.2). The exponential in τ uses this same T.
+    (∀ (L : ℕ) (b : Boundary) (k : ℝ),
+      Q L b k = (-(k : ℂ)) • (∑ e : SpinSpatialBond L b,
+          pauliZ (spinSpatialSrc e) * pauliZ (spinSpatialDst e)) -
+        (g : ℂ) • ∑ x : Site L, pauliX x) ∧
+    (∀ (L : ℕ) (x : Site L),
+      S L (x,0) = pauliX x ∧ S L (x,1) = pauliY x ∧ S L (x,2) = pauliZ x) ∧
+    (open scoped Matrix.Norms.Operator in ∀ (L : ℕ) (b : Boundary)
+        (ρ : Matrix (SpinConfig (Site L)) (SpinConfig (Site L)) ℂ),
+      let H := Q L b K
+      let h := hamiltonian_isHermitian L b K g
+      let U : Matrix (SpinConfig (Site L)) (SpinConfig (Site L)) ℂ := h.eigenvectorUnitary
+      let E := h.eigenvalues
+      let γ := fun ω : ℝ => Real.exp (-((ω + 1) ^ 2) / 2)
+      let J := fun (a : Site L × Fin 3) (ω : ℝ) =>
+        ((2 / Real.pi) ^ (1 / 4 : ℝ) / Real.sqrt (2 * Real.pi)) •
+          ∫ t : ℝ, Complex.exp (-((t : ℂ) ^ 2) - Complex.I * ω * t) •
+            (NormedSpace.exp ((Complex.I * t) • H) * S L a *
+              NormedSpace.exp ((-Complex.I * t) • H))
+      let R := ∑ a : Site L × Fin 3, ∫ ω : ℝ, γ ω • ((J a ω)ᴴ * J a ω)
+      let B := (Complex.I / 2) • (U * (Matrix.of fun i j =>
+        (Real.tanh ((E i - E j) / 4) : ℂ) * (Uᴴ * R * U) i j) * Uᴴ)
+      T L b ρ = (-Complex.I) • (B * ρ - ρ * B) +
+        ∑ a : Site L × Fin 3, ∫ ω : ℝ,
+          let A := J a ω
+          γ ω • (A * ρ * Aᴴ - (1 / 2 : ℂ) • ((Aᴴ * A) * ρ + ρ * (Aᴴ * A)))) ∧
+    0 < κ ∧
+    (0 < g → K < κ → ∃ C : ℝ, 0 < C ∧ ∀ (L : ℕ) (b : Boundary), 1 ≤ L →
+      ∀ ε : ℝ, 0 < ε → ε < 1 → τ L b ε ≤ C * (Real.log L + Real.log (1/ε))) ∧
+    (K = κ → ∃ c : ℝ, 0 < c ∧ ∀ (L : ℕ) (b : Boundary), 8 ≤ L →
+      c * (L:ℝ)^2 / (Real.log L)^2 ≤ τ L b (1/4)) ∧
+    (0 < g → K = κ → ∃ C : ℝ, 0 < C ∧ ∀ (L : ℕ) (b : Boundary), 1 ≤ L →
+      ∀ ε : ℝ, 0 < ε → ε < 1 → τ L b ε ≤ C * ((L:ℝ)+2)^C * (1 + Real.log (1/ε))) ∧
+    (0 < g → κ < K → ∃ c : ℝ, 0 < c ∧ ∃ L₀ : ℕ, ∀ (L : ℕ) (b : Boundary), L₀ ≤ L →
+      Real.exp (c * L) ≤ τ L b (1/4)) ∧
+    (0 < g → ∃ C : ℝ, 0 < C ∧ ∀ (L : ℕ) (b : Boundary), 3 ≤ L →
+      τ L b (1/4) ≤ Real.exp (C * L)) := by
+  intro Q S T κ τ
+  refine ⟨fun L b k => hamiltonian_eq_pauli_sum L b k g,
+    fun _ _ => ⟨rfl, rfl, rfl⟩, ?_, ?_⟩
+  · exact fun L b ρ => tfimGaussianGenerator_eq_physical L b K g ρ
+  have hk : κ = tfimThermalCriticalCoupling g := (criticalCoupling_eq_limits g hg).symm
+  have ht (L : ℕ) (b : Boundary) (ε : ℝ) : τ L b ε = mixingTime L b K g ε := by
+    let h := hamiltonian_isHermitian L b K g
+    let W := NormedSpace.exp (-hamiltonian L b K g)
+    have hs : W.trace⁻¹ • W = gibbsState _ h := by
+      change (gibbsWeight _).trace⁻¹ • gibbsWeight (hamiltonian L b K g) = _
+      rw [gibbsWeight_trace _ h, ← Complex.ofReal_inv, Complex.coe_smul]
+      rfl
+    dsimp only [W] at hs
+    rw [mixingTime_eq_schatten]
+    dsimp only [τ, T, S, Q]
+    simp only [gaussianStateEvolution_eq_physical_exp, hs]
+  obtain ⟨hD,hCL,hCU,hOL,hU⟩ := tfim_mixing_2d
+  simp only [hk,ht]
+  refine ⟨tfim_thermalCriticalCoupling_pos hg, hD K g hK, ?_, ?_, hOL K g, hU K g hK⟩
+  · intro he
+    rw [he]
+    exact hCL g hg
+  · intro hp he
+    rw [he]
+    exact hCU g hp
+
+#print axioms TFIMCKG.Reader.square

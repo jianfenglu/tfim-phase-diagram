@@ -1,0 +1,40 @@
+2026-12-28 · Plus-wall order parameter
+Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
+Base commit 435256d9109456a9babbb3ca2e08b3603f0f271b
+Mathlib 56a005855ea17e0b0958f73ec801ae140b0a1679
+
+Source SHA-256
+e91626dd44a06e2647985af958be0b6af6eb833accff34fe2c808601a5f04fd5  TFIMCKG/Unconditional/Plus/Box.lean
+1e2b8b203b8bd6f22d6bb6fa07d09ef157760d10c4d63481aa803fd3d3df629d  TFIMCKG/Unconditional/Plus/Limit.lean
+3a679705189b824d1fdcd165db9be5fe1c2e4b0ae885eadfcf149dc5a66aa481  TFIMCKG/Unconditional/Plus/Split.lean
+c9cea6662aeccea0ea97ae5dada0de47860657d6f4dffd68e906537c5eee9cf4  TFIMCKG/Unconditional/Plus/Square.lean
+c18636bcd6f46c235c9583ac6104f5e0e2384a7bb78f82f22972a3ef770272af  TFIMCKG/Unconditional/Plus/Variation.lean
+
+Kernel replay from imports passed
+replaying TFIMCKG.Unconditional.Plus.Limit
+replaying TFIMCKG.Unconditional.Plus.Square
+replaying TFIMCKG.Unconditional.Plus.Box
+replaying TFIMCKG.Unconditional.Plus.Split
+replaying TFIMCKG.Unconditional.Plus.Variation
+
+orderedBGFinitePlusGhostMean_tendsto : ∀ (g : ℝ≥0),
+  0 < ↑g →
+    ∀ (K : ℝ), 0 ≤ K → Tendsto (fun R => orderedBGFinitePlusGhostMean R K g) atTop (𝓝 (tfimThermalMagnetization K ↑g))
+@[expose] def TFIMCKG.orderedBGFinitePlusGhostMean : ℕ → ℝ → ℝ≥0 → ℝ :=
+fun R K g =>
+  orderedLocalGhostQuantumMean orderedRectBondSrc orderedRectBondDst
+    (orderedAmbientBoxWallAnchor R (OrderedBoxWall.pin true)) (fun x => K) (fun x => K) (↑g) (criticalBoxCenter R)
+@[expose] def TFIMCKG.tfimThermalMagnetization : ℝ → ℝ → ℝ :=
+fun K g => ⨅ v, thermalInfinitePositiveField K g ↑v
+'TFIMCKG.orderedBGFinitePlusGhostMean_tendsto' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Plus.comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Plus.split_quantum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Plus.outer_le_inner' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Plus.large_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Plus.center_tendsto' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Transitive scan using docs/audits/december/ReleaseClosure.lean.txt restricted to this stage and its new imports
+Plus modules 5, declarations 50, non-internal 15
+Declarations visited 34780
+Axioms [Quot.sound, Classical.choice, propext]
+CLOSURE SCAN PASSED

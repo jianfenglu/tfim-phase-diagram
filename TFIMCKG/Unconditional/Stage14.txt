@@ -1,0 +1,103 @@
+2026-12-28 · Right-continuous trajectories and the physical heat bath
+Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
+Base commit 435256d9109456a9babbb3ca2e08b3603f0f271b
+Mathlib 56a005855ea17e0b0958f73ec801ae140b0a1679
+
+Source SHA-256
+41c6fcfc2ae9639cfa4f0119bc3fd7320338cd4b39a848a7ed093010629ae240  TFIMCKG/Unconditional/All.lean
+4e45c5cb7e85862c2a9785d68670f632b1de7c369ed44286df2f433931e41211  TFIMCKG/Unconditional/Correspondence/RightRods.lean
+
+Kernel replay from imports passed
+replaying TFIMCKG.Unconditional.All
+replaying TFIMCKG.Unconditional.Correspondence.RightRods
+
+TFIMCKG.rodMarkedMeasure_map_rightRead {L : ℕ} (b : Boundary) (K : ℝ) (g : ℝ≥0) (hL : 0 < L) :
+  Measure.map (orderedWorldlineRealRead ∘ rodRightPath) (rodMarkedMeasure L b K g) = rodMeasure L b K g
+TFIMCKG.rodAction_eq_rightPath {L : ℕ} (b : Boundary) (K : ℝ) (w : OrderedPoissonWorldlineSample (Site L)) :
+  rodAction L b K w =
+    orderedWorldlineSignedEnergy spinSpatialSrc spinSpatialDst Empty.elim K (rodRightPath w) Empty.elim
+TFIMCKG.rodRightRead_ae_regular {L : ℕ} (b : Boundary) (K : ℝ) (g : ℝ≥0) (hL : 0 < L) :
+  ∀ᵐ (w : OrderedPoissonWorldlineSample (Site L)) ∂rodMarkedMeasure L b K g,
+    ∀ (x : Site L),
+      have f := fun t => orderedWorldlineRealRead (rodRightPath w) (x, t);
+      (∀ (t : ↑OrderedUnitWorldlineTime), ContinuousWithinAt f (Set.Ici t) t) ∧ f ⟨1, ⋯⟩ = f ⟨0, ⋯⟩
+TFIMCKG.rodMeasure_eq_rightGibbsWeight {L : ℕ} (b : Boundary) (K : ℝ) (g : ℝ≥0) (hL : 0 < L) :
+  rodMeasure L b K g =
+    orderedNormalizedGibbsWeight
+      (Measure.map (orderedWorldlineRealRead ∘ rodRightPath) (orderedUniformPoissonWorldline (Site L) g))
+      (orderedRationalWorldlineEnergy spinSpatialSrc spinSpatialDst Empty.elim K Empty.elim ∘
+        orderedWorldlineRationalFromReal)
+'TFIMCKG.rodRightPath_continuousWithinAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.rodRightPath_spin_finiteJump' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.rodRightRead_measurable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.rodRightRead_ae_regular' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.rodAction_eq_rightPath' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.rodAction_eq_rightRead' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.rodRightRead_restrict_ae_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.rodMarkedMeasure_map_rightRead' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.rodMeasure_eq_rightGibbsWeight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.check_rodHeatBathGap_eq_rightRead_memLp' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Manuscript correspondence · PASS
+Current main.tex SHA-256 52301cae55da1ee324cee5227bfa934dfc01f7de88586ad0e56f35452ca9f0de
+Lines 1381–1404, p. 29, (A.9)–(A.10). Pinned PDF pp. 38–39, 155.
+Independent review gross · RightRods · STATEMENT PASS / PROOF PASS
+For each sample, changing the value at finitely many jumps leaves the
+integrated action unchanged. For each fixed finite observation set, the
+marks avoid those times almost surely. Equality on measurable cylinders
+then gives equality of laws on the product sigma algebra. The comparison
+does not assume a single event of pathwise equality at every time.
+Seven independent examples cover exact jump values, coincident marks, the
+zero-field tilt, the generator and the full L² quotient. The probability
+law and endpoint identities apply at g = 0 as well.
+All.lean is an import-only public entry point. No new declaration.
+The separate examples in CheckStatements.lean.txt were compiled together.
+
+Reviewed source, proof and statement fingerprints
+TFIMCKG.rodRightCount TFIMCKG.Unconditional.Correspondence.RightRods 725 3731f0dfddaa102f9bd27ae559681611015ed326b61759982581cfce92519baa propext,Classical.choice,Quot.sound
+TFIMCKG.rodRightCount definition 9454 31318f8b75807f6b85689f116dd0cf428637df0b090f5a0c7bb9c2d9074df832
+TFIMCKG.rodRightPath TFIMCKG.Unconditional.Correspondence.RightRods 622 db0c60bd26124ac50b05302e87f0efe2685d9f6dddcd98fbd39b5e92d83e4a44 propext,Classical.choice,Quot.sound
+TFIMCKG.rodRightPath definition 5618 f61a1ca024ee7a3ae8ede6300f19dc51adc0df7cfbc30f21fdfff95dc4b1703b
+TFIMCKG.spin_rodRightPath TFIMCKG.Unconditional.Correspondence.RightRods 3702 8826cc30eac2d513ad3c1f753abfe3fc9de22f1c2e9f50d0a238e04d73777e7e propext,Classical.choice,Quot.sound
+TFIMCKG.rodRightPath_continuousWithinAt TFIMCKG.Unconditional.Correspondence.RightRods 1568 5fd58210826dbcf33ba981f35b75543bb2d0f5818e0f94a2703cff3fd20b54da propext,Classical.choice,Quot.sound
+TFIMCKG.rodRightPath_eq_of_no_mark TFIMCKG.Unconditional.Correspondence.RightRods 3472 2fe5378d3c335d7553dce6703f120b415556308b8c525c68885fcb5e33829bd8 propext,Classical.choice,Quot.sound
+TFIMCKG.rodRightPath_ae_time TFIMCKG.Unconditional.Correspondence.RightRods 2315 dba3feeec20ed4fb5826b1370e97f14ec8afebaeed82ec30e2046145e09b7453 propext,Classical.choice,Quot.sound
+TFIMCKG.rodRightPath_spin_finiteJump TFIMCKG.Unconditional.Correspondence.RightRods 1543 c9c529aeb7293620afb298eb20a3711da59a75a3505a39aa03e52db06294fbfe propext,Classical.choice,Quot.sound
+TFIMCKG.rodRightCount_measurable TFIMCKG.Unconditional.Correspondence.RightRods 3002 9e7564504292378b0d5f0a9a3ca5f6bce7e7f3b71ee3a3902a2c76046321bf7f propext,Classical.choice,Quot.sound
+TFIMCKG.rodRightRead_measurable TFIMCKG.Unconditional.Correspondence.RightRods 4966 a14eeae457c715dc293a3e8fc924e974b552d539f0a35cbe2b9fc16aa3ff2401 propext,Classical.choice,Quot.sound
+TFIMCKG.rodAction_eq_rightPath TFIMCKG.Unconditional.Correspondence.RightRods 3144 8829ce5b170a06e3b13b8a7b8ebcf49f2c50d0e02f0e86ed0d1ac75fdcf812e0 propext,Classical.choice,Quot.sound
+TFIMCKG.rodAction_eq_rightRead TFIMCKG.Unconditional.Correspondence.RightRods 6041 8a6bc204074c2b6507f978de7d25da1611ca9dc3b5b05118d9bd23b21fe57692 propext,Classical.choice,Quot.sound
+TFIMCKG.rodMarkedMeasure_ae_avoids TFIMCKG.Unconditional.Correspondence.RightRods 15687 70ce1e202e63394373be86724d9d59593af32071f0df62e9e19ae822653922c1 propext,Classical.choice,Quot.sound
+TFIMCKG.rodRightCount_ae_endpoints TFIMCKG.Unconditional.Correspondence.RightRods 13376 6ddeb107f5b33566387897b60ece9a56da09a218993f7947db7fff749361ad68 propext,Classical.choice,Quot.sound
+TFIMCKG.rodRightPath_ae_periodic TFIMCKG.Unconditional.Correspondence.RightRods 10986 6a9941428cf491c96c82386964f2dc3db316459a4bdc5e9b53f0c91877312855 propext,Classical.choice,Quot.sound
+TFIMCKG.rodRightRead_ae_regular TFIMCKG.Unconditional.Correspondence.RightRods 15102 a570f73977051bcf3009af9e2bbb7bf7a63296da9326af0d2329f20595943485 propext,Classical.choice,Quot.sound
+TFIMCKG.rodRightRead_restrict_ae_eq TFIMCKG.Unconditional.Correspondence.RightRods 15595 ca40cf7b414d8d9c948b3b5f1abf29c18f408877f80634220f993bf771cee879 propext,Classical.choice,Quot.sound
+TFIMCKG.rodMarkedMeasure_map_rightRead TFIMCKG.Unconditional.Correspondence.RightRods 9183 94f9e179825c225be88356c3cef4439834395e1a4a946c7ae98225f01dbb697d propext,Classical.choice,Quot.sound
+TFIMCKG.rodMeasure_eq_rightGibbsWeight TFIMCKG.Unconditional.Correspondence.RightRods 14546 0751efd17b4d79e7b2e162cf6181643fb4f3e6219c8274022ebdd73c9efda06e propext,Classical.choice,Quot.sound
+Passed the three-axiom check for 20 noninternal names in the RightRods module.
+
+name	file	line	header-sha256	body-sha256
+rodRightCount	RightRods.lean	26	287d798398105e70342c1181b5d77e31e528d875490a7ad9d7d488efc84b0231	0da365008be211793b5e393917a0bfaa76aa8dbed1df7ba5a6458faa12a48b73
+rodRightPath	RightRods.lean	30	a6fd4dfb5d38cddf47afe3c852bef754d2b121e268167c673edc466ec39fbe8e	b3bcba6d071b06c53413cc31e2bc6c6ca72f7c3e62fad788598021a9246a826d
+spin_rodRightPath	RightRods.lean	33	84c711abd594add9b3d12808ea5112c74aa3a33540d193f2513d73f3a7d5f3e9	8f8dce8e581f7c865c01a2133e112e6989dfdf8874f72d231bc56128f92193e7
+rodRightPath_continuousWithinAt	RightRods.lean	38	1cb4ab07c11cc0bb35b7e9eec4a27e6e766ecbadd4aea2da2cab95ed647f602e	90e46a11d415872ebe8412e26cbe4fd4106e5ae23fd17c48e1c96253a64a6373
+rodRightPath_eq_of_no_mark	RightRods.lean	55	c0d70185b7cdd3be7fdb0f51ca52e4d6f577029dc00983b26b9d37cfed23243c	133d9385b46ab65506ae36b3cf8e0ba7bf768346c2e35f7dfd052b3c86598bbf
+rodRightPath_ae_time	RightRods.lean	65	b148c797791a2ee6ad2a1355074ad77143e5c7dc88723070ab8b41bbf00ec1ca	a93129240ee60a0dc9c638b226f4716c79552bcdf3ca829c37478f2d910287b4
+rodRightPath_spin_finiteJump	RightRods.lean	75	a42dfa7a76e5533368d927a0849874faa6596697b01a36d8d786c370fa42fd8d	ea9981a442f51d748c99eb2ccf6ba1f6cc76cca25a15b94c3b1887dbb6f001cb
+rodRightCount_measurable	RightRods.lean	90	bccae3fab7df4c98016c3226d4c864f9135542d5de384047281363c0da9b395b	734d40aa0ce06b514bc845b7dc3bb5d94801ad24e8dd3ffa02997ef03c70e5d3
+rodRightRead_measurable	RightRods.lean	104	7636f8e490ef5b3dbe7bac109ef99ec869cfe61104602b783e8c941eac76eb95	50c2943edb0f8c368e2d42d31032c0b06a5e5057b904fc0fb44734a449def88b
+rodAction_eq_rightPath	RightRods.lean	124	cd8a2c8e3a7f54a0f73b4c02cbc87c422387b3d034673482b5ed1160abbe64dd	2a553eda5b95c1ef7e9e2e9961b607e26c3da7029b9f1aee669f7c91b7cec5b5
+rodAction_eq_rightRead	RightRods.lean	139	af761b56e6e0931e257bda5d4948a0b1ec45db125ca199693fc0e4506c42e377	56733456ac34e3f88324124b67fd02d77a73a04cdfa6ba54dc2c99c44cccc801
+rodMarkedMeasure_ae_avoids	RightRods.lean	154	f0745bdc49fa7d3b13cce00121156e77c9e09120365847473937ba3cf3275cd6	8c8bdb40e576b2b18985c6f080dc6ab774e9cae6ceff726dae5f6b03b2e9ba60
+rodRightCount_ae_endpoints	RightRods.lean	173	491ac88e91b0dcc63c5895aecf0f4dd4b7a8dd099a598fe52f9b709b6c925fff	57cf6cb77e80db52811aec4505ac1ce1763cb3c2adbecd438a27d6deb51bdc4e
+rodRightPath_ae_periodic	RightRods.lean	192	effbcff402d130505443a294bdd9b7e181b333cadb59940e6d540631510a55ba	98d8124ad0ab547d4096acccb7b2269a37840ccba7dde42635a88aadf6748a9f
+rodRightRead_ae_regular	RightRods.lean	200	ab238cc72632207d21241266269fae993373cac1f32d95ed902cc4a8c9e81345	430d5fb4f4cf9101d9839b15fbfd045098a2dc8b92df905d0fc81e7bca705e8d
+rodRightRead_restrict_ae_eq	RightRods.lean	213	78ab1d7eed7c511ecb17f9f9be7e0c9a34d063c9d603f8d8bdfa853bc30bc969	2f8c06aa845b64ba3bc56cb59a217a6788f3f9ecbab2afad54373d98c9d82a27
+rodMarkedMeasure_map_rightRead	RightRods.lean	226	378ca3543cdba80cb949aceeeecf8091f9ff302adafe1246ac19424b1310bff4	6b06843619f0eb231fead997b05a1e6bbd3e5e47e13f9c37ab5954f14cea7e49
+rodMeasure_eq_rightGibbsWeight	RightRods.lean	247	7c33cff2f3d83b00bdb91760fd33df2c20127ed59e1a903160b425d067c9d828	2df462a1148c67e635b2f67389d746b5071036b49dadfef53abf7ab1724adb2f
+
+Transitive scan using docs/audits/december/ReleaseClosure.lean.txt restricted to this stage and its new imports
+Stage modules 102, declarations 1312, non-internal 597
+Declarations visited 97628
+Axioms [Quot.sound, Classical.choice, propext]
+CLOSURE SCAN PASSED

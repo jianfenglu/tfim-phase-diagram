@@ -1,0 +1,551 @@
+module
+
+public import TFIMCKG.Unconditional.Correspondence.Square
+
+/-!
+Independent tests of the rate conversions for the square Gaussian sampler.
+The minimum eigenvalue is tested against the real spectrum and the pure
+input is tested through the full matrix exponential.
+-/
+
+section CheckPure
+namespace TFIMCKG
+
+open scoped Matrix MatrixOrder ComplexOrder Matrix.Norms.L2Operator
+
+variable (L : ℕ) (b : Boundary) (K g : ℝ)
+
+example (hL : 0 < L) :
+    let hQ := hamiltonian_isHermitian L b K g
+    let δ := tfimGaussianKMSGap L b K g
+    let T := (gaussianGeneratorLinearMap hQ (pauliProposals L)).toContinuousLinearMap
+    0 < δ ∧ ∃ v : EuclideanSpace ℂ (SpinConfig (Site L)), ‖v‖ = 1 ∧
+      ∃ P : Matrix (SpinConfig (Site L)) (SpinConfig (Site L)) ℂ,
+        (∀ i j, P i j = v i * star (v j)) ∧ Pᴴ = P ∧ P.PosSemidef ∧
+        P.trace = 1 ∧ P.rank = 1 ∧ P * P = P ∧ (P * P).trace = 1 ∧
+        ∀ t : ℝ, 0 ≤ t →
+          let X := NormedSpace.exp ((t : ℂ) • T) P - gibbsState _ hQ
+          (1 / 2 : ℝ) * Real.exp (-δ * t) ≤ (1 / 2 : ℝ) * (CFC.sqrt (Xᴴ * X)).trace.re := by
+  intro hQ δ T
+  obtain ⟨v,hv,hp,htr,hid,hr,hb⟩ := tfim_pure_slow_mode L b K g hL
+  let P := Matrix.vecMulVec v.ofLp (star v.ofLp)
+  refine ⟨(tfimGaussianKMSGap_characterization L b K g hL).1, v, hv, P, fun _ _ => rfl,
+    hp.isHermitian.eq, hp, htr, hr, hid, ?_, ?_⟩
+  · exact (congrArg Matrix.trace hid).trans htr
+  · intro t ht X
+    have h := hb t ht
+    rw [gaussianStateEvolution_eq_physical_exp, Mixing.matrixTraceNorm_eq_trace_sqrt] at h
+    rw [one_div, inv_mul_eq_div, inv_mul_eq_div, neg_mul]
+    exact h
+
+example (hL : 0 < L) (hK : 0 ≤ K) (hg : 0 ≤ g) :
+    Real.log 2 / tfimGaussianKMSGap L b K g ≤ Mixing.mixingTime L b K g (1/4) := by
+  have hδ := (tfimGaussianKMSGap_characterization L b K g hL).1
+  obtain ⟨v,_,hp,htr,_,_,hb⟩ := tfim_pure_slow_mode L b K g hL
+  apply Mixing.lower hL hK hg (by norm_num)
+  intro t ht hm
+  have ht' := (hb t ht).trans (hm _ hp htr)
+  have he : Real.exp (-(tfimGaussianKMSGap L b K g * t)) ≤ (2 : ℝ)⁻¹ := by
+    linarith only [ht']
+  have h := (Real.le_log_iff_exp_le (by norm_num : (0 : ℝ) < (2 : ℝ)⁻¹)).mpr he
+  rw [Real.log_inv, neg_le_neg_iff, mul_comm] at h
+  exact (div_le_iff₀ hδ).mpr h
+
+example (hL : 0 < L) :
+    ∃ P : Matrix (SpinConfig (Site L)) (SpinConfig (Site L)) ℂ,
+      P.PosSemidef ∧ P.rank = 1 ∧ P.trace = 1 ∧
+      (1:ℝ) / 2 ≤ matrixTraceNorm (P - gibbsState _ (hamiltonian_isHermitian L b K g)) / 2 := by
+  obtain ⟨v,_,hp,htr,_,hr,hb⟩ := tfim_pure_slow_mode L b K g hL
+  refine ⟨_,hp,hr,htr,?_⟩
+  have ht := hb 0 le_rfl
+  let T := (gaussianGeneratorLinearMap (hamiltonian_isHermitian L b K g)
+    (pauliProposals L)).toContinuousLinearMap
+  have hz : NormedSpace.exp ((0 : ℂ) • T) = 1 := by
+    rw [zero_smul ℂ T, NormedSpace.exp_zero]
+  rw [gaussianStateEvolution_eq_physical_exp, Complex.ofReal_zero, hz,
+    mul_zero, neg_zero, Real.exp_zero] at ht
+  exact ht
+
+end TFIMCKG
+
+end CheckPure
+
+section CheckFloor
+namespace TFIMCKG.FloorChecks
+open scoped Matrix MatrixOrder ComplexOrder Matrix.Norms.L2Operator
+
+/- Test the sharp lower bound with positive semidefinite differences,
+including negative test scalars and an arbitrary faithful density. -/
+example {n : Type*} [Fintype n] [DecidableEq n]
+    (σ : FaithfulDensityMatrix n) (m : ℝ) (h : IsLeast (spectrum ℝ σ.matrix) m) :
+    (∀ c : ℝ, (σ.matrix - c • (1 : Matrix n n ℂ)).PosSemidef ↔ c ≤ m) ∧
+    IsGreatest {c : ℝ | (σ.matrix - c • (1 : Matrix n n ℂ)).PosSemidef} m := by
+  rw [σ.posDef.isHermitian.spectrum_real_eq_range_eigenvalues] at h
+  have hs := σ.smul_one_le_iff_of_isLeast h
+  exact ⟨hs, (hs m).mpr le_rfl, fun c hc => (hs c).mp hc⟩
+
+/- Use the explicitly normalized exponential, its actual real spectrum,
+the Euclidean operator norm, and the dimension of the physical Hilbert space. -/
+example (K g : ℝ) (L : ℕ) (b : Boundary) :
+    let Q := hamiltonian L b K g
+    let W := NormedSpace.exp (-Q)
+    let S := W.trace.re⁻¹ • W
+    let m := sInf (spectrum ℝ S)
+    let d := Module.finrank ℂ (EuclideanSpace ℂ (SpinConfig (Site L)))
+    d = 2 ^ (L^2) ∧ IsLeast (spectrum ℝ S) m ∧ 0 < m ∧ m ≤ 1 ∧
+      (∀ c : ℝ, (S - c • (1 : Matrix (SpinConfig (Site L)) (SpinConfig (Site L)) ℂ)).PosSemidef ↔
+        c ≤ m) ∧
+      0 ≤ Real.log (1 / m) ∧
+      Real.log (1 / m) ≤ Real.log d + 2 * ‖Matrix.toEuclideanCLM (𝕜 := ℂ) Q‖ := by
+  intro Q W S m d
+  let σ := gibbsDensity _ (hamiltonian_isHermitian L b K g)
+  obtain ⟨x,hx,hp,h1,_,ho,hlog⟩ := tfim_gibbs_minimum L b K g
+  have hspec : IsLeast (spectrum ℝ S) x := by
+    change IsLeast (spectrum ℝ σ.matrix) x
+    rw [σ.posDef.isHermitian.spectrum_real_eq_range_eigenvalues]
+    exact hx
+  have hd : d = 2 ^ (L^2) := by
+    unfold d
+    rw [finrank_euclideanSpace]
+    change Fintype.card (Site L → Bool) = _
+    rw [Fintype.card_fun, Fintype.card_bool, card_site]
+  rw [show m = x from hspec.csInf_eq, one_div]
+  refine ⟨hd, hspec, hp, h1, ho, Real.log_nonneg ((one_le_inv₀ hp).mpr h1), ?_⟩
+  rw [hd, Nat.cast_pow, Nat.cast_ofNat, Real.log_pow, Nat.cast_pow,
+    Matrix.l2_opNorm_toEuclideanCLM]
+  exact hlog
+
+/- Verify the subsequent volume estimate for both boundaries at every size. -/
+example (L : ℕ) (b : Boundary) (K g : ℝ) (hK : 0 ≤ K) (hg : 0 ≤ g) :
+    let m := sInf (spectrum ℝ (gibbsState _ (hamiltonian_isHermitian L b K g)))
+    Real.log (m⁻¹) ≤ (L : ℝ)^2 * (Real.log 2 + 4*K + 2*g) := by
+  intro m
+  obtain ⟨x,hx,_,_,_,_,hb⟩ := tfim_gibbs_minimum L b K g
+  have hs : m = x := by
+    unfold m
+    rw [(gibbsState_posDef _ (hamiltonian_isHermitian L b K g)).isHermitian.spectrum_real_eq_range_eigenvalues]
+    exact hx.csInf_eq
+  rw [hs]
+  have hn := norm_hamiltonian_le_two_mul_abs_add_abs L b K g
+  rw [abs_of_nonneg hK,abs_of_nonneg hg] at hn
+  linarith only [hb,hn]
+
+/- The empty square has a one-dimensional spin space. Its eigenvalue equals one. -/
+example (b : Boundary) (K g : ℝ) :
+    sInf (spectrum ℝ (gibbsState _ (hamiltonian_isHermitian 0 b K g))) = 1 := by
+  obtain ⟨m,h,hm,h1,_,_,hl⟩ := tfim_gibbs_minimum 0 b K g
+  rw [(gibbsState_posDef _ (hamiltonian_isHermitian 0 b K g)).isHermitian.spectrum_real_eq_range_eigenvalues]
+  refine h.csInf_eq.trans (le_antisymm h1 ?_)
+  have hn := norm_hamiltonian_le_two_mul_abs_add_abs 0 b K g
+  norm_num at hl hn
+  apply (inv_le_one₀ hm).mp
+  apply (Real.log_nonpos_iff (inv_pos.mpr hm).le).mp
+  simpa [hn,Real.log_inv] using hl
+
+end TFIMCKG.FloorChecks
+
+end CheckFloor
+
+section CheckEntropyTime
+open TFIMCKG TFIMCKG.Mixing Set Filter
+open scoped ComplexOrder Matrix MatrixOrder Matrix.Norms.L2Operator Topology
+
+-- Exact operator norm on the Euclidean Hilbert space for arbitrary on-site dimension.
+example (q N : ℕ) [NeZero q] (Q A : Matrix (Fin N → Fin q) (Fin N → Fin q) ℂ)
+    (hQ : Q.IsHermitian) (hA : A.PosSemidef) (ht : A.trace = 1) :
+    (cfc (fun x : ℝ => x * Real.log x) A - A * cfc Real.log (gibbsState Q hQ)).trace.re ≤
+      (N : ℝ) * Real.log q + 2 * ‖Matrix.toEuclideanCLM (𝕜 := ℂ) Q‖ := by
+  have h := exteriorEntropyClosed_gibbs_le_log_card_add_two_norm Q hQ A hA ht
+  rw [Fintype.card_fun, Fintype.card_fin, Fintype.card_fin, Nat.cast_pow, Real.log_pow] at h
+  rw [Matrix.l2_opNorm_toEuclideanCLM]
+  exact h
+
+-- A singular input on a qubit has the same bound.
+example (Q : Matrix (Fin 2) (Fin 2) ℂ) (hQ : Q.IsHermitian) :
+    let A := Matrix.diagonal (fun i : Fin 2 => if i = 0 then (1 : ℂ) else 0)
+    ¬ A.PosDef ∧ 0 ≤ exteriorEntropyClosed A (gibbsDensity Q hQ) ∧
+      exteriorEntropyClosed A (gibbsDensity Q hQ) ≤ Real.log 2 + 2 * ‖Q‖ := by
+  intro A
+  have hn : ¬ A.PosDef := by
+    intro hD
+    have hx := Matrix.posDef_diagonal_iff.mp hD 1
+    simp at hx
+  have hA : A.PosSemidef := by
+    apply Matrix.posSemidef_diagonal_iff.mpr
+    intro i
+    split <;> simp
+  have ht : A.trace = 1 := by simp [A, Matrix.trace_diagonal]
+  refine ⟨hn, exteriorEntropyClosed_nonneg hA ht _, ?_⟩
+  simpa using exteriorEntropyClosed_gibbs_le_log_card_add_two_norm Q hQ A hA ht
+
+example : (bonds 1 .periodic).card = 0 := by decide
+example : (bonds 2 .periodic).card = 4 := by decide
+example (L : ℕ) (b : Boundary) : (bonds L b).card ≤ 2 * L ^ 2 :=
+  card_bonds_le_two_mul_sq L b
+
+section
+variable (L : ℕ) (b : Boundary) (K g α B ε : ℝ)
+
+example (ρ : Matrix (SpinConfig (Site L)) (SpinConfig (Site L)) ℂ)
+    (hρ : ρ.PosSemidef) (ht : ρ.trace = 1) :
+    exteriorEntropyClosed ρ (gibbsDensity _ (hamiltonian_isHermitian L b K g)) ≤
+      (Fintype.card (Site L) : ℝ) * Real.log 2 +
+        2 * ‖Matrix.toEuclideanCLM (𝕜 := ℂ) (hamiltonian L b K g)‖ := by
+  rw [card_site, Nat.cast_pow, Matrix.l2_opNorm_toEuclideanCLM]
+  exact entropy_le_opNorm L b K g ρ hρ ht
+
+example (hK : 0 ≤ K) (hg : 0 ≤ g)
+    (ρ : Matrix (SpinConfig (Site L)) (SpinConfig (Site L)) ℂ)
+    (hρ : ρ.PosSemidef) (ht : ρ.trace = 1) :
+    exteriorEntropyClosed ρ (gibbsDensity _ (hamiltonian_isHermitian L b K g)) ≤
+      (L : ℝ)^2 * (Real.log 2 + 4 * K + 2 * g) := by
+  simpa only [abs_of_nonneg hK, abs_of_nonneg hg] using entropy_le_volume L b K g ρ hρ ht
+
+-- Explicit infimum of nonnegative times, supremum over all states and ordinary Schatten norm.
+example (hL : 0 < L) (hK : 0 ≤ K) (hg : 0 ≤ g) :
+    Real.log 2 / tfimGaussianKMSGap L b K g ≤
+      sInf {t : ℝ | 0 ≤ t ∧ sSup {d : ℝ |
+        ∃ ρ : Matrix (SpinConfig (Site L)) (SpinConfig (Site L)) ℂ,
+          ρ.PosSemidef ∧ ρ.trace = 1 ∧
+          let h := hamiltonian_isHermitian L b K g
+          let X := NormedSpace.exp ((t : ℂ) •
+            (gaussianGeneratorLinearMap h (pauliProposals L)).toContinuousLinearMap) ρ -
+              gibbsState _ h
+          (CFC.sqrt (Xᴴ * X)).trace.re / 2 = d} ≤ 1 / 4} := by
+  have h := log_two_div_gap_le_mixingTime L b K g hL hK hg
+  rw [mixingTime_eq_schatten] at h
+  simpa only [gaussianStateEvolution_eq_physical_exp] using h
+
+-- Physical zero couplings and a one-site torus have a positive quarter-error time.
+example : 0 < mixingTime 1 .periodic 0 0 (1/4) := by
+  have hgap := (tfimGaussianKMSGap_characterization 1 .periodic 0 0 (by norm_num)).1
+  exact (div_pos (Real.log_pos (by norm_num : (1 : ℝ) < 2)) hgap).trans_le
+    (log_two_div_gap_le_mixingTime 1 .periodic 0 0 (by norm_num) le_rfl le_rfl)
+
+variable (hα : 0 < α)
+  (hM : ∀ ρ : FaithfulDensityMatrix (SpinConfig (Site L)),
+    α * umegakiEntropy ρ (gibbsDensity _ (hamiltonian_isHermitian L b K g)) ≤
+      gaussianEntropyProduction (hamiltonian_isHermitian L b K g) (pauliProposals L) ρ)
+  (hB : ∀ ρ : Matrix (SpinConfig (Site L)) (SpinConfig (Site L)) ℂ, ρ.PosSemidef →
+    ρ.trace = 1 → exteriorEntropyClosed ρ (gibbsDensity _ (hamiltonian_isHermitian L b K g)) ≤ B)
+
+include hB in
+example : 0 ≤ B := by
+  let σ := gibbsDensity _ (hamiltonian_isHermitian L b K g)
+  have h : exteriorEntropyClosed σ.matrix σ ≤ B := hB σ.matrix σ.posDef.posSemidef σ.trace_one
+  rwa [exterior_entropyClosed_faithful, umegakiEntropy_self] at h
+
+include hα hM
+include hB in
+example : mixingTime L b K g 1 ≤ Real.log (1+B) / α := by
+  simpa using mixingTime_le_of_MLSI L b K g α B 1 hα one_pos le_rfl hM hB
+
+include hB in
+example (hz : B = 0) : mixingTime L b K g 1 ≤ 0 := by
+  simpa [hz] using mixingTime_le_of_MLSI L b K g α B 1 hα one_pos le_rfl hM hB
+
+include hB in
+example (hε : ε ∈ Ioc (0 : ℝ) 1) :
+    sInf {t : ℝ | 0 ≤ t ∧ sSup {d : ℝ |
+      ∃ ρ : Matrix (SpinConfig (Site L)) (SpinConfig (Site L)) ℂ,
+        ρ.PosSemidef ∧ ρ.trace = 1 ∧
+        let h := hamiltonian_isHermitian L b K g
+        let X := NormedSpace.exp ((t : ℂ) •
+          (gaussianGeneratorLinearMap h (pauliProposals L)).toContinuousLinearMap) ρ -
+            gibbsState _ h
+        (CFC.sqrt (Xᴴ * X)).trace.re / 2 = d} ≤ ε} ≤
+          (Real.log (1+B) + 2 * Real.log (1/ε)) / α := by
+  have h := mixingTime_le_of_MLSI L b K g α B ε hα hε.1 hε.2 hM hB
+  rw [mixingTime_eq_schatten] at h
+  simpa only [gaussianStateEvolution_eq_physical_exp] using h
+
+example (hε : ε ∈ Ioc (0 : ℝ) 1) :
+    mixingTime L b K g ε ≤
+      (Real.log (1+((L : ℝ)^2 * Real.log 2 + 2 * ‖hamiltonian L b K g‖)) +
+        2 * Real.log (1/ε)) / α :=
+  mixingTime_le_of_MLSI L b K g α _ ε hα hε.1 hε.2 hM (entropy_le_opNorm L b K g)
+
+example (hε : ε ∈ Ioc (0 : ℝ) 1) :
+    mixingTime L b K g ε ≤
+      (Real.log (1+(L : ℝ)^2 * (Real.log 2 + 4*|K| + 2*|g|)) +
+        2 * Real.log (1/ε)) / α :=
+  mixingTime_le_of_MLSI L b K g α _ ε hα hε.1 hε.2 hM (entropy_le_volume L b K g)
+end
+
+end CheckEntropyTime
+
+section CheckConversions
+open TFIMCKG TFIMCKG.Mixing Set Filter
+open scoped ComplexOrder Matrix MatrixOrder Matrix.Norms.L2Operator Topology
+
+section
+variable (L : ℕ) (b : Boundary) (K g : ℝ) (hL : 0 < L)
+include hL
+
+-- Use the spectrum directly, including attainment and sharpness as a scalar floor.
+example :
+    let σ := gibbsDensity _ (hamiltonian_isHermitian L b K g)
+    let m := sInf (spectrum ℝ σ.matrix)
+    IsLeast (spectrum ℝ σ.matrix) m ∧ 0 < m ∧ m ≤ 1 ∧
+    (∀ c : ℝ, c • (1 : Matrix (SpinConfig (Site L)) (SpinConfig (Site L)) ℂ) ≤
+      σ.matrix ↔ c ≤ m) ∧
+    Real.log (1/m) ≤ (Fintype.card (Site L) : ℝ) * Real.log 2 +
+      2 * ‖Matrix.toEuclideanCLM (𝕜 := ℂ) (hamiltonian L b K g)‖ := by
+  intro σ
+  rw [σ.posDef.isHermitian.spectrum_real_eq_range_eigenvalues]
+  intro m
+  obtain ⟨hm, hp, hu, hlog, _⟩ := conversions_at_gibbs_minimum L b K g hL
+  refine ⟨hm,hp,hu,σ.smul_one_le_iff_of_isLeast hm,?_⟩
+  rw [one_div, card_site, Nat.cast_pow, Matrix.l2_opNorm_toEuclideanCLM]
+  exact hlog
+
+-- Exact denominator against the actual largest nonnegative admissible rate.
+example :
+    let h := hamiltonian_isHermitian L b K g
+    let σ := gibbsDensity _ h
+    let m := sInf (spectrum ℝ σ.matrix)
+    let δ := tfimGaussianKMSGap L b K g
+    let α := tfimGaussianOrdinaryMLSI L b K g
+    IsGreatest {a : ℝ | 0 ≤ a ∧ ∀ ρ : FaithfulDensityMatrix (SpinConfig (Site L)),
+      a * umegakiEntropy ρ σ ≤ gaussianEntropyProduction h (pauliProposals L) ρ} α ∧
+    0 < α ∧ δ / (2 * (2 + Real.log (1/m))) ≤ α ∧ α ≤ 2 * δ := by
+  intro h σ
+  rw [σ.posDef.isHermitian.spectrum_real_eq_range_eigenvalues]
+  intro m δ α
+  rw [one_div]
+  obtain ⟨_,_,_,_,hp,hl,hu,_⟩ := conversions_at_gibbs_minimum L b K g hL
+  exact ⟨optimalMLSI L b K g hL,hp,hl,hu⟩
+
+-- A freely chosen positive floor below Gibbs can be used without separately assuming c ≤ 1.
+example (c : ℝ) (hc : 0 < c)
+    (hf : c • (1 : Matrix (SpinConfig (Site L)) (SpinConfig (Site L)) ℂ) ≤
+      (gibbsDensity _ (hamiltonian_isHermitian L b K g)).matrix) :
+    tfimGaussianKMSGap L b K g / (2*(2 + Real.log c⁻¹)) ≤
+      tfimGaussianOrdinaryMLSI L b K g := by
+  let σ := gibbsDensity _ (hamiltonian_isHermitian L b K g)
+  obtain ⟨hm,_,hm1,_⟩ := conversions_at_gibbs_minimum L b K g hL
+  have hc1 := ((σ.smul_one_le_iff_of_isLeast hm c).mp hf).trans hm1
+  exact (conversions_of_spectral_floor L b K g hL c hc hc1 hf).1
+
+-- The pointwise bound is on the physical exponential and literal half trace norm.
+example (ρ : Matrix (SpinConfig (Site L)) (SpinConfig (Site L)) ℂ)
+    (hρ : ρ.PosSemidef) (htr : ρ.trace = 1) (t : ℝ) (ht : 0 ≤ t) :
+    let h := hamiltonian_isHermitian L b K g
+    let σ := gibbsDensity _ h
+    let m := sInf (spectrum ℝ σ.matrix)
+    let X := NormedSpace.exp ((t : ℂ) •
+      (gaussianGeneratorLinearMap h (pauliProposals L)).toContinuousLinearMap) ρ - σ.matrix
+    (CFC.sqrt (Xᴴ * X)).trace.re / 2 ≤
+      (1/2 : ℝ) * (Real.sqrt m)⁻¹ * Real.exp (-(tfimGaussianKMSGap L b K g * t)) := by
+  intro h σ
+  rw [σ.posDef.isHermitian.spectrum_real_eq_range_eigenvalues]
+  intro m X
+  obtain ⟨_,_,_,_,_,_,_,hd,_⟩ := conversions_at_gibbs_minimum L b K g hL
+  have htest := hd ρ hρ htr t ht
+  rw [matrixTraceNorm_eq_trace_sqrt, gaussianStateEvolution_eq_physical_exp,
+    Real.sqrt_inv, neg_mul] at htest
+  exact htest
+
+-- Gap time and its endpoint with the worst-case infimum written out.
+example (ε : ℝ) (he : ε ∈ Ioc (0 : ℝ) (1/2)) :
+    let h := hamiltonian_isHermitian L b K g
+    let σ := gibbsDensity _ h
+    let m := sInf (spectrum ℝ σ.matrix)
+    sInf {t : ℝ | 0 ≤ t ∧ sSup {d : ℝ |
+      ∃ ρ : Matrix (SpinConfig (Site L)) (SpinConfig (Site L)) ℂ,
+        ρ.PosSemidef ∧ ρ.trace = 1 ∧
+        let X := NormedSpace.exp ((t : ℂ) •
+          (gaussianGeneratorLinearMap h (pauliProposals L)).toContinuousLinearMap) ρ -
+            gibbsState _ h
+        (CFC.sqrt (Xᴴ * X)).trace.re / 2 = d} ≤ ε} ≤
+        (tfimGaussianKMSGap L b K g)⁻¹ * (Real.log (1/m)/2 + Real.log (1/(2*ε))) := by
+  intro h σ
+  rw [σ.posDef.isHermitian.spectrum_real_eq_range_eigenvalues]
+  intro m
+  obtain ⟨_,_,_,_,_,_,_,_,ht⟩ := conversions_at_gibbs_minimum L b K g hL
+  have htest := ht ε he.1 he.2
+  rw [mixingTime_eq_schatten] at htest
+  simpa only [gaussianStateEvolution_eq_physical_exp, one_div] using htest
+
+example :
+    let σ := gibbsDensity _ (hamiltonian_isHermitian L b K g)
+    let m := sInf (Set.range σ.posDef.isHermitian.eigenvalues)
+    mixingTime L b K g (1/2) ≤ (tfimGaussianKMSGap L b K g)⁻¹ * (Real.log m⁻¹ / 2) := by
+  obtain ⟨_,_,_,_,_,_,_,_,ht⟩ := conversions_at_gibbs_minimum L b K g hL
+  simpa only [show (2:ℝ)*(1/2) = 1 by norm_num, div_one, Real.log_one, add_zero]
+    using ht (1/2) (by norm_num) le_rfl
+
+-- At ε = 1 the entropy estimate remains a true bound with the operator norm.
+example :
+    mixingTime L b K g 1 ≤
+      Real.log (1 + ((L : ℝ)^2 * Real.log 2 +
+        2 * ‖Matrix.toEuclideanCLM (𝕜 := ℂ) (hamiltonian L b K g)‖)) /
+        tfimGaussianOrdinaryMLSI L b K g := by
+  rw [Matrix.l2_opNorm_toEuclideanCLM]
+  simpa using mixingTime_le_optimal_opNorm L b K g 1 hL one_pos le_rfl
+
+example (ε : ℝ) (he : ε ∈ Ioc (0 : ℝ) 1) :
+    sInf {t : ℝ | 0 ≤ t ∧ sSup {d : ℝ |
+      ∃ ρ : Matrix (SpinConfig (Site L)) (SpinConfig (Site L)) ℂ,
+        ρ.PosSemidef ∧ ρ.trace = 1 ∧
+        let h := hamiltonian_isHermitian L b K g
+        let X := NormedSpace.exp ((t : ℂ) •
+          (gaussianGeneratorLinearMap h (pauliProposals L)).toContinuousLinearMap) ρ -
+            gibbsState _ h
+        (CFC.sqrt (Xᴴ * X)).trace.re / 2 = d} ≤ ε} ≤
+      (Real.log (1+((L : ℝ)^2 * Real.log 2 + 2 * ‖hamiltonian L b K g‖)) +
+        2 * Real.log (1/ε)) / tfimGaussianOrdinaryMLSI L b K g := by
+  have h := mixingTime_le_optimal_opNorm L b K g ε hL he.1 he.2
+  rw [mixingTime_eq_schatten] at h
+  simpa only [gaussianStateEvolution_eq_physical_exp] using h
+
+example (hK : 0 ≤ K) (hg : 0 ≤ g) (ε : ℝ) (he : ε ∈ Ioc (0 : ℝ) 1) :
+    mixingTime L b K g ε ≤
+      (Real.log (1+(L : ℝ)^2 * (Real.log 2 + 4*K + 2*g)) +
+        2 * Real.log (1/ε)) / tfimGaussianOrdinaryMLSI L b K g := by
+  simpa only [abs_of_nonneg hK, abs_of_nonneg hg]
+    using mixingTime_le_optimal_volume L b K g ε hL he.1 he.2
+end
+
+-- Derive nonempty mixing times for all signs independently of the original sign-restricted lemma.
+example (L : ℕ) (b : Boundary) (K g ε : ℝ) (hL : 0 < L) (he : 0 < ε) :
+    {t : ℝ | 0 ≤ t ∧ Mixed L b K g ε t}.Nonempty := by
+  let h := hamiltonian_isHermitian L b K g
+  let α := tfimGaussianOrdinaryMLSI L b K g
+  let B := (L : ℝ)^2 * Real.log 2 + 2 * ‖hamiltonian L b K g‖
+  let t := max 0 ((Real.log (1+B) + 2*Real.log (1/ε)) / α)
+  have hpos : 0 < α := (conversions_at_gibbs_minimum L b K g hL).2.2.2.2.1
+  have hB : 0 ≤ B := by
+    have hlog := Real.log_nonneg (show (1 : ℝ) ≤ 2 by norm_num)
+    dsimp only [B]
+    positivity
+  have ht : 0 ≤ t := le_max_left _ _
+  refine ⟨t,ht,?_⟩
+  intro ρ hρ htr
+  exact gaussian_half_trace_le_of_MLSI h (pauliProposals L) (pauliProposals_isHermitian L)
+    α B ε t hpos hB he ht (optimalMLSI L b K g hL).1.2
+    (fun η => umegakiEntropy_gibbsDensity_le_log_card_add_two_norm η _ h |>.trans
+      (by
+        change Real.log (Fintype.card (Site L → Bool) : ℝ) + 2*‖hamiltonian L b K g‖ ≤ B
+        simp only [B, Fintype.card_fun, Fintype.card_bool, card_site, Nat.cast_pow, Nat.cast_ofNat,
+          Real.log_pow, le_refl]))
+    (le_max_right _ _) hρ htr
+
+-- Both couplings negative, rank-one computational projector and the zero-time endpoint.
+example (L : ℕ) (hL : 0 < L) (b : Boundary) :
+    let h := hamiltonian_isHermitian L b (-2) (-3)
+    let σ := gibbsDensity _ h
+    let m := sInf (Set.range σ.posDef.isHermitian.eigenvalues)
+    let A := Matrix.diagonal (fun s : SpinConfig (Site L) => if s = (fun _ => false) then (1 : ℂ) else 0)
+    ¬ A.PosDef ∧ A.PosSemidef ∧ A.trace = 1 ∧
+    matrixTraceNorm (gaussianStateEvolution h (pauliProposals L) 0 A - σ.matrix) / 2 ≤
+      (1/2 : ℝ) * Real.sqrt m⁻¹ := by
+  intro h σ m A
+  have hs : (fun _ : Site L => true) ≠ (fun _ => false) := by
+    intro hd
+    have he := congrFun hd (⟨0,hL⟩,⟨0,hL⟩)
+    simp at he
+  have hn : ¬ A.PosDef := by
+    intro hD
+    have hx := Matrix.posDef_diagonal_iff.mp hD (fun _ => true)
+    simp [hs] at hx
+  have hA : A.PosSemidef := by
+    apply Matrix.posSemidef_diagonal_iff.mpr
+    intro i
+    split <;> simp
+  have htr : A.trace = 1 := by simp [A, Matrix.trace_diagonal]
+  obtain ⟨_,_,_,_,_,_,_,hd,_⟩ := conversions_at_gibbs_minimum L b (-2) (-3) hL
+  refine ⟨hn,hA,htr,?_⟩
+  simpa only [mul_zero,Real.exp_zero,mul_one] using hd A hA htr 0 le_rfl
+
+-- Small periodic box at a negative coupling and a zero field.
+example : 0 < tfimGaussianOrdinaryMLSI 1 .periodic (-1) 0 :=
+  (conversions_at_gibbs_minimum 1 .periodic (-1) 0 (by norm_num)).2.2.2.2.1
+
+example (L : ℕ) (hL : 0 < L) (b : Boundary) :
+    mixingTime L b (-2) (-3) 1 ≤
+      Real.log (1 + (L:ℝ)^2 * (Real.log 2 + 14)) / tfimGaussianOrdinaryMLSI L b (-2) (-3) := by
+  have h := mixingTime_le_optimal_volume L b (-2) (-3) 1 hL one_pos le_rfl
+  norm_num at h
+  convert h using 1
+  ring_nf
+
+end CheckConversions
+
+namespace TFIMCKG.Mixing.HittingChecks
+open scoped Matrix MatrixOrder Matrix.Norms.L2Operator ComplexOrder
+
+example (L : ℕ) :
+    IsCompact {ρ : Matrix (SpinConfig (Site L)) (SpinConfig (Site L)) ℂ |
+      ρ.PosSemidef ∧ ρ.trace = 1} :=
+  compact_states _
+
+/- At any real time, including time zero, one input attains the maximum. -/
+example (L : ℕ) (b : Boundary) (K g t : ℝ) :
+    ∃ ρ : Matrix (SpinConfig (Site L)) (SpinConfig (Site L)) ℂ,
+      ρ.PosSemidef ∧ ρ.trace = 1 ∧
+      matrixTraceNorm (gaussianStateEvolution (hamiltonian_isHermitian L b K g)
+        (pauliProposals L) t ρ - gibbsState _ (hamiltonian_isHermitian L b K g)) / 2 =
+      sSup (distances L b K g t) :=
+  (max_distance L b K g t).1
+
+/- Signed starting times are permitted. Contractivity is only needed on
+the nonnegative difference. No condition on either coupling. -/
+example (L : ℕ) (b : Boundary) (K g : ℝ) :
+    Antitone (fun t => sSup (distances L b K g t)) := by
+  intro s t hst
+  have hs : Mixed L b K g (sSup (distances L b K g s)) s := by
+    intro ρ hp ht
+    exact (max_distance L b K g s).2 ⟨ρ,hp,ht,rfl⟩
+  obtain ⟨ρ,hp,ht,he⟩ := (max_distance L b K g t).1
+  exact he.symm.trans_le (mixed_mono_time hst hs ρ hp ht)
+
+/- Closedness requires no positivity assumptions. -/
+example (b : Boundary) (K g ε : ℝ) (L : ℕ) :
+    IsClosed {t : ℝ | t ≥ 0 ∧ sSup (distances L b K g t) ≤ ε} := by
+  have eq : {t : ℝ | t ≥ 0 ∧ sSup (distances L b K g t) ≤ ε} =
+      {t : ℝ | 0 ≤ t ∧ Mixed L b K g ε t} := by
+    ext t
+    exact and_congr_right fun ht => (mixed_iff_sup ht).symm
+  rw [eq]
+  exact closed_times L b K g ε
+
+/- Earlier than the first time, a strict violation has an actual witness. -/
+example (K g : ℝ) (L : ℕ) (hL : 0 < L) (b : Boundary) (ε : ℝ) (hε : 0 < ε)
+    (t : ℝ) (ht : 0 ≤ t) (he : t < mixingTime L b K g ε) :
+    ∃ ρ : Matrix (SpinConfig (Site L)) (SpinConfig (Site L)) ℂ,
+      ρ.PosSemidef ∧ ρ.trace = 1 ∧
+      ε < matrixTraceNorm (gaussianStateEvolution (hamiltonian_isHermitian L b K g)
+        (pauliProposals L) t ρ - gibbsState _ (hamiltonian_isHermitian L b K g)) / 2 := by
+  obtain ⟨ρ,hp,htr,hd⟩ := (max_distance L b K g t).1
+  refine ⟨ρ,hp,htr,?_⟩
+  rw [hd]
+  by_contra! h
+  exact he.not_ge ((first_mixing_time L b K g ε hL hε).2 ⟨ht,(mixed_iff_sup ht).mpr h⟩)
+
+/- The tolerance dependence extends over all positive accuracies. -/
+example (L : ℕ) (hL : 1 ≤ L) (b : Boundary) (K g : ℝ) :
+    ∀ ε δ : ℝ, 0 < ε → ε ≤ δ →
+      0 ≤ mixingTime L b K g δ ∧ mixingTime L b K g δ ≤ mixingTime L b K g ε := by
+  intro ε δ he hed
+  have hd := he.trans_le hed
+  exact ⟨(first_mixing_time L b K g δ hL hd).1.1,mixingTime_antitoneOn L b K g hL he hd hed⟩
+
+/- The threshold is non-strict at its endpoint even above unit tolerance. -/
+example (L : ℕ) (hL : 1 ≤ L) (b : Boundary) (K g ε : ℝ) (he : 1 ≤ ε) :
+    mixingTime L b K g ε = 0 := by
+  have hε : 0 < ε := zero_lt_one.trans_le he
+  refine le_antisymm (upper (le_refl (0:ℝ)) ?_) (first_mixing_time L b K g ε hL hε).1.1
+  intro ρ hp ht
+  let h := hamiltonian_isHermitian L b K g
+  let p := pauliProposals L
+  have hzero := gaussianStateEvolution_trace_norm_contractive h p (pauliProposals_isHermitian L)
+    0 le_rfl ρ
+  rw [matrixTraceNorm_posSemidef_one hp ht] at hzero
+  have htriangle := matrixTraceNorm_triangle (gaussianStateEvolution h p 0 ρ) 0 (gibbsState _ h)
+  rw [sub_zero,matrixTraceNorm_sub_comm 0,sub_zero,
+    matrixTraceNorm_posSemidef_one (gibbsState_posDef _ h).posSemidef (gibbsState_trace _ h)] at htriangle
+  exact (div_le_iff₀ (by norm_num : (0:ℝ) < 2)).mpr
+    (htriangle.trans (by linarith only [hzero,he]))
+
+end TFIMCKG.Mixing.HittingChecks

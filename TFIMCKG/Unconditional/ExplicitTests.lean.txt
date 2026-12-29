@@ -1,0 +1,40 @@
+module
+public import Explicit
+
+open TFIMCKG TFIMCKG.Mixing
+open scoped ComplexOrder Matrix MatrixOrder Matrix.Norms.L2Operator
+set_option autoImplicit false
+
+-- A caller needs no arguments to obtain the proposition.
+example : TFIMCKG.Reader.paper := TFIMCKG.Reader.explicitSquare
+
+-- At the lower critical cutoff, even g=0 admits a genuine initial state with
+-- distance exceeding 1/4. This uses the exposed maximum, minimum and bound.
+example (g : ℝ) (hg : 0 ≤ g) (p : Bool) :
+    let K := tfimThermalCriticalCoupling g
+    let b := if p then Boundary.periodic else Boundary.free
+    let W := NormedSpace.exp (-(hamiltonian 8 b K g))
+    ∃ ρ : Matrix (SpinConfig (Site 8)) (SpinConfig (Site 8)) ℂ,
+      ρ.PosSemidef ∧ ρ.trace = 1 ∧
+      let A := ρ - W.trace⁻¹ • W
+      (1 / 4 : ℝ) < (CFC.sqrt (Aᴴ * A)).trace.re / 2 := by
+  intro K b W
+  have h := TFIMCKG.Reader.explicitSquare K g (tfim_thermalCriticalCoupling_pos hg).le hg
+  obtain ⟨hQ,hG⟩ := h.2.2.2.2
+  obtain ⟨T,_,_,hm,ht,_,hl,_⟩ := hG
+  obtain ⟨c,hc,H⟩ := hl (criticalCoupling_eq_limits g hg)
+  have hlog := Real.log_pos (show (1 : ℝ) < (8 : ℕ) by norm_num)
+  have hpos := lt_of_lt_of_le (by positivity) (H 8 p le_rfl)
+  have hmin := ht 8 p (1/4) (by decide) (by norm_num)
+  have hlo : (1/4 : ℝ) < _ := lt_of_not_ge fun he =>
+    hpos.not_ge (hmin.2 ⟨le_rfl,he⟩)
+  obtain ⟨ρ,hρ,htr,hd⟩ := (hm 8 p 0).1
+
+  have hzero : NormedSpace.exp (((0 : ℝ) : ℂ) • T 8 p) ρ = ρ := by
+    rw [Complex.ofReal_zero,zero_smul ℂ (T 8 p),NormedSpace.exp_zero]
+    rfl
+  have he := hlo.trans_eq hd.symm
+  dsimp only at he
+  rw [hzero] at he
+  refine ⟨ρ,hρ,htr,?_⟩
+  cases p <;> exact he

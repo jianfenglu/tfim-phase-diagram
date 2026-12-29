@@ -1,0 +1,41 @@
+2026-12-28 · Influence through an isolated column
+Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
+Base commit 435256d9109456a9babbb3ca2e08b3603f0f271b
+Mathlib 56a005855ea17e0b0958f73ec801ae140b0a1679
+
+Source SHA-256
+b3cc15f20fa2c9f0f234f8727b4a9f1ea0e27ecfafd3f6232b516254e40948d9  TFIMCKG/Unconditional/Sharpness/Cost.lean
+524c3cf01927bd38c4a9a210cd1821296ca68fed3362cfab93fc144f79b1c0ea  TFIMCKG/Unconditional/Sharpness/Cut.lean
+81d99e10d2fdae3b6f01e27438cb81b76abfd1780ec25dbe9f4df0940b5503fb  TFIMCKG/Unconditional/Sharpness/Isolation.lean
+4806a8be4da489da84eab62ee36bd6f8e36ca3ef1a5379c965d635a9cb4d0ef6  TFIMCKG/Unconditional/Sharpness/Pin.lean
+
+Kernel replay from imports passed
+replaying TFIMCKG.Unconditional.Sharpness.Pin
+replaying TFIMCKG.Unconditional.Sharpness.Cut
+replaying TFIMCKG.Unconditional.Sharpness.Isolation
+replaying TFIMCKG.Unconditional.Sharpness.Cost
+
+TFIMCKG.Sharpness.cut_cov_le {V E : Type} {s d : E → V} {H : Finset E} {R : Set V} [Fintype V] [Fintype E] (J : E → ℝ)
+  (hJ : ∀ (e : E), 0 < J e) (cut : ∀ e ∉ H, s e ∈ R ↔ d e ∈ R) {i : E} (hi : s i ∈ R) (f : (E → Bool) → ℝ) (hf : 0 ≤ f)
+  (hm : Monotone f)
+  (hlocal :
+    ∀ (a b : E → Bool),
+      TFIMCKG.orderedFKAllValue H false a → TFIMCKG.orderedFKAllValue H false b → f ((s ⁻¹' R).piecewise a b) = f b) :
+  (TFIMCKG.Sharpness.bonds s d J hJ).cov f (TFIMCKG.Sharpness.Law.bit i) ≤
+    (1 - TFIMCKG.orderedFKOpenLower (J i)) * Real.exp (2 * ∑ e ∈ H, J e) *
+      ∑ j ∈ H, (TFIMCKG.Sharpness.bonds s d J hJ).cov f (TFIMCKG.Sharpness.Law.bit j)
+'TFIMCKG.Sharpness.cut_cov_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+TFIMCKG.Sharpness.pin_temporal_sum_le {V E : Type} [Fintype V] [Fintype E] (s d : E → V) (J : E → ℝ)
+  (hJ : ∀ (e : E), 0 < J e) (P : Set V) (M : ℕ) (g : ℝ) (hg : 0 < g) (x : V) (hx : x ∉ P) :
+  have Δ :=
+    TFIMCKG.Sharpness.pinExcess (TFIMCKG.graphFKSrc s) (TFIMCKG.graphFKDst d) (TFIMCKG.graphFKCoupling M J g)
+      (Prod.fst ⁻¹' P);
+  have I := {e | s e = x ∨ d e = x};
+  ∑ t, Δ (Sum.inr (x, t)) ≤ 2 * g * Real.exp (2 * ∑ e ∈ I, J e) * ∑ e ∈ I, ∑ t, Δ (Sum.inl (e, t))
+'TFIMCKG.Sharpness.pin_temporal_sum_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Transitive scan using docs/audits/december/ReleaseClosure.lean.txt restricted to this stage and its new imports
+Stage modules 9, declarations 188, non-internal 132
+Declarations visited 33024
+Axioms [Quot.sound, Classical.choice, propext]
+CLOSURE SCAN PASSED

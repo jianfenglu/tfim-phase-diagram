@@ -1,0 +1,192 @@
+
+2026-12-28 · Stage 21 · Tracing the proofs and testing the transcription
+Remaining for the square at EX1, EX2, BG_DISCHARGE, DSS_DISCHARGE, ORD_BG,
+GHS, SLOW_CRIT, SLOW_ORD, K1–K9, K4Prime and the five-bound assembly — 0.
+
+Stage 20 commit b5eb32fe166bd8e4e2c5c56000a067e18e1f4cdd
+Stage 20 tree 0640e6fc249c21894573a3aad4aa5c59d8b91b1c
+Lean 4.35.0, eb6cafb7290e8bd5f2937522d8d804f58f02bafc
+Mathlib 56a005855ea17e0b0958f73ec801ae140b0a1679
+main.tex SHA-256 52301cae55da1ee324cee5227bfa934dfc01f7de88586ad0e56f35452ca9f0de
+Sources.sha256 SHA-256 2366ca74f314c1d10f0b46885a0cbdcc885163e2ff1d4acf2587cfb60ae1ecee
+
+Result
+
+The proof of TFIMCKG.Reader.explicitSquare has type TFIMCKG.Reader.paper.
+Its body refers to TFIMCKG.Reader.square, whose proof refers directly to
+TFIMCKG.tfim_mixing_2d. The latter proof uses all five mixing estimates.
+The only axioms reachable from each of the five are propext, Classical.choice
+and Quot.sound. There is no additional literature premise.
+
+The guide in docs/PROOF-PATHS.md links the declarations to the source. All
+changes here are under docs. The Stage 20 proof, statement, toolchain, source
+pins and verification programs are unchanged. The new examples are separate
+checks and do not enter the theorem or its dependency closure.
+
+Reproduce from the checkout root
+
+    python3 -B TFIMCKG/Unconditional/statement.py --fresh --out explicit-proof
+    python3 -B docs/check_paths.py explicit-proof
+    python3 -B docs/check_components.py
+
+Use the pinned dependencies from the project README. Choose a new output
+directory for the first command. To compare with the Lean dependency trace
+and save a machine-readable report, use new filenames and run
+
+    python3 -B TFIMCKG/Unconditional/verify.py --pinned --full --fresh > audit.txt
+    python3 -B docs/check_paths.py explicit-proof --audit audit.txt --out paths.json
+    cmp paths.json docs/ProofPaths.json
+
+For the seven comparisons in isolation use
+    python3 -B docs/check_components.py --local-only --out examples-proof
+
+Proof references
+
+The source check follows 16 paths in proof bodies and eight paths beginning
+in the type of tfim_mixing_2d. The new program reads constants from exported
+expressions and checks each step directly. An edge records a use in a type,
+a value or inductive metadata. Counts include Lean and mathlib, overlap
+between estimates and say nothing about whether another proof could use
+fewer inputs. A graph alone does not establish logical correctness. See
+TFIMCKG/Unconditional/Stage20.txt for the full kernel checks.
+
+All 24 paths matched. The direct and reader-first exports produced identical
+reports. A source build with different generated binder names also matched,
+after compare_roots.py --alpha checked the declaration blocks. The graph
+uses identifiers with separate string and numeric name components.
+
+  Explicit export     21,371,560 expressions, 98,327 declarations
+  Explicit closure    97,347 declarations, 980 additional exported recursors
+  Reader closure      97,298 declarations
+  Production closure  97,275 declarations
+  Independent export  4,467,986 expressions, 43,080 declarations
+  Proposition closure 42,353 declarations
+
+An initial test treated the generated helpers of Reader.paper as possible
+project dependencies. The independent export contains those same 16 proofs.
+The final comparison uses the entire graph under the definition, including
+these proofs, in the standalone and embedded versions. The graphs agree.
+
+SHA-256 of the full name-reference graph
+18a4f47fa7cf8e041b19ac885494896d529b557c467f62b493a1a7265c624558
+SHA-256 of the subgraph under Reader.paper
+71d32488e646c2915c40636a19fd0cb7e1ec9601b94ecab0901297deb9503857
+SHA-256 of the source audit used with --audit
+35e6d9020ccaa74d93c1cd61c4ca743d57ee9186784b7cd190e0beece9a45e2d
+
+Transcription checks
+
+Stage 20 compared the elaborated expression after each of 18 substitutions
+in TFIMCKG/Unconditional/sensitivity.py. All changed the expression. This
+supplement uses two further tests.
+
+For cases 5, 6 and 9–17, compile the proof once, hold its six object parts
+fixed and change only the independent statement. Require a successful
+compilation of that modified definition. Then require a type mismatch from
+the Lean kernel when replaying TFIMCKG.Reader.explicitSquare. A failed
+compilation, timeout, resource failure or error in a dependency cannot
+substitute for that diagnostic. Replay of the unchanged inputs succeeded
+before and after the eleven rejections.
+
+  5  order of limits
+  6  threshold strictness
+  9  coherent sign
+ 10  initial states
+ 11  half norm
+ 12  accuracy endpoint
+ 13  disordered field range
+ 14  critical size cutoff
+ 15  critical polynomial
+ 16  ordered phase strictness
+ 17  exponential size cutoff
+
+For cases 1–4, 7, 8 and 18 the exploratory whole-term test was inconclusive.
+The bounded kernel experiment stopped at its memory limit for the exchange
+and boundary cases and reached its heartbeat limit for the remaining five.
+None is counted as a rejection. Instead Components.lean.txt proves seven
+comparisons using the actual subexpressions of the two formulas.
+
+  1  All-up diagonal energy, free 2 by 2, K = 1, g = 0. The original sign
+     gives a strictly lower energy.
+  2  Coordinates 0 and 2 of a row of length 3. Fixed labels distinguish
+     periodic from free adjacency in each direction of the flag swap.
+  3  Single-site spin-flip entry at g = 1. The entries are -1 and +1.
+  4  One up spin at K = g = 0 with longitudinal field 1. The entries are
+     -1 and +1 before exponentiation.
+  7  The Fourier coefficient with numerator 1 is smaller than with 2.
+  8  At frequency 1 the original Gaussian weight is strictly smaller.
+ 18  For positive time and a nonzero generator at the selected volume
+     and boundary, doubling the time changes the exponential argument.
+
+The first six comparisons are closed. The clock comparison is conditional
+on its stated hypotheses. It makes no assertion about the two exponentials.
+No test establishes that an alternative mixing theorem is false or that the
+mixing time changes. A rejection applies to the particular proof term.
+
+Only Init and the six mathlib imports of MathlibStatement.lean.txt were
+direct dependencies of the seven examples. Unused lambda binders L are
+written _L and paired expressions use different local names. The program
+checks the excerpts, the imported modules, the axiom reports, replay and
+the presence of all seven theorem bodies in the export. The boundary test
+uses only propext. The other six use the same three axioms as the theorem.
+
+  Component export  75,998,823 bytes
+  SHA-256 7f170f06478bfb2903da94698d6a11f7203b673ea6a775cb73419155ce16bd80
+  Lean kernel       accepted
+  Nanoda            18,107 declarations checked with no errors
+  Lean4Lean         16,846 declarations checked
+
+Nanoda's optional declaration printer encountered ensure_pi on dependent
+local definitions. For this supplementary export it prints the axioms
+only. All declarations still go through the checkers. The full statement
+printout in TFIMCKG/Unconditional/NanodaPaper.txt is unchanged.
+
+Additional checks rejected 25 deliberately invalid inputs and diagnostics,
+including incomplete source logs, spurious mismatches, modified pins and
+missing targets. Both export orders and the second source build reproduced
+docs/ProofPaths.json byte for byte with --out.
+
+Independent review
+
+The following reviewers were separate Codex agents. The reviews concern
+the stated technical checks. They do not represent author endorsement.
+
+ghs approved the seven statements and proofs against the Stage 20 formulas,
+main.tex lines 425–451 and 579–599 and the compiled paper, pages 10 and 13.
+The reviewer regenerated the examples, checked the elaborated statements
+by application and independently compiled and replayed the proofs.
+Review record SHA-256 196761032e268127af2ee86fc56b285b3b807c527c5479a74bf15b3d98af464f
+Evidence manifest SHA-256 2da03ccda6ccd3fa13fbb7585b5e21e304838668fc319f8c3919324e8ffd63c9
+
+dss approved the reference map, guide, revised drivers, links and the
+audit text before the results and hashes were inserted. An independent
+parser recovered identical reports from both export orders, including all
+29 distinct edges of the 24 paths. The reviewer checked the axiom closures,
+the full substitution log and the manuscript scope, and rejected 42 faults
+in diagnostics or inventories and 38 faults in the reconstructed graph.
+Review record SHA-256 a84af6aa197014e89f180ae055e0b9cb82389809c6b755ff77f93dbd8223609e
+Evidence manifest SHA-256 66f716d450a03f4390424aaf5969b17a9eab19d7bc68e08a8770460d1cbfeb9b
+
+SHA-256 of the accompanying files in docs
+
+99fb58f0f0c6343fa3297d66cff9649c73752bbc05b2ccaeae7c0f15fb9696e0  Components.lean.txt
+923d1ff2cb3c99f1cbe7d0676d4fcd8dae0516772adb3a76efa5a604d734a84a  HANDOFF.md
+90482b2cdb4e7fe354788bc8a6c48146e3c30719b6be37ffe67e594885bd5a60  PROGRESS.md
+0ec1412cf9614af1a08e4567f6f1603bc6df8c71a54258b0e105610639366533  PROOF-PATHS.md
+e977f0ff09f2a011438c9b411ee7236714201a18afbdaecaf19d2d50cbfa0f5d  ProofPaths.json
+a6014bff726b016b3865dadaa6277e1bd87858b0a05e673a9b366a7be0da3f3f  check_components.py
+d2048bda23d11b4a6de860f7e882188b6b95e2e475453f39061961a41bf5c897  check_paths.py
+
+Scope
+
+Nine theorem files in Drafts and the K7 definition remain sealed. No new
+seal, pending author question or erratum candidate arose. There are zero
+unregistered holes, unfinished bodies or production imports of the standalone
+files. The conditional signatures of K4Prime, K5, K6, K8 and K9 remain
+unchanged. Proofs supply their needed inputs.
+
+The result covers the five two-dimensional estimates of Theorem 1.1 for
+the free and periodic square. The disordered estimate in dimensions above
+two, general strong LPPL, an exact dynamic critical exponent and the entire
+text of the paper are outside this result. The match between mathematical
+prose and a formal statement requires review even after kernel verification.

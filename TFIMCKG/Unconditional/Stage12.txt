@@ -1,0 +1,181 @@
+2026-12-28 · Theorem 1.1 on the square, including both boundaries
+Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
+Base commit 435256d9109456a9babbb3ca2e08b3603f0f271b
+Mathlib 56a005855ea17e0b0958f73ec801ae140b0a1679
+
+Source SHA-256
+4a8a2ec39c327cec66c96a7230f144d033dedad95af918ceeb6860c0fab6b935  TFIMCKG/Unconditional/Mixing/Critical.lean
+1191c4ed19b2d61c4910592f056dfdb2934b0c4d19ca060ab702f70a7013b739  TFIMCKG/Unconditional/Mixing/Disordered.lean
+8734c26820e2dc7c2bc557693ce4c5c83fdf37923d58b68af16e5a7384645c42  TFIMCKG/Unconditional/Mixing/Initial.lean
+7d63588ac43f64d2a0f50ef86064958df1162bc5666be2067f70bfa6a582213b  TFIMCKG/Unconditional/Mixing/Main.lean
+83edf5919a4c7fadbd4c7c8673e6ef391c75a5ee6cf9a7238a27d47b388b6d79  TFIMCKG/Unconditional/Mixing/Ordered.lean
+c94d781f18ab6952f417658c02bdd6439df39e6ec103ebfe2200c3d53bc4b1ca  TFIMCKG/Unconditional/Mixing/Time.lean
+
+Kernel replay from imports passed
+replaying TFIMCKG.Unconditional.Mixing.Initial
+replaying TFIMCKG.Unconditional.Mixing.Time
+replaying TFIMCKG.Unconditional.Mixing.Disordered
+replaying TFIMCKG.Unconditional.Mixing.Ordered
+replaying TFIMCKG.Unconditional.Mixing.Critical
+replaying TFIMCKG.Unconditional.Mixing.Main
+
+TFIMCKG.tfim_mixing_2d :
+  (∀ (K g : ℝ),
+      0 ≤ K →
+        0 < g →
+          K < tfimThermalCriticalCoupling g →
+            ∃ C,
+              0 < C ∧
+                ∀ (L : ℕ) (b : Boundary),
+                  1 ≤ L → ∀ (ε : ℝ), 0 < ε → ε < 1 → mixingTime L b K g ε ≤ C * (Real.log ↑L + Real.log (1 / ε))) ∧
+    (∀ (g : ℝ),
+        0 ≤ g →
+          ∃ c,
+            0 < c ∧
+              ∀ (L : ℕ) (b : Boundary),
+                8 ≤ L → c * ↑L ^ 2 / Real.log ↑L ^ 2 ≤ mixingTime L b (tfimThermalCriticalCoupling g) g (1 / 4)) ∧
+      (∀ (g : ℝ),
+          0 < g →
+            ∃ C,
+              0 < C ∧
+                ∀ (L : ℕ) (b : Boundary),
+                  1 ≤ L →
+                    ∀ (ε : ℝ),
+                      0 < ε →
+                        ε < 1 →
+                          mixingTime L b (tfimThermalCriticalCoupling g) g ε ≤
+                            C * (↑L + 2).rpow C * (1 + Real.log (1 / ε))) ∧
+        (∀ (K g : ℝ),
+            0 < g →
+              tfimThermalCriticalCoupling g < K →
+                ∃ c, 0 < c ∧ ∃ N, ∀ (L : ℕ) (b : Boundary), N ≤ L → Real.exp (c * ↑L) ≤ mixingTime L b K g (1 / 4)) ∧
+          ∀ (K g : ℝ),
+            0 ≤ K →
+              0 < g → ∃ C, 0 < C ∧ ∀ (L : ℕ) (b : Boundary), 3 ≤ L → mixingTime L b K g (1 / 4) ≤ Real.exp (C * ↑L)
+TFIMCKG.Mixing.mixingTime_eq_inf_sup (L : ℕ) (b : Boundary) (K g ε : ℝ) :
+  mixingTime L b K g ε = sInf {t | 0 ≤ t ∧ sSup (distances L b K g t) ≤ ε}
+TFIMCKG.Mixing.timeSet_nonempty {L : ℕ} {b : Boundary} {K g ε : ℝ} (hL : 0 < L) (hK : 0 ≤ K) (hg : 0 ≤ g) (hε : 0 < ε) :
+  {t | 0 ≤ t ∧ Mixed L b K g ε t}.Nonempty
+def TFIMCKG.Mixing.Mixed : ℕ → Boundary → ℝ → ℝ → ℝ → ℝ → Prop :=
+fun L b K g ε t =>
+  ∀ (ρ : Matrix (SpinConfig (Site L)) (SpinConfig (Site L)) ℂ),
+    ρ.PosSemidef →
+      ρ.trace = 1 →
+        matrixTraceNorm ((gaussianStateEvolution ⋯ (pauliProposals L) t) ρ - gibbsState (hamiltonian L b K g) ⋯) / 2 ≤ ε
+def TFIMCKG.Mixing.mixingTime : ℕ → Boundary → ℝ → ℝ → ℝ → ℝ :=
+fun L b K g ε => sInf {t | 0 ≤ t ∧ Mixed L b K g ε t}
+'TFIMCKG.Mixing.mixingTime_eq_inf_sup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Mixing.timeSet_nonempty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Mixing.disorderedMLSI' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Mixing.rapidMixing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Mixing.criticalSlowdown' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Mixing.criticalMixing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Mixing.orderedSlowdown' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Mixing.exponentialUpper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.tfim_mixing_2d' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Crosswalk and independent review · PASS
+Current article main.tex SHA-256 52301cae55da1ee324cee5227bfa934dfc01f7de88586ad0e56f35452ca9f0de
+Theorem 1.1, lines 207–215, p. 4. Time definition, lines 549–555, p. 13.
+Pinned December 14 article Theorem 1.3, p. 5 and §2.4.3, p. 12.
+For the disordered assertion the dimension in this proof is two.
+The sign conventions are −K ZZ, −g X. The Gaussian generator is extensive.
+The trace bound takes one half of the unnormalized trace norm and ranges over
+all positive semidefinite matrices of ordinary trace one, including singular states.
+One constant in each inequality works simultaneously for both boundaries.
+
+Reviewer gross · Time, Initial, Disordered · STATEMENT PASS / PROOF PASS.
+The literal supremum and infimum agree with the universal criterion.
+One-site mixing time is zero for every tolerance above a uniform u < 1.
+At smaller tolerances log(1/ε) absorbs the fixed entropy cost.
+Reviewer dss · Ordered, Critical, Main · STATEMENT PASS / PROOF PASS.
+All five bounds were reconstructed with literal sInf and sSup in a separate probe.
+Additional probes covered g=0 and the unit and two-site periodic side lengths.
+All six source files were independently replayed from their imports.
+
+Reviewed type and source fingerprints
+
+TFIMCKG.Mixing.Mixed TFIMCKG.Unconditional.Mixing.Time 535 2b3dcb4a0a0211264f1669215988ffc8696c2fccf311acfbfc99240ed9f9828c propext,Classical.choice,Quot.sound
+TFIMCKG.Mixing.Mixed definition 30346 92ec9835f7a8161b5d30548a1d0288c0d75e3157fc3d378fd867a9d79a9cf50e
+TFIMCKG.Mixing.mixingTime TFIMCKG.Unconditional.Mixing.Time 451 f9d9b244b082350a9ae01d03a712bec0535a535a497a48474503df46f6ccc5e3 propext,Classical.choice,Quot.sound
+TFIMCKG.Mixing.mixingTime definition 1979 0836820ec70478b0e5e94a8d35fefc547d8e8d58e927871ea72fa4cde07fd3d9
+TFIMCKG.Mixing.upper TFIMCKG.Unconditional.Mixing.Time 1768 4e6a1e708f17bff3101f911f582b0f72c53da72144252833ba367348d8bdb356 propext,Classical.choice,Quot.sound
+TFIMCKG.Mixing.timeSet_nonempty TFIMCKG.Unconditional.Mixing.Time 3654 d1d8e0b2bb3fb12b1a46723547c881b40e5f75ac63290e67f1bca5669905fa7e propext,Classical.choice,Quot.sound
+TFIMCKG.Mixing.lower TFIMCKG.Unconditional.Mixing.Time 4227 655ac6f55f98114cb2329a3fd186416c4a14cf6090cd3c847c3332cf2a44d919 propext,Classical.choice,Quot.sound
+TFIMCKG.Mixing.mixingTime_nonneg TFIMCKG.Unconditional.Mixing.Time 3258 83ec7efefdc836eb1c2bd65ce6cd7f81d93d9d3c047c80c4829a90d46df9dd35 propext,Classical.choice,Quot.sound
+TFIMCKG.Mixing.distances TFIMCKG.Unconditional.Mixing.Time 508 a29cacc826fff848a9fdf1499cc62bfafd879929b256fa059bd9e30a449cf4c1 propext,Classical.choice,Quot.sound
+TFIMCKG.Mixing.distances definition 30906 6641579866af6d6e07be0d1b0fa266647ef232e01e9ef143b62acf915e6c9b57
+TFIMCKG.Mixing.mixed_iff_sup TFIMCKG.Unconditional.Mixing.Time 1938 33227f5f21a4051c28694016227b9fa186eb57f1c9bef3b3e265738fa1be9b30 propext,Classical.choice,Quot.sound
+TFIMCKG.Mixing.mixingTime_eq_inf_sup TFIMCKG.Unconditional.Mixing.Time 2251 3d778a95bf82cbd1dfcdf4749dfc857a5c10cd3f8b0166dd9abdc22bbafc1f23 propext,Classical.choice,Quot.sound
+TFIMCKG.Mixing.initial_bound TFIMCKG.Unconditional.Mixing.Initial 62921 8a9675b5327bb205dffebe29c8ce2b88ba85984ecfab929c9d1b08b0ea498248 propext,Classical.choice,Quot.sound
+TFIMCKG.Mixing.disorderedMLSI TFIMCKG.Unconditional.Mixing.Disordered 17157 002dfbd71cec890aa79ad503e33f6b4df790d00d63fe5d977e611e4c76d141bc propext,Classical.choice,Quot.sound
+TFIMCKG.Mixing.rapidMixing TFIMCKG.Unconditional.Mixing.Disordered 6504 f294b396fbf761a30a79e3eb0800eda3b8f6e7cbdf666279d07cf1169e90ff62 propext,Classical.choice,Quot.sound
+Passed the three-axiom check for 12 noninternal names in the three reviewed modules.
+
+name	file	line	header-sha256	body-sha256
+state_le_one	Initial.lean	19	ff2e6a69ac8b30acf4fa9ed9b1b0515f7a110f24e372c3bb6a35a8210e254f25	9f9b8fedc3413dff4b83d8390a6d55079b5e5ca2e7e506ec19727fa2b4021404
+traceNorm_of_positive_trace	Initial.lean	30	523de4169f7edfa9cc7dc7e1d263ab394d8c0da8d0771156cb9a37ccbb63b992	ddc3a5b2c6281907f5f1b9ccdded3271133b80df3d6e1f475063ee601dcecc57
+distance_bound	Initial.lean	39	8296424d16877de13110b3c1f6be86c2475a9a267f2803878d138acd47b824ce	ca4986861a175150ccaff24f48254862c48b266a215e11f53281c2dda1a8be7e
+evolution_zero	Initial.lean	66	da48fac22ed77c75dd60e8a89a6ed0612b8c8c3eb4b2461dc6dfebf967ae989b	4efd0bfd43cc2cb2e4caed31eb041d211fd6873c90fc4d03be5811e87f6d82d6
+initial_bound	Initial.lean	78	5e60a99c5023140349f9318af3eb0b21dbc131859bb5184a65b4a34cf81f0af6	5ead651a7319158a5aeb87b4a9710835c6a64cbb29ebe220fe7cd015c01594aa
+Mixed	Time.lean	16	70e893c412cf24b09e960ae953c1414809ade133e1e423c241e3b59c18d492ca	fbc09b29947c2cf1bb8c8d9207e5e26e9a324a4dda380f4d888be733cfdb4b34
+mixingTime	Time.lean	24	cb92da2af3eab780a6a2661e9b6d0485fff98765945198091cb89334d59ef7e2	a5d7a63727593a294de1d034285eb342c2573928f0415b5ea3cc95fc5ac76ac6
+upper	Time.lean	27	396d79acaf40ef8d6ef76d0f3a87d0e8667664060067799d7c333cf840dc599e	3ee97bb52d377daad9500e13caaa254f304f5e9563da4fffde5d4e4bd983e5b8
+timeSet_nonempty	Time.lean	33	2cd534df2816682653fb2447dae17c51e2fc58a83f8186287837d4b2d45d49d5	2b35a7f644c75dd1a08a8b27ae836ff69566ca49bd0f61b10d84b746974edc6a
+lower	Time.lean	46	05700febfcb87147159ce348987fed3ddf7d4892e83a7cf1c50ac3209af6fc7f	7111685660a378c2b55e297987e9bafa4642780c52ae19125813e69e1d1766c1
+mixingTime_nonneg	Time.lean	52	fff2f13a8d244a2f4d2d54c736cb9de3c1827523c6b59627673108bb2854da2c	9059e5a03b9caf12931b6e5c7c7d399a60d886b0052488d58cd14976d6b92e48
+distances	Time.lean	58	64fb2b6180ed4ea530d3576203f0df68c5af1ef83023bc3dd23a4b7a0b914acb	32fe71440179d7d7689d138063ace578c2a04df46c1e94e78f970fcd6d510a73
+mixed_iff_sup	Time.lean	66	0f0943f6b46aa5ef1185a744ce65eb7514ff2e0cb44eb53ad5effa13a1868764	616cc2157a3239d2daf449ae7d51366ccf47c1e3e512179ef25aa749bc9a5598
+mixingTime_eq_inf_sup	Time.lean	92	95e998939127adade86cdb41f62bbde006b93062f6eabc30dd0c15916591a42d	8359eb6962f8efd1b811c6569273988544c19172520a9d781fdbe8b2c5855ad8
+disorderedMLSI	Disordered.lean	17	82f294c151fdabae8405463639efa4c77ebd0bd7f12d33d8224ce94807f54252	0bf1bcb5ae96c0c5783f31e49a14834191a58d680b69c159d63d2cf08edc981e
+logBudget	Disordered.lean	28	480b866435cc69b85256fb3d80fb1788023cddea99fb284907a857bc9c0e8df7	bbfb9fbef5883288cb2109079805565828d6c85a879a51aa76d8f0ee1e366a9a
+rapidMixing	Disordered.lean	45	b8829e2f16d370fa2e45a94490c6d20d68c88b967fd7a49be690e729169eaf37	eb93018b31e5d520d1f82be1c71280aefdaf292d648f34f3d55e52a6c5a11d23
+
+TFIMCKG/Unconditional/Mixing/Ordered.lean source 83edf5919a4c7fadbd4c7c8673e6ef391c75a5ee6cf9a7238a27d47b388b6d79
+TFIMCKG.Mixing.orderedLowerOfSlowdown source statement dd36f8162039a9473ebafc32666ddebf28c0ca90f21b4c35a2dabdbe5510fed4
+TFIMCKG.Mixing.expClock source statement bb10b1274d47cae2e19c6e6e25b349e4173d3613f2e049ee5787a4fde85cb291
+TFIMCKG.Mixing.exponentialUpper source statement 523490498c939077c4a718b0b2f21323b7de4974c5e61e65864880a29a858696
+TFIMCKG.Mixing.orderedSlowdown source statement 3c9d130fe739590ca3a2501e1946b4f3d06bb7b40138186a590274206f835fb3
+TFIMCKG/Unconditional/Mixing/Critical.lean source 4a8a2ec39c327cec66c96a7230f144d033dedad95af918ceeb6860c0fab6b935
+TFIMCKG.Mixing.criticalLower source statement 95dfe22fe0b1709289015c28154043cc54e80cef2152079c032cc237492c5b50
+TFIMCKG.Mixing.smallBonds source statement 1880727a0dfdf41c24a1755d0e0aa7c342cd33f8ecfd372fd24537b64cbaa60d
+TFIMCKG.Mixing.smallMixed source statement 6bd80f0a345dc69c59c883215bc3e87f42cb71ea892dc05301eca0aa97612329
+TFIMCKG.Mixing.criticalClock source statement 7de864d8112944ca18abcf6b5b163d1236d17757e687ea7c7aeb347c8e52b7a4
+TFIMCKG.Mixing.polyBudget source statement 1644bf5ff7bb8bbb3e2622bd3cd0086ea9decdcd5c902041cdd5480a707bee8d
+TFIMCKG.Mixing.criticalSlowdown source statement bf79036db559430c46ed176f3790431be024a8881b86cba4f74813dc286f0ff2
+TFIMCKG.Mixing.criticalMixing source statement c6a7aa8e6101c3e3eec9648a99425273efd2e3baeea07f005d5290955d71f663
+TFIMCKG/Unconditional/Mixing/Main.lean source 7d63588ac43f64d2a0f50ef86064958df1162bc5666be2067f70bfa6a582213b
+TFIMCKG.tfim_mixing_2d source statement 2239b7ac233a1463512c77f475e1c830d4e83e4cb23b9545eb9e475d44fb83e1
+TFIMCKG.Mixing.orderedLowerOfSlowdown ABI 5033 302d93c6d85777c1762dd390cf117c268f8b4c1ae615580b746541e768e1a341 propext,Classical.choice,Quot.sound
+TFIMCKG.Mixing.expClock ABI 7632 fa7c2447c5ddc7dceb1debb1a7a98ecc665e1c17c93c02d4446c592d06b4809f propext,Classical.choice,Quot.sound
+TFIMCKG.Mixing.exponentialUpper ABI 4948 cded10fb3c45336a31d683091a21a8d33f41e1261aa3ca951a85f9022d14c516 propext,Classical.choice,Quot.sound
+TFIMCKG.Mixing.orderedSlowdown ABI 4687 137013e2d764e18f2b6e852036674f487578536914c5273bf6f07402db4a0fe5 propext,Classical.choice,Quot.sound
+TFIMCKG.Mixing.criticalLower ABI 7682 3e0d530d7419ba578bac772b6c33944207b894c807fc5ed2ddab9bf65485c1f4 propext,Classical.choice,Quot.sound
+TFIMCKG.Mixing.smallBonds ABI 1648 16927e06409cd10b66bf71b72bff959ad6a010e904ae49b910eb60ecfe0ef615 propext,Classical.choice,Quot.sound
+TFIMCKG.Mixing.smallMixed ABI 2000 df80bef75b3b6cbb006a92d0afdd7e55aa6e58f409f29b528222ae81f6597b90 propext,Classical.choice,Quot.sound
+TFIMCKG.Mixing.criticalClock ABI 25458 631e75377826208d4a99b1b1ff3558f1b506062bb53fbee0a8efa453245d7e53 propext,Classical.choice,Quot.sound
+TFIMCKG.Mixing.polyBudget ABI 12835 d2c67f69f0223e7a58aaa8c6f85137bed45ecfc933c2a828a812fa632500ebb7 propext,Classical.choice,Quot.sound
+TFIMCKG.Mixing.criticalSlowdown ABI 6961 cfcd24a8c070e3c5b0d069b712b044a01c5f568c03ba6e139e66be5bcc8503ba propext,Classical.choice,Quot.sound
+TFIMCKG.Mixing.criticalMixing ABI 7260 d50216c0d789f2ddd4377828c2c0b080a2267a7770c215db78c40f5a547b401e propext,Classical.choice,Quot.sound
+TFIMCKG.tfim_mixing_2d ABI 30373 68dd44f30d0c742cc0d00da50693a01081d75cdf6dcfb6bae1fb50cea309e0c6 propext,Classical.choice,Quot.sound
+All declared names 12
+PASS
+
+Ordered orderedLowerOfSlowdown proof 9c4e1e626519422a8d7c6ffa19edc1c0d8197dae376c6439be421b66d679bfd8 statement dd36f8162039a9473ebafc32666ddebf28c0ca90f21b4c35a2dabdbe5510fed4
+Ordered expClock proof f0ef6026d9793cd27295e1f9ecc00fa8bc45afe54897ae9fcfa48708328250eb statement bb10b1274d47cae2e19c6e6e25b349e4173d3613f2e049ee5787a4fde85cb291
+Ordered exponentialUpper proof 8235b9e71df6250ef160a7f39b1d5e862a8c218c91bc70d5febe937f5c9f53c9 statement 523490498c939077c4a718b0b2f21323b7de4974c5e61e65864880a29a858696
+Ordered orderedSlowdown proof c0d148784cf5e41d9905352895202f9790d23af030bcbd634679ab7993051855 statement 3c9d130fe739590ca3a2501e1946b4f3d06bb7b40138186a590274206f835fb3
+Critical criticalLower proof c915a402b93a4698a14e859e6fdb91c03da5e28c27a2bf3d25dc5b52f3b94d5f statement 95dfe22fe0b1709289015c28154043cc54e80cef2152079c032cc237492c5b50
+Critical smallBonds proof 1ccca32cd81a290bbb7d2320eeceddfb77f2efb19918ea33726bef1dbb21639a statement 1880727a0dfdf41c24a1755d0e0aa7c342cd33f8ecfd372fd24537b64cbaa60d
+Critical smallMixed proof 6c85790880fc497c0855f61e76a34f638c9a0a3f6a7752b5a40085d4a01b9bba statement 6bd80f0a345dc69c59c883215bc3e87f42cb71ea892dc05301eca0aa97612329
+Critical criticalClock proof 5206f7d0b72ffae2892241af99d7e09c6aee96d7197ed115ac854db487f48434 statement 7de864d8112944ca18abcf6b5b163d1236d17757e687ea7c7aeb347c8e52b7a4
+Critical polyBudget proof 132b79077ffaa74a43f634627dcc40847b472163f614adcf7a42317ee298c1b1 statement 1644bf5ff7bb8bbb3e2622bd3cd0086ea9decdcd5c902041cdd5480a707bee8d
+Critical criticalSlowdown proof b19f4f6bf2ecd89aa0cb35b0ec96619774ceb3bac87631d714732cee36294c0d statement bf79036db559430c46ed176f3790431be024a8881b86cba4f74813dc286f0ff2
+Critical criticalMixing proof 525153d46d81a96cd454077f8c4ee1b04b5f56bd8d056ad81b85f6b19cf5165e statement c6a7aa8e6101c3e3eec9648a99425273efd2e3baeea07f005d5290955d71f663
+Main tfim_mixing_2d proof d8b2408b158617eddfc7900c99d109e6a72a4404720ddfb36523ef4fd1b47fc8 statement 2239b7ac233a1463512c77f475e1c830d4e83e4cb23b9545eb9e475d44fb83e1
+
+Transitive scan using docs/audits/december/ReleaseClosure.lean.txt restricted to this stage and its new imports
+Stage modules 96, declarations 1253, non-internal 563
+Declarations visited 97537
+Axioms [Quot.sound, Classical.choice, propext]
+CLOSURE SCAN PASSED

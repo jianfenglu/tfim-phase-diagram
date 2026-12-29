@@ -1,0 +1,38 @@
+2026-12-28 · Finite monotone decision trees and ghost-component exploration
+Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
+Base commit 435256d9109456a9babbb3ca2e08b3603f0f271b
+Mathlib 56a005855ea17e0b0958f73ec801ae140b0a1679
+
+Source SHA-256
+9e4280709da6fd46b09b2f574e3aed37843d4ad779ac3750ae40c475d3833384  TFIMCKG/Unconditional/Sharpness/Cluster.lean
+c760a9a0012829f168c274336275d4145a35bce4c007a4c4d45142524fbdf229  TFIMCKG/Unconditional/Sharpness/Conditional.lean
+70c0ae57c1978dc0dad73739477207e4a8866c88616691fb056cdfef9c811f4c  TFIMCKG/Unconditional/Sharpness/Coupling.lean
+60fc46c74676d0da90c07f1ffc3034e5aa227b17f3ffc83d1c02b74e096fbf92  TFIMCKG/Unconditional/Sharpness/OSSS.lean
+6f5ac2325dbc4fcc2c5ee6c94fd9b82106391aa7da236c982c4d2455ad60686c  TFIMCKG/Unconditional/Sharpness/Transcript.lean
+
+Kernel replay from imports passed
+replaying TFIMCKG.Unconditional.Sharpness.Cluster
+replaying TFIMCKG.Unconditional.Sharpness.OSSS
+replaying TFIMCKG.Unconditional.Sharpness.Transcript
+replaying TFIMCKG.Unconditional.Sharpness.Coupling
+replaying TFIMCKG.Unconditional.Sharpness.Conditional
+
+TFIMCKG.Sharpness.Law.osss {E : Type} [Fintype E] [DecidableEq E] (μ : TFIMCKG.Sharpness.Law E) (f : (E → Bool) → ℝ)
+  (r : E → (E → Bool) → ℝ) (hf : 0 ≤ f) (hm : Monotone f) (hb : ∀ (x : E → Bool), f x = 0 ∨ f x = 1)
+  (hr : ∀ (i : E), 0 ≤ r i) (hq : TFIMCKG.Sharpness.Law.Queries f r) :
+  μ.avg f * (1 - μ.avg f) ≤ ∑ i, μ.avg (r i) * μ.cov f (TFIMCKG.Sharpness.Law.bit i)
+'TFIMCKG.Sharpness.Law.osss' depends on axioms: [propext, Classical.choice, Quot.sound]
+TFIMCKG.Sharpness.cluster_osss {V E : Type} (s d : E → V) (o u : V) [Fintype V] [Fintype E] (J : E → ℝ)
+  (hJ : ∀ (i : E), 0 < J i) :
+  TFIMCKG.fkFreeAverage s d J (TFIMCKG.Sharpness.reach s d o u) *
+      (1 - TFIMCKG.fkFreeAverage s d J (TFIMCKG.Sharpness.reach s d o u)) ≤
+    ∑ i,
+      TFIMCKG.fkFreeAverage s d J (TFIMCKG.Sharpness.touch s d o i) *
+        (TFIMCKG.Sharpness.bonds s d J hJ).cov (TFIMCKG.Sharpness.reach s d o u) (TFIMCKG.Sharpness.Law.bit i)
+'TFIMCKG.Sharpness.cluster_osss' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Transitive scan using docs/audits/december/ReleaseClosure.lean.txt restricted to this stage and its new imports
+Stage modules 5, declarations 134, non-internal 93
+Declarations visited 22460
+Axioms [Quot.sound, Classical.choice, propext]
+CLOSURE SCAN PASSED

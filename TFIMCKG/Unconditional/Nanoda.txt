@@ -1,0 +1,309 @@
+Nanoda 0.4.19 · Portable certificate replay
+
+The two declarations below are printed by the external checker from the
+export of TFIMCKG.Reader.square. Proof display is suppressed for readability.
+The proof terms are present in the export. The allow-list contains only
+propext, Classical.choice and Quot.sound. In both runs any other axiom is
+a hard error. The last line records the separate whole-library export.
+
+theorem TFIMCKG.tfim_mixing_2d :
+  And
+    (forall (K g : Real),
+    LE.le (OfNat.ofNat 0) K → LT.lt (OfNat.ofNat 0) g → LT.lt K
+        (TFIMCKG.tfimThermalCriticalCoupling g) →
+    Exists
+      (fun (C : Real) =>
+      And (LT.lt (OfNat.ofNat 0) C)
+        (forall (L : Nat) (b : TFIMCKG.Boundary),
+        LE.le (OfNat.ofNat 1) L → (forall (ε : Real),
+        LT.lt (OfNat.ofNat 0) ε → LT.lt ε (OfNat.ofNat 1) → LE.le
+          (TFIMCKG.Mixing.mixingTime L b K g ε)
+          (HMul.hMul C
+            (HAdd.hAdd (Real.log (Nat.cast L)) (Real.log (HDiv.hDiv (OfNat.ofNat 1) ε))))))))
+    (And
+      (forall (g : Real),
+      LE.le (OfNat.ofNat 0) g → Exists
+        (fun (c : Real) =>
+        And (LT.lt (OfNat.ofNat 0) c)
+          (forall (L : Nat) (b : TFIMCKG.Boundary),
+          LE.le (OfNat.ofNat 8) L → LE.le
+            (HDiv.hDiv (HMul.hMul c (HPow.hPow (Nat.cast L) (OfNat.ofNat 2)))
+              (HPow.hPow (Real.log (Nat.cast L)) (OfNat.ofNat 2)))
+            (TFIMCKG.Mixing.mixingTime L b (TFIMCKG.tfimThermalCriticalCoupling g) g
+              (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 4))))))
+      (And
+        (forall (g : Real),
+        LT.lt (OfNat.ofNat 0) g → Exists
+          (fun (C : Real) =>
+          And (LT.lt (OfNat.ofNat 0) C)
+            (forall (L : Nat) (b : TFIMCKG.Boundary),
+            LE.le (OfNat.ofNat 1) L → (forall (ε : Real),
+            LT.lt (OfNat.ofNat 0) ε → LT.lt ε (OfNat.ofNat 1) → LE.le
+              (TFIMCKG.Mixing.mixingTime L b (TFIMCKG.tfimThermalCriticalCoupling g) g ε)
+              (HMul.hMul (HMul.hMul C (Real.rpow (HAdd.hAdd (Nat.cast L) (OfNat.ofNat 2)) C))
+                (HAdd.hAdd (OfNat.ofNat 1) (Real.log (HDiv.hDiv (OfNat.ofNat 1) ε))))))))
+        (And
+          (forall (K g : Real),
+          LT.lt (OfNat.ofNat 0) g → LT.lt (TFIMCKG.tfimThermalCriticalCoupling g) K → Exists
+            (fun (c : Real) =>
+            And (LT.lt (OfNat.ofNat 0) c)
+              (Exists
+                (fun (N : Nat) =>
+                forall (L : Nat) (b : TFIMCKG.Boundary),
+                LE.le N L → LE.le (Real.exp (HMul.hMul c (Nat.cast L)))
+                  (TFIMCKG.Mixing.mixingTime L b K g
+                    (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 4)))))))
+          (forall (K g : Real),
+          LE.le (OfNat.ofNat 0) K → LT.lt (OfNat.ofNat 0) g → Exists
+            (fun (C : Real) =>
+            And (LT.lt (OfNat.ofNat 0) C)
+              (forall (L : Nat) (b : TFIMCKG.Boundary),
+              LE.le (OfNat.ofNat 3) L → LE.le
+                (TFIMCKG.Mixing.mixingTime L b K g (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 4)))
+                (Real.exp (HMul.hMul C (Nat.cast L))))))))) :=
+  _
+
+theorem TFIMCKG.Reader.square (K g : Real) (hK : LE.le (OfNat.ofNat 0) K)
+  (hg : LE.le (OfNat.ofNat 0) g) :
+  let Q :
+    (forall (L : Nat),
+    TFIMCKG.Boundary → Real → Matrix (TFIMCKG.SpinConfig (TFIMCKG.Site L))
+      (TFIMCKG.SpinConfig (TFIMCKG.Site L)) Complex) :=
+    fun (L : Nat) (b : TFIMCKG.Boundary) (k : Real) => TFIMCKG.hamiltonian L b k g;
+  let S :
+    (forall (L : Nat),
+    Prod (TFIMCKG.Site L) (Fin (OfNat.ofNat 3)) → Matrix (TFIMCKG.SpinConfig (TFIMCKG.Site L))
+      (TFIMCKG.SpinConfig (TFIMCKG.Site L)) Complex) :=
+    TFIMCKG.pauliProposals;
+  let T :
+    (forall (L : Nat),
+    TFIMCKG.Boundary → LinearMap (RingHom.id Complex)
+      (Matrix (TFIMCKG.SpinConfig (TFIMCKG.Site L)) (TFIMCKG.SpinConfig (TFIMCKG.Site L)) Complex)
+      (Matrix (TFIMCKG.SpinConfig (TFIMCKG.Site L)) (TFIMCKG.SpinConfig (TFIMCKG.Site L))
+        Complex)) :=
+    fun (L : Nat) (b : TFIMCKG.Boundary) => TFIMCKG.gaussianGeneratorLinearMap _ (S L);
+  let κ : Real :=
+    InfSet.sInf
+      (Set.ofPred
+        (fun (k : Real) =>
+        And (LE.le (OfNat.ofNat 0) k)
+          (LT.lt (OfNat.ofNat 0)
+            (Filter.limUnder (nhdsWithin (OfNat.ofNat 0) (Set.Ioi (OfNat.ofNat 0)))
+              (fun (v : Real) =>
+              Filter.limUnder Filter.atTop
+                (fun (R : Nat) =>
+                let H :
+                  Matrix
+                    (TFIMCKG.SpinConfig
+                      (TFIMCKG.Site (HAdd.hAdd (HMul.hMul (OfNat.ofNat 2) R) (OfNat.ofNat 1))))
+                    (TFIMCKG.SpinConfig
+                      (TFIMCKG.Site (HAdd.hAdd (HMul.hMul (OfNat.ofNat 2) R) (OfNat.ofNat 1))))
+                    Complex :=
+                  HSub.hSub
+                    (Q (HAdd.hAdd (HMul.hMul (OfNat.ofNat 2) R) (OfNat.ofNat 1))
+                      TFIMCKG.Boundary.free k)
+                    (HSMul.hSMul (Complex.ofReal v)
+                      (Finset.sum Finset.univ
+                        (fun (x :
+                            TFIMCKG.Site
+                              (HAdd.hAdd (HMul.hMul (OfNat.ofNat 2) R) (OfNat.ofNat 1))) =>
+                        TFIMCKG.pauliZ x)));
+                let W :
+                  Matrix
+                    (TFIMCKG.SpinConfig
+                      (TFIMCKG.Site (HAdd.hAdd (HMul.hMul (OfNat.ofNat 2) R) (OfNat.ofNat 1))))
+                    (TFIMCKG.SpinConfig
+                      (TFIMCKG.Site (HAdd.hAdd (HMul.hMul (OfNat.ofNat 2) R) (OfNat.ofNat 1))))
+                    Complex :=
+                  NormedSpace.exp (Neg.neg H);
+                HDiv.hDiv
+                  (Complex.re
+                    (Matrix.trace (HMul.hMul (TFIMCKG.pauliZ (TFIMCKG.criticalBoxCenter R)) W)))
+                  (Complex.re (Matrix.trace W))))))));
+  let τ : Nat → TFIMCKG.Boundary → Real → Real :=
+    fun (L : Nat) (b : TFIMCKG.Boundary) (ε : Real) =>
+    let W :
+      Matrix (TFIMCKG.SpinConfig (TFIMCKG.Site L)) (TFIMCKG.SpinConfig (TFIMCKG.Site L)) Complex :=
+      NormedSpace.exp (Neg.neg (Q L b K));
+    let σ :
+      Matrix (TFIMCKG.SpinConfig (TFIMCKG.Site L)) (TFIMCKG.SpinConfig (TFIMCKG.Site L)) Complex :=
+      HSMul.hSMul (Inv.inv (Matrix.trace W)) W;
+    InfSet.sInf
+      (Set.ofPred
+        (fun (t : Real) =>
+        And (LE.le (OfNat.ofNat 0) t)
+          (LE.le
+            (SupSet.sSup
+              (Set.ofPred
+                (fun (d : Real) =>
+                Exists
+                  (fun (ρ :
+                      Matrix (TFIMCKG.SpinConfig (TFIMCKG.Site L))
+                        (TFIMCKG.SpinConfig (TFIMCKG.Site L)) Complex) =>
+                  And (Matrix.PosSemidef ρ)
+                    (And (Eq (Matrix.trace ρ) (OfNat.ofNat 1))
+                      (let X :
+                        Matrix (TFIMCKG.SpinConfig (TFIMCKG.Site L))
+                          (TFIMCKG.SpinConfig (TFIMCKG.Site L)) Complex :=
+                        HSub.hSub
+                          (DFunLike.coe
+                            (NormedSpace.exp
+                              (HSMul.hSMul (Complex.ofReal t)
+                                (DFunLike.coe LinearMap.toContinuousLinearMap (T L b)))) ρ) σ;
+                      Eq
+                        (HDiv.hDiv
+                          (Complex.re
+                            (Matrix.trace (CFC.sqrt (HMul.hMul (Matrix.conjTranspose X) X))))
+                          (OfNat.ofNat 2)) d)))))) ε)));
+  And
+    (forall (L : Nat) (b : TFIMCKG.Boundary) (k : Real),
+    Eq (Q L b k)
+      (HSub.hSub
+        (HSMul.hSMul (Neg.neg (Complex.ofReal k))
+          (Finset.sum Finset.univ
+            (fun (e : TFIMCKG.SpinSpatialBond L b) =>
+            HMul.hMul (TFIMCKG.pauliZ (TFIMCKG.spinSpatialSrc e))
+              (TFIMCKG.pauliZ (TFIMCKG.spinSpatialDst e)))))
+        (HSMul.hSMul (Complex.ofReal g)
+          (Finset.sum Finset.univ (fun (x : TFIMCKG.Site L) => TFIMCKG.pauliX x)))))
+    (And
+      (forall (L : Nat) (x : TFIMCKG.Site L),
+      And (Eq (S L (Prod.mk x (OfNat.ofNat 0))) (TFIMCKG.pauliX x))
+        (And (Eq (S L (Prod.mk x (OfNat.ofNat 1))) (TFIMCKG.pauliY x))
+          (Eq (S L (Prod.mk x (OfNat.ofNat 2))) (TFIMCKG.pauliZ x))))
+      (And
+        (forall (L : Nat) (b : TFIMCKG.Boundary)
+          (ρ :
+            Matrix (TFIMCKG.SpinConfig (TFIMCKG.Site L)) (TFIMCKG.SpinConfig (TFIMCKG.Site L))
+              Complex),
+        let H :
+          Matrix (TFIMCKG.SpinConfig (TFIMCKG.Site L)) (TFIMCKG.SpinConfig (TFIMCKG.Site L))
+            Complex :=
+          Q L b K;
+        let h : Matrix.IsHermitian (TFIMCKG.hamiltonian L b K g) := _;
+        let U :
+          Matrix (TFIMCKG.SpinConfig (TFIMCKG.Site L)) (TFIMCKG.SpinConfig (TFIMCKG.Site L))
+            Complex :=
+          Subtype.val (Matrix.IsHermitian.eigenvectorUnitary _);
+        let E : TFIMCKG.SpinConfig (TFIMCKG.Site L) → Real := Matrix.IsHermitian.eigenvalues _;
+        let γ : Real → Real :=
+          fun («ω» : Real) =>
+          Real.exp
+            (HDiv.hDiv (Neg.neg (HPow.hPow (HAdd.hAdd «ω» (OfNat.ofNat 1)) (OfNat.ofNat 2)))
+              (OfNat.ofNat 2));
+        let J :
+          Prod (TFIMCKG.Site L) (Fin (OfNat.ofNat 3)) → Real → Matrix
+            (TFIMCKG.SpinConfig (TFIMCKG.Site L)) (TFIMCKG.SpinConfig (TFIMCKG.Site L)) Complex :=
+          fun (a : Prod (TFIMCKG.Site L) (Fin (OfNat.ofNat 3))) («ω» : Real) =>
+          HSMul.hSMul
+            (HDiv.hDiv
+              (HPow.hPow (HDiv.hDiv (OfNat.ofNat 2) Real.pi)
+                (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 4)))
+              (Real.sqrt (HMul.hMul (OfNat.ofNat 2) Real.pi)))
+            (MeasureTheory.integral MeasureTheory.MeasureSpace.volume
+              (fun (t : Real) =>
+              HSMul.hSMul
+                (Complex.exp
+                  (HSub.hSub (Neg.neg (HPow.hPow (Complex.ofReal t) (OfNat.ofNat 2)))
+                    (HMul.hMul (HMul.hMul Complex.I (Complex.ofReal «ω»)) (Complex.ofReal t))))
+                (HMul.hMul
+                  (HMul.hMul
+                    (NormedSpace.exp (HSMul.hSMul (HMul.hMul Complex.I (Complex.ofReal t)) H))
+                    (S L a))
+                  (NormedSpace.exp
+                    (HSMul.hSMul (HMul.hMul (Neg.neg Complex.I) (Complex.ofReal t)) H)))));
+        let R :
+          Matrix (TFIMCKG.SpinConfig (TFIMCKG.Site L)) (TFIMCKG.SpinConfig (TFIMCKG.Site L))
+            Complex :=
+          Finset.sum Finset.univ
+            (fun (a : Prod (TFIMCKG.Site L) (Fin (OfNat.ofNat 3))) =>
+            MeasureTheory.integral MeasureTheory.MeasureSpace.volume
+              (fun («ω» : Real) =>
+              HSMul.hSMul (γ «ω»)
+                (HMul.hMul (Matrix.conjTranspose (J a «ω»)) (J a «ω»))));
+        let B :
+          Matrix (TFIMCKG.SpinConfig (TFIMCKG.Site L)) (TFIMCKG.SpinConfig (TFIMCKG.Site L))
+            Complex :=
+          HSMul.hSMul (HDiv.hDiv Complex.I (OfNat.ofNat 2))
+            (HMul.hMul
+              (HMul.hMul U
+                (DFunLike.coe Matrix.of
+                  (fun (i j : TFIMCKG.SpinConfig (TFIMCKG.Site L)) =>
+                  HMul.hMul
+                    (Complex.ofReal (Real.tanh (HDiv.hDiv (HSub.hSub (E i) (E j)) (OfNat.ofNat 4))))
+                    (HMul.hMul (HMul.hMul (Matrix.conjTranspose U) R) U i j))))
+              (Matrix.conjTranspose U));
+        Eq (DFunLike.coe (T L b) ρ)
+          (HAdd.hAdd (HSMul.hSMul (Neg.neg Complex.I) (HSub.hSub (HMul.hMul B ρ) (HMul.hMul ρ B)))
+            (Finset.sum Finset.univ
+              (fun (a : Prod (TFIMCKG.Site L) (Fin (OfNat.ofNat 3))) =>
+              MeasureTheory.integral MeasureTheory.MeasureSpace.volume
+                (fun («ω» : Real) =>
+                let A :
+                  Matrix (TFIMCKG.SpinConfig (TFIMCKG.Site L)) (TFIMCKG.SpinConfig (TFIMCKG.Site L))
+                    Complex :=
+                  J a «ω»;
+                HSMul.hSMul (γ «ω»)
+                  (HSub.hSub (HMul.hMul (HMul.hMul A ρ) (Matrix.conjTranspose A))
+                    (HSMul.hSMul (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 2))
+                      (HAdd.hAdd (HMul.hMul (HMul.hMul (Matrix.conjTranspose A) A) ρ)
+                        (HMul.hMul ρ (HMul.hMul (Matrix.conjTranspose A) A))))))))))
+        (And (LT.lt (OfNat.ofNat 0) κ)
+          (And
+            (LT.lt (OfNat.ofNat 0) g → LT.lt K κ → Exists
+              (fun (C : Real) =>
+              And (LT.lt (OfNat.ofNat 0) C)
+                (forall (L : Nat) (b : TFIMCKG.Boundary),
+                LE.le (OfNat.ofNat 1) L → (forall (ε : Real),
+                LT.lt (OfNat.ofNat 0) ε → LT.lt ε (OfNat.ofNat 1) → LE.le (τ L b ε)
+                  (HMul.hMul C
+                    (HAdd.hAdd (Real.log (Nat.cast L))
+                      (Real.log (HDiv.hDiv (OfNat.ofNat 1) ε))))))))
+            (And
+              (Eq K κ → Exists
+                (fun (c : Real) =>
+                And (LT.lt (OfNat.ofNat 0) c)
+                  (forall (L : Nat) (b : TFIMCKG.Boundary),
+                  LE.le (OfNat.ofNat 8) L → LE.le
+                    (HDiv.hDiv (HMul.hMul c (HPow.hPow (Nat.cast L) (OfNat.ofNat 2)))
+                      (HPow.hPow (Real.log (Nat.cast L)) (OfNat.ofNat 2)))
+                    (τ L b (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 4))))))
+              (And
+                (LT.lt (OfNat.ofNat 0) g → Eq K κ → Exists
+                  (fun (C : Real) =>
+                  And (LT.lt (OfNat.ofNat 0) C)
+                    (forall (L : Nat) (b : TFIMCKG.Boundary),
+                    LE.le (OfNat.ofNat 1) L → (forall (ε : Real),
+                    LT.lt (OfNat.ofNat 0) ε → LT.lt ε (OfNat.ofNat 1) → LE.le (τ L b ε)
+                      (HMul.hMul
+                        (HMul.hMul C (HPow.hPow (HAdd.hAdd (Nat.cast L) (OfNat.ofNat 2)) C))
+                        (HAdd.hAdd (OfNat.ofNat 1) (Real.log (HDiv.hDiv (OfNat.ofNat 1) ε))))))))
+                (And
+                  (LT.lt (OfNat.ofNat 0) g → LT.lt κ K → Exists
+                    (fun (c : Real) =>
+                    And (LT.lt (OfNat.ofNat 0) c)
+                      (Exists
+                        (fun (L₀ : Nat) =>
+                        forall (L : Nat) (b : TFIMCKG.Boundary),
+                        LE.le L₀ L → LE.le (Real.exp (HMul.hMul c (Nat.cast L)))
+                          (τ L b (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 4)))))))
+                  (LT.lt (OfNat.ofNat 0) g → Exists
+                    (fun (C : Real) =>
+                    And (LT.lt (OfNat.ofNat 0) C)
+                      (forall (L : Nat) (b : TFIMCKG.Boundary),
+                      LE.le (OfNat.ofNat 3) L → LE.le
+                        (τ L b (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 4)))
+                        (Real.exp (HMul.hMul C (Nat.cast L))))))))))))) :=
+  _
+
+axiom propext {a b : Sort 0} : Iff a b → Eq a b
+
+axiom Quot.sound.{u} {α : Sort u} {r : α → α → Sort 0} {a b : α} :
+  r a b → Eq (Quot.mk r a) (Quot.mk r b)
+
+axiom Classical.choice.{u} {α : Sort u} : Nonempty α → α
+
+Checked 98278 declarations with no errors
+
+Whole-library certificate
+Checked 106372 declarations with no errors

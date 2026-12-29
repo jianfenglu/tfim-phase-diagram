@@ -1,0 +1,582 @@
+module
+
+public import TFIMCKG.Unconditional.Correspondence.Physical
+public import TFIMCKG.MagneticCenter
+public import Mathlib.Basic.Real.Pointwise
+
+/-!
+Test the literal Gaussian integral at β = 1, the extensive and normalized
+clocks, the KMS variational problem and the optimal ordinary entropy rate.
+-/
+
+section Sampler
+open TFIMCKG MeasureTheory
+open scoped Matrix Matrix.Norms.Operator
+
+-- The one-site graph has no bond, even at a nonzero coupling on the torus.
+example (b : Boundary) (K g : ℝ) :
+    hamiltonian 1 b K g = -(g : ℂ) • pauliX ((0,0) : Site 1) := by
+  have he (e : SpinSpatialBond 1 b) : False :=
+    (fkSpatialEdge_ends e).choose_spec.choose_spec.1 (Subsingleton.elim _ _)
+  let _ : IsEmpty (SpinSpatialBond 1 b) := ⟨he⟩
+  rw [hamiltonian_eq_pauli_sum]
+  simp only [Fintype.sum_empty, smul_zero, zero_sub, neg_smul]
+  rw [Finset.sum_eq_single_of_mem ((0,0) : Site 1) (Finset.mem_univ _)
+    (fun x _ hx => (hx (Subsingleton.elim x _)).elim)]
+
+-- Check all matrix units span the input even when the eigenbasis is degenerate.
+example {n : Type*} [Fintype n] [DecidableEq n] {Q : Matrix n n ℂ} (hQ : Q.IsHermitian)
+    (R : Matrix n n ℂ) :
+    let U : Matrix n n ℂ := hQ.eigenvectorUnitary
+    let F := fun i j => U * Matrix.single i j (1 : ℂ) * Uᴴ
+    let T := bohrMultiplier hQ (fun ν => (Real.tanh (ν / 4) : ℂ))
+    R = ∑ i, ∑ j, (Uᴴ * R * U) i j • F i j ∧
+    T R = ∑ i, ∑ j, (Uᴴ * R * U) i j • T (F i j) ∧
+    (∀ i j, hQ.eigenvalues i = hQ.eigenvalues j → T (F i j) = 0) := by
+  intro U F T
+  have he (i j : n) : bohrEntry hQ R i j = (Uᴴ * R * U) i j • F i j := by
+    dsimp only [F, bohrEntry]
+    rw [← Matrix.smul_mul, ← Matrix.mul_smul, Matrix.smul_single, smul_eq_mul, mul_one]
+  refine ⟨?_, ?_, fun i j => (bohrMultiplier_tanh_eigenmatrix hQ i j).2.2⟩
+  · have h := bohrMultiplier_eq_sum hQ (fun _ => 1) R
+    simpa only [bohrMultiplier_one, one_smul, he] using h
+  · dsimp only [T]
+    rw [bohrMultiplier_eq_sum]
+    apply Finset.sum_congr rfl
+    intro i _
+    apply Finset.sum_congr rfl
+    intro j _
+    rw [he]
+    have hj : T (F i j) = (Real.tanh ((hQ.eigenvalues i - hQ.eigenvalues j) / 4) : ℂ) • F i j :=
+      (bohrMultiplier_tanh_eigenmatrix hQ i j).2.1
+    change _ = _ • T (F i j)
+    rw [hj, smul_comm]
+
+-- The same literal jumps satisfy each frequency integrability condition.
+example (L : ℕ) (b : Boundary) (K g : ℝ) (x : Site L) (u : Fin 3)
+    (ρ : Matrix (SpinConfig (Site L)) (SpinConfig (Site L)) ℂ) :
+    let Q := hamiltonian L b K g
+    let J := fun ω : ℝ =>
+      ((2 / Real.pi) ^ (1 / 4 : ℝ) / Real.sqrt (2 * Real.pi)) •
+        ∫ t : ℝ, Complex.exp (-((t : ℂ) ^ 2) - Complex.I * ω * t) •
+          (NormedSpace.exp ((Complex.I * t) • Q) * pauliProposals L (x,u) *
+            NormedSpace.exp ((-Complex.I * t) • Q))
+    let γ := fun ω : ℝ => Real.exp (-((ω + 1) ^ 2) / 2)
+    gaussianBochnerIntegrable (fun ω => γ ω • ((J ω)ᴴ * J ω)) ∧
+    gaussianBochnerIntegrable (fun ω => γ ω •
+      (J ω * ρ * (J ω)ᴴ - (1 / 2 : ℂ) • (((J ω)ᴴ * J ω) * ρ + ρ * ((J ω)ᴴ * J ω)))) := by
+  have h := (tfimGaussianGenerator_integrable L b K g (x,u) ρ).2
+  simp only [gaussianJump_eq_fourier] at h
+  exact h
+
+-- The trace adjoint has the opposite commutator sign.
+example (L : ℕ) (b : Boundary) (K g : ℝ)
+    (A ρ : Matrix (SpinConfig (Site L)) (SpinConfig (Site L)) ℂ) :
+    let Q := hamiltonian L b K g
+    let H := gaussianCoherent (hamiltonian_isHermitian L b K g) (pauliProposals L)
+    (A * tfimGaussianGenerator L b K g ρ).trace =
+      ((Complex.I • (H * A - A * H) +
+        ∑ a : Site L × Fin 3, ∫ ω : ℝ,
+          let J := gaussianJump Q (pauliProposals L a) ω
+          Real.exp (-((ω + 1) ^ 2) / 2) •
+            (Jᴴ * A * J - (1 / 2 : ℂ) • ((Jᴴ * J) * A + A * (Jᴴ * J)))) * ρ).trace :=
+  trace_mul_tfimGaussianGenerator L b K g A ρ
+
+end Sampler
+
+namespace TFIMCKG
+
+open Mixing
+open scoped Matrix MatrixOrder Matrix.Norms.L2Operator ComplexOrder Pointwise
+
+variable {L : ℕ} (b : Boundary) (K g ε : ℝ)
+
+example (x : Site L) :
+    let c := (Real.sqrt (3 * (Fintype.card (Site L) : ℝ)))⁻¹
+    normalizedPauliProposals L (x,0) = c • pauliX x ∧
+    normalizedPauliProposals L (x,1) = c • pauliY x ∧
+    normalizedPauliProposals L (x,2) = c • pauliZ x := by
+  simp only [card_site, Nat.cast_pow]
+  exact ⟨rfl, rfl, rfl⟩
+
+example (hL : 0 < L) :
+    let S := fun a : Site L × Fin 3 =>
+      (1 / Real.sqrt (3 * (Fintype.card (Site L) : ℝ))) • pauliProposals L a
+    (∑ a, (pauliProposals L a)ᴴ * pauliProposals L a =
+      (3 * Fintype.card (Site L)) • (1 : Matrix (SpinConfig (Site L)) (SpinConfig (Site L)) ℂ)) ∧
+      (∑ a, (S a)ᴴ * S a = 1) := by
+  simp only [card_site, Nat.cast_pow, one_div]
+  exact ⟨pauliProposals_sum_adjoint_mul L, normalizedPauliProposals_sum_adjoint_mul hL⟩
+
+example (ρ : Matrix (SpinConfig (Site L)) (SpinConfig (Site L)) ℂ) :
+    let hQ := hamiltonian_isHermitian L b K g
+    let r := 3 * (Fintype.card (Site L) : ℝ)
+    let S := fun a : Site L × Fin 3 => (1 / Real.sqrt r) • pauliProposals L a
+    gaussianCoherent hQ S = r⁻¹ • gaussianCoherent hQ (pauliProposals L) ∧
+      gaussianRateOperator (hamiltonian L b K g) S = r⁻¹ • gaussianRateOperator (hamiltonian L b K g) (pauliProposals L) ∧
+      gaussianGenerator hQ S ρ = r⁻¹ • tfimGaussianGenerator L b K g ρ := by
+  simp only [card_site, Nat.cast_pow]
+  simpa only [one_div] using! And.intro (gaussianCoherent_normalizedPauli L b K g)
+    (And.intro (gaussianRateOperator_normalizedPauli L b K g)
+      (gaussianGenerator_normalizedPauli L b K g ρ))
+
+example (A ρ : Matrix (SpinConfig (Site L)) (SpinConfig (Site L)) ℂ) :
+    let hQ := hamiltonian_isHermitian L b K g
+    (gaussianHeisenberg hQ (normalizedPauliProposals L) A * ρ).trace =
+      (1 / (3 * (L : ℝ) ^ 2)) • (tfimGaussianHeisenberg L b K g A * ρ).trace := by
+  intro hQ
+  rw [← trace_mul_gaussianGenerator, gaussianGenerator_normalizedPauli,
+    Matrix.mul_smul, Matrix.trace_smul, trace_mul_tfimGaussianGenerator]
+
+example (hL : 0 < L) (u : ℝ) (ρ : Matrix (SpinConfig (Site L)) (SpinConfig (Site L)) ℂ) :
+    let hQ := hamiltonian_isHermitian L b K g
+    let r := 3 * (L : ℝ) ^ 2
+    NormedSpace.exp ((u:ℂ) • (gaussianGeneratorLinearMap hQ
+      (normalizedPauliProposals L)).toContinuousLinearMap) ρ =
+      NormedSpace.exp (((u / r : ℝ) : ℂ) •
+        (gaussianGeneratorLinearMap hQ (pauliProposals L)).toContinuousLinearMap) ρ := by
+  intro hQ r
+  have hr : 0 < r := by unfold r; positivity
+  have hs := gaussianStateEvolution_normalizedPauli hL b K g (u / r)
+  rw [show 3 * (L : ℝ) ^ 2 * (u / r) = u from mul_div_cancel₀ _ hr.ne'] at hs
+  rw [← gaussianStateEvolution_eq_physical_exp, ← gaussianStateEvolution_eq_physical_exp, hs]
+
+example (hL : 0 < L) :
+    let hQ := hamiltonian_isHermitian L b K g
+    let r := 3 * (Fintype.card (Site L) : ℝ)
+    let S := fun a : Site L × Fin 3 => (1 / Real.sqrt r) • pauliProposals L a
+    let D := fun (p : Site L × Fin 3 →
+      Matrix (SpinConfig (Site L)) (SpinConfig (Site L)) ℂ) (u : ℝ) =>
+      {d : ℝ | ∃ ρ : Matrix (SpinConfig (Site L)) (SpinConfig (Site L)) ℂ,
+        ρ.PosSemidef ∧ ρ.trace = 1 ∧
+        let X := NormedSpace.exp ((u:ℂ) • (gaussianGeneratorLinearMap hQ p).toContinuousLinearMap) ρ -
+          gibbsState _ hQ
+        (CFC.sqrt (Xᴴ * X)).trace.re / 2 = d}
+    sInf {u : ℝ | 0 ≤ u ∧ sSup (D S u) ≤ ε} =
+      r * sInf {t : ℝ | 0 ≤ t ∧ sSup (D (pauliProposals L) t) ≤ ε} := by
+  have hm := normalizedPauli_mixingTime hL b K g ε
+  rw [mixingTime_eq_inf_sup] at hm
+  simpa only [card_site, Nat.cast_pow, one_div, normalizedPauliDistances, distances,
+    normalizedPauliProposals, matrixTraceNorm_eq_trace_sqrt, gaussianStateEvolution_eq_physical_exp]
+    using! hm
+
+example (hL : 0 < L) (hK : 0 ≤ K) (hg : 0 ≤ g) (hε : 0 < ε) :
+    {u : ℝ | 0 ≤ u ∧ sSup (normalizedPauliDistances L b K g u) ≤ ε}.Nonempty ∧
+    {t : ℝ | 0 ≤ t ∧ sSup (distances L b K g t) ≤ ε}.Nonempty := by
+  obtain ⟨t, ht, hm⟩ := timeSet_nonempty (b := b) hL hK hg hε
+  exact ⟨normalizedPauli_timeSet_nonempty hL hK hg hε, t, ht, (mixed_iff_sup ht).mp hm⟩
+
+-- Outside the physical accuracy range the two hitting sets are empty.
+-- Both real infima then use the same convention.
+example (hL : 0 < L) (hε : ε ≤ 0) :
+    {u : ℝ | 0 ≤ u ∧ sSup (normalizedPauliDistances L b K g u) ≤ ε} = ∅ ∧
+    {t : ℝ | 0 ≤ t ∧ sSup (distances L b K g t) ≤ ε} = ∅ ∧
+    mixingTime L b K g ε = 0 := by
+  obtain ⟨ρ,hρ,htr,hlo⟩ := tfimGaussianStateEvolution_half_trace_lower_at_gap L b K g hL
+  have he : {t : ℝ | 0 ≤ t ∧ sSup (distances L b K g t) ≤ ε} = ∅ := by
+    apply Set.eq_empty_iff_forall_notMem.mpr
+    rintro t ⟨ht,hm⟩
+    have hle := (hlo t ht).trans (((mixed_iff_sup ht).mpr hm) ρ hρ htr)
+    exact (not_lt_of_ge (hle.trans hε)) (div_pos (Real.exp_pos _) (by norm_num))
+  refine ⟨?_, he, ?_⟩
+  · rw [normalizedPauli_times hL, he, Set.smul_set_empty]
+  · rw [mixingTime_eq_inf_sup, he, Real.sInf_empty]
+
+end TFIMCKG
+
+section Gap
+open TFIMCKG
+open scoped Matrix InnerProductSpace ComplexOrder
+
+-- Verify row-first manuscript coordinates against the project's column-first vectorization.
+example {n : Type*} [Fintype n] (A B : Matrix n n ℂ) :
+    let v := fun X : Matrix n n ℂ => WithLp.toLp 2 (fun p : n × n => X p.1 p.2)
+    (∀ i j, v A (i,j) = gaussianVectorizeEquiv n A (j,i)) ∧
+    inner ℂ (v A) (v B) = (Aᴴ * B).trace ∧
+    ‖v A‖ ^ 2 = gaussianHSNormSq A := by
+  intro v
+  have h (X Y : Matrix n n ℂ) : inner ℂ (v X) (v Y) = (Xᴴ * Y).trace := by
+    dsimp only [v]
+    rw [EuclideanSpace.inner_toLp_toLp]
+    simp only [dotProduct, Fintype.sum_prod_type, Pi.star_apply,
+      Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.conjTranspose_apply, mul_comm]
+    rw [Finset.sum_comm]
+  refine ⟨fun i j => rfl, h _ _, ?_⟩
+  rw [norm_sq_eq_re_inner (𝕜 := ℂ), h, trace_conjTranspose_mul_eq_gaussianHSNormSq]
+  rfl
+
+variable (L : ℕ) (b : Boundary) (K g : ℝ)
+
+-- The two conjugations in equation (2.6), including the state picture.
+example (Y : SpinCutMatrix (Site L)) :
+    let hQ := hamiltonian_isHermitian L b K g
+    let W := kmsSandwichEquiv _ hQ
+    let G := -gaussianDoubledGenerator hQ (pauliProposals L) Y
+    G = -W (tfimGaussianHeisenberg L b K g (W.symm Y)) ∧
+    G = -W.symm (tfimGaussianGenerator L b K g (W Y)) := by
+  intro hQ W G
+  have hp := pauliProposals_isHermitian L
+  have hD (X : SpinCutMatrix (Site L)) :
+      gaussianDoubledGenerator hQ (pauliProposals L) (W X) =
+        W (tfimGaussianHeisenberg L b K g X) := by
+    simp only [W, kmsSandwichEquiv_apply, gaussianDoubledGenerator_kmsSandwich hQ _ hp,
+      tfimGaussianHeisenberg]
+  have hW (A : SpinCutMatrix (Site L)) :
+      W (W A) = gibbsSqrt _ hQ * A * gibbsSqrt _ hQ := by
+    simp only [W, kmsSandwichEquiv_apply, kmsSandwich, ← gibbsFourthRoot_mul_self _ hQ, mul_assoc]
+  dsimp only [G]
+  obtain ⟨A, rfl⟩ := W.surjective Y
+  rw [hD, LinearEquiv.symm_apply_apply]
+  refine ⟨rfl, congrArg Neg.neg ?_⟩
+  apply W.injective
+  rw [LinearEquiv.apply_symm_apply, hW, hW]
+  exact (gaussianGenerator_gibbs_intertwining hQ _ hp A).symm
+
+-- Direct trace-valued version of Definition 2.4, with both minima and the observable infimum.
+example (hL : 0 < L) :
+    let hQ := hamiltonian_isHermitian L b K g
+    let Ω := gibbsSqrt _ hQ
+    let σ := gibbsState _ hQ
+    let W := kmsSandwichEquiv _ hQ
+    let ℒ := tfimGaussianHeisenberg L b K g
+    let G := fun Y => -W (ℒ (W.symm Y))
+    let D := {r : ℝ | ∃ Y : SpinCutMatrix (Site L), Y ≠ 0 ∧ (Ωᴴ * Y).trace = 0 ∧
+      (Yᴴ * G Y).trace / (Yᴴ * Y).trace = (r : ℂ)}
+    let U := {r : ℝ | ∃ A : SpinCutMatrix (Site L), A ≠ 0 ∧ (σ * A).trace = 0 ∧
+      -(Aᴴ * Ω * ℒ A * Ω).trace / (Aᴴ * Ω * A * Ω).trace = (r : ℂ)}
+    let gap := tfimGaussianKMSGap L b K g
+    0 < gap ∧ IsLeast D gap ∧ IsLeast U gap ∧ D = U ∧ gap = sInf U := by
+  intro hQ Ω σ W ℒ G D U gap
+  have hG (Y : SpinCutMatrix (Site L)) :
+      -gaussianDoubledGenerator hQ (pauliProposals L) Y = G Y := by
+    obtain ⟨A,rfl⟩ := W.surjective Y
+    dsimp only [G]
+    rw [LinearEquiv.symm_apply_apply]
+    simp only [W, kmsSandwichEquiv_apply, gaussianDoubledGenerator_kmsSandwich hQ _
+      (pauliProposals_isHermitian L), ℒ, tfimGaussianHeisenberg]
+  have h : 0 < gap ∧ IsLeast D gap ∧ D = U ∧ gap = sInf U := by
+    have hv := tfimGaussianKMSGap_variational L b K g hL
+    simp only [hG, gaussianHSPairing, ← trace_conjTranspose_mul_eq_gaussianHSNormSq,
+      kmsPairing] at hv
+    exact hv
+  exact ⟨h.1, h.2.1, h.2.2.1 ▸ h.2.1, h.2.2⟩
+
+-- Every centered nonzero observable gives a positive real ratio, with nonzero denominator.
+example (hL : 0 < L) (A : SpinCutMatrix (Site L)) (hA : A ≠ 0)
+    (hc : (gibbsState _ (hamiltonian_isHermitian L b K g) * A).trace = 0) :
+    let hQ := hamiltonian_isHermitian L b K g
+    let d := kmsPairing _ hQ A A
+    let q := -kmsPairing _ hQ A (tfimGaussianHeisenberg L b K g A) / d
+    0 < d ∧ q.im = 0 ∧ 0 < tfimGaussianKMSGap L b K g ∧ tfimGaussianKMSGap L b K g ≤ q.re := by
+  intro hQ d q
+  obtain ⟨hp, hm, hsets, _⟩ := tfimGaussianKMSGap_variational L b K g hL
+  rw [hsets] at hm
+  have hr : q = (q.re : ℂ) := by
+    have he := gaussianHeisenberg_kms_rayleigh hQ (pauliProposals L)
+      (pauliProposals_isHermitian L) A
+    dsimp only [q, d, tfimGaussianHeisenberg]
+    rw [he, Complex.ofReal_re]
+  exact ⟨kmsPairing_self_pos _ hQ hA, by rw [hr, Complex.ofReal_im], hp,
+    hm.2 ⟨A, hA, hc, hr⟩⟩
+
+-- Every Gibbs-orthogonal nonzero matrix has positive squared norm and an actual real quotient.
+example (hL : 0 < L) (Y : SpinCutMatrix (Site L)) (hY : Y ≠ 0)
+    (hc : gaussianHSPairing (gibbsSqrt _ (hamiltonian_isHermitian L b K g)) Y = 0) :
+    let hQ := hamiltonian_isHermitian L b K g
+    0 < (Yᴴ * Y).trace ∧ ∃ r : ℝ, tfimGaussianKMSGap L b K g ≤ r ∧
+      (Yᴴ * (-gaussianDoubledGenerator hQ (pauliProposals L) Y)).trace /
+        (Yᴴ * Y).trace = (r : ℂ) := by
+  intro hQ
+  have hpos : 0 < (Yᴴ * Y).trace :=
+    lt_of_le_of_ne (Matrix.posSemidef_conjTranspose_mul_self Y).trace_nonneg
+      (Ne.symm fun he => hY (Matrix.trace_conjTranspose_mul_self_eq_zero_iff.mp he))
+  refine ⟨hpos, gaussianParentForm (hamiltonian L b K g) (pauliProposals L) Y / gaussianHSNormSq Y,
+    (tfimGaussianKMSGap_isLeast_parent L b K g hL).2 ⟨Y, hY, hc, rfl⟩, ?_⟩
+  rw [trace_conjTranspose_mul_eq_gaussianHSNormSq, Complex.ofReal_div,
+    gaussianParentForm_eq_hs_energy hQ _ (pauliProposals_isHermitian L)]
+  rfl
+
+-- Centering is complex equality. A purely imaginary scalar mean is excluded.
+example :
+    let hQ := hamiltonian_isHermitian L b K g
+    let A : SpinCutMatrix (Site L) := Complex.I • 1
+    let m := (gibbsState _ hQ * A).trace
+    m.re = 0 ∧ m ≠ 0 ∧ gaussianHSPairing (gibbsSqrt _ hQ) (kmsSandwich _ hQ A) ≠ 0 := by
+  intro hQ A m
+  have hm : m = Complex.I := by
+    simp [m, A, Matrix.trace_smul, gibbsState_trace]
+  rw [← kmsSandwich_one _ hQ, gaussianHSPairing, ← kmsPairing_eq_trace_sandwich, kmsPairing_one_left]
+  change m.re = 0 ∧ m ≠ 0 ∧ m ≠ 0
+  simp [hm]
+
+-- A genuine skew-Hermitian observable with zero Gibbs mean has a real quotient.
+example (x : Site L) :
+    let hQ := hamiltonian_isHermitian L b K g
+    let A := Complex.I • pauliZ x
+    A ≠ 0 ∧ Aᴴ = -A ∧ (gibbsState _ hQ * A).trace = 0 ∧
+    0 < kmsPairing _ hQ A A ∧
+    (-kmsPairing _ hQ A (tfimGaussianHeisenberg L b K g A) / kmsPairing _ hQ A A).im = 0 := by
+  intro hQ A
+  have hA : A ≠ 0 := by
+    intro he
+    let s : SpinConfig (Site L) := fun _ => true
+    have h := congrFun (congrFun he s) s
+    simp [A, s, pauliZ, spin, Matrix.smul_apply] at h
+  refine ⟨hA, ?_, ?_, kmsPairing_self_pos _ hQ hA, ?_⟩
+  · simp [A, Matrix.conjTranspose_smul, pauliZ_conjTranspose]
+  · rw [show A = Complex.I • pauliZ x from rfl, Matrix.mul_smul, Matrix.trace_smul,
+      gibbsState_trace_pauliZ_zero, smul_zero]
+  · rw [tfimGaussianHeisenberg, gaussianHeisenberg_kms_rayleigh hQ _
+      (pauliProposals_isHermitian L), Complex.ofReal_im]
+
+end Gap
+
+namespace TFIMCKG.Mixing
+open scoped Matrix MatrixOrder ComplexOrder Matrix.Norms.L2Operator
+
+section Entropy
+variable {n ι : Type*} [Fintype n] [DecidableEq n] [Nonempty n] [Fintype ι]
+  {Q : Matrix n n ℂ} (hQ : Q.IsHermitian) (p : ι → Matrix n n ℂ)
+
+-- Every state has nonnegative, real relative entropy. The functional calculus
+-- takes the continuous extension of x log x through a zero eigenvalue.
+example (A : Matrix n n ℂ) (hA : A.PosSemidef) (htr : A.trace = 1)
+    (σ : FaithfulDensityMatrix n) :
+    (fun x : ℝ => x * Real.log x) 0 = 0 ∧ 0 ≤ exteriorEntropyClosed A σ ∧
+      (exteriorEntropyClosed A σ : ℂ) =
+        (cfc (fun x : ℝ => x * Real.log x) A - A * cfc Real.log σ.matrix).trace ∧
+      ContinuousOn (fun M => exteriorEntropyClosed M σ) {M | M.PosSemidef ∧ M.trace = 1} :=
+  ⟨zero_mul _, exteriorEntropyClosed_nonneg hA htr σ, ofReal_exteriorEntropyClosed hA σ,
+    (continuousOn_exteriorEntropyClosed σ).mono (fun _ h => h.1)⟩
+
+example (ρ σ : FaithfulDensityMatrix n) :
+    exteriorEntropyClosed ρ.matrix σ = umegakiEntropy ρ σ ∧
+    (umegakiEntropy ρ σ : ℂ) = (ρ.matrix *
+      (cfc Real.log ρ.matrix - cfc Real.log σ.matrix)).trace :=
+  ⟨exterior_entropyClosed_faithful ρ σ, ofReal_umegakiEntropy ρ σ⟩
+
+example (hp : ∀ i, (p i).IsHermitian) (ρ : FaithfulDensityMatrix n) :
+    (gaussianEntropyProduction hQ p ρ : ℂ) =
+      -(gaussianGenerator hQ p ρ.matrix *
+        (cfc Real.log ρ.matrix - cfc Real.log (gibbsState Q hQ))).trace ∧
+    0 ≤ gaussianEntropyProduction hQ p ρ ∧
+    HasDerivWithinAt (fun t : ℝ => exteriorEntropyClosed
+      (NormedSpace.exp ((t : ℂ) • (gaussianGeneratorLinearMap hQ p).toContinuousLinearMap)
+        ρ.matrix) (gibbsDensity Q hQ))
+      (-gaussianEntropyProduction hQ p ρ) (Set.Ici 0) 0 := by
+  refine ⟨ofReal_gaussianEntropyProduction hQ p ρ, gaussianEntropyProduction_nonneg hQ p hp ρ, ?_⟩
+  simpa only [gaussianStateEvolution_eq_physical_exp] using
+    gaussianEntropyProduction_hasDerivWithinAt hQ p hp ρ
+
+-- Expanding the physical exponential tests the direction back to MLSI too.
+example (hp : ∀ i, (p i).IsHermitian) (a : ℝ) :
+    let σ := gibbsDensity Q hQ
+    (∀ ρ : FaithfulDensityMatrix n,
+      a * umegakiEntropy ρ σ ≤ gaussianEntropyProduction hQ p ρ) ↔
+    (∀ A : Matrix n n ℂ, A.PosSemidef → A.trace = 1 → ∀ t : ℝ, 0 ≤ t →
+      exteriorEntropyClosed
+        (NormedSpace.exp ((t : ℂ) • (gaussianGeneratorLinearMap hQ p).toContinuousLinearMap) A) σ ≤
+        Real.exp (-a * t) * exteriorEntropyClosed A σ) := by
+  simpa only [gaussianStateEvolution_eq_physical_exp] using
+    gaussian_MLSI_iff_closedEntropy_decay hQ p hp a
+
+end Entropy
+
+example (L : ℕ) (b : Boundary) (K g : ℝ) (hL : 0 < L) :
+    let h := hamiltonian_isHermitian L b K g
+    let σ := gibbsDensity _ h
+    let α := tfimGaussianOrdinaryMLSI L b K g
+    IsGreatest {a : ℝ | 0 ≤ a ∧ ∀ ρ : FaithfulDensityMatrix (SpinConfig (Site L)),
+      a * umegakiEntropy ρ σ ≤ gaussianEntropyProduction h (pauliProposals L) ρ} α ∧
+    IsGreatest {a : ℝ | 0 ≤ a ∧ ∀ A : Matrix (SpinConfig (Site L)) (SpinConfig (Site L)) ℂ,
+      A.PosSemidef → A.trace = 1 → ∀ t : ℝ, 0 ≤ t →
+        exteriorEntropyClosed (NormedSpace.exp ((t : ℂ) •
+          (gaussianGeneratorLinearMap h (pauliProposals L)).toContinuousLinearMap) A) σ ≤
+          Real.exp (-a * t) * exteriorEntropyClosed A σ} α ∧
+    α ≤ 2 * tfimGaussianKMSGap L b K g :=
+  ⟨optimalMLSI L b K g hL, optimalMLSI_exp L b K g hL, optimalMLSI_le L b K g hL⟩
+
+end TFIMCKG.Mixing
+
+namespace TFIMCKG.Mixing.Audit
+open Filter
+open scoped Matrix ComplexOrder
+
+/- All faithful normalized matrices, natural log by CFC, ordinary trace, state generator.
+No hypothesis on either rate, even at arbitrary signed couplings. -/
+example (K g : ℝ) (L : ℕ) (hL : 1 ≤ L) (b : Boundary) :
+    let hQ := hamiltonian_isHermitian L b K g
+    let σ := gibbsState _ hQ
+    IsGreatest {α : ℝ | 0 ≤ α ∧
+      ∀ ρ : Matrix (SpinConfig (Site L)) (SpinConfig (Site L)) ℂ,
+        ρ.PosDef → ρ.trace = 1 →
+        α * (ρ * (cfc Real.log ρ - cfc Real.log σ)).trace.re ≤
+          -(gaussianGenerator hQ (pauliProposals L) ρ *
+            (cfc Real.log ρ - cfc Real.log σ)).trace.re}
+      (tfimGaussianOrdinaryMLSI L b K g) ∧
+    tfimGaussianOrdinaryMLSI L b K g ≤ 2 * tfimGaussianKMSGap L b K g := by
+  intro hQ σ
+  have H := optimalMLSI L b K g hL
+  refine ⟨⟨⟨H.1.1, ?_⟩, ?_⟩, optimalMLSI_le L b K g hL⟩
+  · intro ρ hρ htr
+    exact H.1.2 ⟨ρ,hρ,htr⟩
+  · intro α hα
+    exact H.2 (show α ∈ _ from ⟨hα.1,fun ρ => hα.2 ρ.matrix ρ.posDef ρ.trace_one⟩)
+
+/- Worst-case physical criterion over all positive semidefinite inputs. -/
+example (L : ℕ) (b : Boundary) (K g ε : ℝ) :
+    let hQ := hamiltonian_isHermitian L b K g
+    mixingTime L b K g ε = sInf {t : ℝ | 0 ≤ t ∧
+      sSup {d : ℝ | ∃ ρ : Matrix (SpinConfig (Site L)) (SpinConfig (Site L)) ℂ,
+        ρ.PosSemidef ∧ ρ.trace = 1 ∧
+        matrixTraceNorm (gaussianStateEvolution hQ (pauliProposals L) t ρ -
+          gibbsState _ hQ) / 2 = d} ≤ ε} :=
+  mixingTime_eq_inf_sup L b K g ε
+
+example (g K : ℝ) (hg : 0 < g) (hK : K ∈ Set.Ico 0 (tfimThermalCriticalCoupling g)) :
+    ∃ a C : ℝ, 0 < a ∧ 0 < C ∧ ∀ b : Boundary, ∀ L : ℕ, L ≥ 1 →
+      a ≤ tfimGaussianOrdinaryMLSI L b K g ∧ a / 2 ≤ tfimGaussianKMSGap L b K g ∧
+      ∀ ε ∈ Set.Ioo (0 : ℝ) 1,
+        mixingTime L b K g ε ≤ C * (Real.log L + Real.log (1 / ε)) := by
+  obtain ⟨a, ha, hs⟩ := disorderedOptimal K g hK.1 hg hK.2
+  obtain ⟨C, hC, ht⟩ := rapidMixing K g hK.1 hg hK.2
+  exact ⟨a,C,ha,hC,fun b L hL =>
+    ⟨(hs L b hL).1,(hs L b hL).2,fun ε he => ht L b hL ε he.1 he.2⟩⟩
+
+example (g K : ℝ) (hg : 0 ≤ g) (hK : K = tfimThermalCriticalCoupling g) :
+    ∃ c A : ℝ, 0 < c ∧ 0 < A ∧ ∀ b : Boundary, ∀ L : ℕ, L ≥ 8 →
+      tfimGaussianKMSGap L b K g ≤ A * (Real.log ((L : ℝ) + 2))^2 / (L : ℝ)^2 ∧
+      tfimGaussianOrdinaryMLSI L b K g ≤ 2*A * (Real.log ((L : ℝ) + 2))^2 / (L : ℝ)^2 ∧
+      c * (L : ℝ)^2 / (Real.log L)^2 ≤ mixingTime L b K g (1/4) := by
+  subst K
+  obtain ⟨A, hA, H⟩ := criticalOptimalUpper g hg
+  obtain ⟨c, hc, Ht⟩ := criticalSlowdown g hg
+  exact ⟨c,A,hc,hA,fun b L hL => ⟨(H L b hL).1,(H L b hL).2,Ht L b hL⟩⟩
+
+example (g K : ℝ) (hg : 0 < g) (hK : K = tfimThermalCriticalCoupling g) :
+    ∃ c C B : ℝ, 0 < c ∧ 0 < C ∧ 0 < B ∧ ∀ b : Boundary, ∀ L : ℕ, L ≥ 1 →
+      (∀ ε ∈ Set.Ioo (0 : ℝ) 1, mixingTime L b K g ε ≤
+        B * ((L : ℝ)+2)^B * (1 + Real.log (1/ε))) ∧
+      ((b = .periodic → L ≥ 3) →
+        c * ((L : ℝ)+2)^(-C) ≤ tfimGaussianKMSGap L b K g ∧
+        c * ((L : ℝ)+2)^(-C-2) ≤ tfimGaussianOrdinaryMLSI L b K g ∧
+        ∀ ε ∈ Set.Ioc (0 : ℝ) (1/2),
+          mixingTime L b K g ε ≤ c⁻¹ * ((L : ℝ)+2)^C *
+            ((L : ℝ)^2 / 2 * (Real.log 2 + 4*K + 2*g) + Real.log (1/(2*ε)))) := by
+  subst K
+  obtain ⟨c,C,hc,hC,H⟩ := criticalOptimal g hg
+  obtain ⟨B,hB,Ht⟩ := criticalMixing g hg
+  refine ⟨c,C,B,hc,hC,hB,fun b L hL =>
+    ⟨fun ε he => Ht L b hL ε he.1 he.2,fun hp => ?_⟩⟩
+  obtain ⟨hgap,hα,ht⟩ := H L b (by
+    cases b
+    · exact Or.inl ⟨rfl,hL⟩
+    · exact Or.inr ⟨rfl,hp rfl⟩)
+  exact ⟨hgap,hα,fun ε he => ht ε he.1 he.2⟩
+
+example (g : ℝ) (hg : 0 < g) :
+    let K := tfimThermalCriticalCoupling g
+    ∃ c C A : ℝ, 0 < c ∧ 0 < C ∧ 0 < A ∧ ∀ b : Boundary, ∀ L : ℕ, L ≥ 8 →
+      c * ((L : ℝ)+2)^(-C) ≤ tfimGaussianKMSGap L b K g ∧
+      tfimGaussianKMSGap L b K g ≤ A * (Real.log ((L : ℝ) + 2))^2 / (L : ℝ)^2 ∧
+      c * ((L : ℝ)+2)^(-C-2) ≤ tfimGaussianOrdinaryMLSI L b K g ∧
+      tfimGaussianOrdinaryMLSI L b K g ≤ 2*A * (Real.log ((L : ℝ) + 2))^2 / (L : ℝ)^2 := by
+  intro K
+  obtain ⟨c,C,A,hc,hC,hA,H⟩ := criticalOptimalBoth g hg
+  refine ⟨c,C,A,hc,hC,hA,fun b L hL => ?_⟩
+  obtain ⟨hgap,hα⟩ := H L b hL
+  exact ⟨hgap.1,hgap.2,hα.1,hα.2⟩
+
+example (g K : ℝ) (hg : 0 < g) (hK : 0 ≤ K) :
+    ∃ C : ℝ, 0 < C ∧ ∀ b : Boundary, ∀ L : ℕ, L ≥ 1 → (b = .periodic → L ≥ 3) →
+      Real.exp (-C * ((L : ℝ)+1)) ≤ tfimGaussianKMSGap L b K g ∧
+      Real.exp (-C * ((L : ℝ)+1)) ≤ tfimGaussianOrdinaryMLSI L b K g ∧
+      ∀ ε ∈ Set.Ioo (0 : ℝ) 1, mixingTime L b K g ε ≤
+        Real.exp (C * ((L : ℝ)+1)) * (1 + Real.log (1/ε)) := by
+  obtain ⟨C,hC,H⟩ := exponentialOptimal K g hK hg
+  refine ⟨C,hC,fun b L hL hp => ?_⟩
+  obtain ⟨hgap,hα,ht⟩ := H L b (by
+    cases b
+    · exact Or.inl ⟨rfl,hL⟩
+    · exact Or.inr ⟨rfl,hp rfl⟩)
+  exact ⟨hgap,hα,fun ε he => ht ε he.1 he.2⟩
+
+example (g K : ℝ) (hg : 0 < g) (hK : K > tfimThermalCriticalCoupling g) :
+    (∃ B : ℝ, 0 < B ∧ ∀ b : Boundary, ∀ L : ℕ, L ≥ 3 →
+      mixingTime L b K g (1/4) ≤ Real.exp (B*L)) ∧
+    (∃ A a : ℝ, 0 < A ∧ 0 < a ∧ ∀ᶠ L : ℕ in atTop, ∀ b : Boundary,
+      tfimGaussianKMSGap L b K g ≤ A * Real.exp (-(a*L)) ∧
+      tfimGaussianOrdinaryMLSI L b K g ≤ 2*A * Real.exp (-(a*L))) ∧
+    ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ᶠ L : ℕ in atTop, ∀ b : Boundary,
+      ∀ x ∈ ({tfimGaussianKMSGap L b K g,tfimGaussianOrdinaryMLSI L b K g,
+        (mixingTime L b K g (1/4))⁻¹} : Set ℝ),
+        Real.exp (-(C*L)) ≤ x ∧ x ≤ Real.exp (-(c*L)) := by
+  obtain ⟨B,hB,Hb⟩ := exponentialUpper K g ((tfim_thermalCriticalCoupling_pos hg.le).trans hK).le hg
+  obtain ⟨A,a,hA,ha,M,Hu⟩ := orderedOptimalUpper K g hg hK
+  obtain ⟨c,C,hc,hC,N,H⟩ := orderedOptimalBoth K g hg hK
+  refine ⟨⟨B,hB,fun b L hL => Hb L b hL⟩,⟨A,a,hA,ha,?_⟩,⟨c,C,hc,hC,?_⟩⟩
+  · filter_upwards [eventually_ge_atTop M] with L hL
+    exact Hu L hL
+  · filter_upwards [eventually_ge_atTop N] with L hL
+    intro b
+    obtain ⟨hgap,hα,ht⟩ := H L b hL
+    have ht0 := (Real.exp_pos _).trans_le ht.1
+    rintro x (rfl|rfl|hx)
+    · exact hgap
+    · exact hα
+    · rw [Set.mem_singleton_iff] at hx
+      rw [hx, Real.exp_neg, Real.exp_neg]
+      exact ⟨(inv_le_inv₀ (Real.exp_pos _) ht0).mpr ht.2,
+        (inv_le_inv₀ ht0 (Real.exp_pos _)).mpr ht.1⟩
+
+end TFIMCKG.Mixing.Audit
+
+namespace TFIMCKG.Mixing.Audit
+open Filter
+open scoped Matrix MatrixOrder Matrix.Norms.L2Operator ComplexOrder Topology
+
+/- The literal maximum decay rate for all normalized positive semidefinite inputs
+is bounded by twice the literal infimum in centered KMS coordinates. -/
+example (L : ℕ) (b : Boundary) (K g : ℝ) (hL : 1 ≤ L) :
+    let h := hamiltonian_isHermitian L b K g
+    let σ := gibbsDensity _ h
+    sSup {a : ℝ | 0 ≤ a ∧ ∀ A : SpinCutMatrix (Site L),
+      A.PosSemidef → A.trace = 1 → ∀ t : ℝ, 0 ≤ t →
+        exteriorEntropyClosed (NormedSpace.exp ((t : ℂ) •
+          (gaussianGeneratorLinearMap h (pauliProposals L)).toContinuousLinearMap) A) σ ≤
+          Real.exp (-a * t) * exteriorEntropyClosed A σ} ≤
+    2 * sInf {r : ℝ | ∃ A : SpinCutMatrix (Site L), A ≠ 0 ∧
+      (gibbsState _ h * A).trace = 0 ∧
+      -kmsPairing _ h A (tfimGaussianHeisenberg L b K g A) / kmsPairing _ h A A = (r : ℂ)} := by
+  intro h σ
+  have hα := optimalMLSI_exp L b K g hL
+  have hgap := tfimGaussianKMSGap_variational L b K g hL
+  exact hα.csSup_eq.trans_le ((optimalMLSI_le L b K g hL).trans_eq
+    (congrArg (fun x : ℝ => 2*x) hgap.2.2.2))
+
+/- Test the accuracy bound at the literal trace-defined critical threshold
+and with the Schatten half-distance over all input states. -/
+example (g K : ℝ) (hg : 0 < g) (hK : 0 ≤ K)
+    (hsub : K < sInf {k : ℝ | 0 ≤ k ∧ 0 < limUnder (𝓝[>] (0:ℝ)) (fun v =>
+        limUnder atTop (fun R : ℕ =>
+          let Q := hamiltonian (2*R+1) .free k g -
+            (v:ℂ) • ∑ x : Site (2*R+1), pauliZ x
+          (pauliZ (criticalBoxCenter R) * NormedSpace.exp (-Q)).trace.re /
+            (NormedSpace.exp (-Q)).trace.re))}) :
+    ∃ a C : ℝ, 0 < a ∧ 0 < C ∧ ∀ b : Boundary, ∀ L : ℕ, 1 ≤ L →
+      a ≤ tfimGaussianOrdinaryMLSI L b K g ∧
+      ∀ ε ∈ Set.Ioo (0 : ℝ) 1, sInf {t : ℝ | 0 ≤ t ∧ sSup {d : ℝ |
+        ∃ ρ : SpinCutMatrix (Site L), ρ.PosSemidef ∧ ρ.trace = 1 ∧
+          let X := gaussianStateEvolution (hamiltonian_isHermitian L b K g)
+            (pauliProposals L) t ρ - gibbsState _ (hamiltonian_isHermitian L b K g)
+          (CFC.sqrt (Xᴴ * X)).trace.re / 2 = d} ≤ ε} ≤
+          C * (Real.log L + Real.log (1 / ε)) := by
+  have h : K < tfimThermalCriticalCoupling g := by
+    rw [criticalCoupling_eq_limits g hg.le]
+    exact hsub
+  obtain ⟨a, ha, H⟩ := disorderedOptimal K g hK hg h
+  obtain ⟨C, hC, T⟩ := rapidMixing K g hK hg h
+  exact ⟨a,C,ha,hC,fun b L hL => ⟨(H L b hL).1, fun ε he =>
+    (mixingTime_eq_schatten L b K g ε).symm.trans_le (T L b hL ε he.1 he.2)⟩⟩
+
+end TFIMCKG.Mixing.Audit

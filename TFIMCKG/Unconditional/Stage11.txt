@@ -1,0 +1,129 @@
+2026-12-28 · Stage 11 · K4 / Theorem 2.11
+Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
+Base commit 435256d9109456a9babbb3ca2e08b3603f0f271b
+Mathlib 56a005855ea17e0b0958f73ec801ae140b0a1679
+
+
+Status at this stage
+K4, EX1, EX2, BG_DISCHARGE and DSS_DISCHARGE proved in their declared scope.
+Nine sealed theorems and one sealed definition. No registered or unregistered holes.
+The conditional statements are retained unchanged. No new external premises.
+No draft imports from production. No pending ruling or change to a source assertion.
+The five mixing-time inequalities are tracked separately.
+
+Source and review
+Theorem 2.11 on p. 15, lines 609–614. See also p. 163, lines 5923–5929.
+Statement and candidate review by gross, independent of the original providers. PASS.
+Proof and seal review on integrated sources by ghs. PASS.
+Approval under docs/NEW-RESULTS-PLAN.md §3 for the existing registered K4 contract.
+The unmodified guard accepted the proof. The all-sealed regression test uses
+a synthetic draft record to exercise both import rejections in a temporary tree.
+
+Binder check
+Real g, strictly positive. K is fixed to the thermal critical coupling.
+One positive pair c,C works for all L and both allowed boundaries.
+Free L ≥ 1. Periodic L ≥ 3. Gap exponent −C. Entropy exponent −C−2.
+Entropy is tested on every faithful state. The time bound holds for every
+0 < ε ≤ 1/2 and every t above the printed clock, including equality.
+Every positive semidefinite trace-one initial state is allowed.
+The clock uses natural logs and c⁻¹(L+2)^C times the sum
+L²(log 2 + 4K + 2g)/2 + log(1/(2ε)), as registered under D4.
+
+Changed files and SHA-256
+ba02b7a5b2c612b032efefc4cbbde222f3bbad1441fb0b83d9d3176c6e2c5488  TFIMCKG/NewResults/Providers/K4.lean
+3d5d62a78a44708258b2adff6d18d1d2d60f21f86dcb2404164c6eb1a1d2d156  scripts/guards/test_quarantine.py
+0d88c99f1e6cae2087d951c6e64e5220c3fcc9205a1716481433710136247fbe  Drafts/K4.lean
+0bd3d3c7dc66e9e0e56e96eb9ff28f9e59e7e9ccdc6a093961862dcdf3f7c30a  docs/frozen-anchors.json
+a7d1b4c794c04108837629ea3cb4aecf77ee0a3e3ebbcba3465f43665840be72  docs/DEPGRAPH.md
+0923a54fd9b9ad215c84b11f22c2fb6d79274a10beb2f8d80cc8360262e5baae  docs/PROGRESS.md
+
+Source and frozen byte checks
+pdf 230ce914056a60a63de2837543110d3bc49ed138956e6ba8aa8aa4af32404b97
+text ed2f8a045d13962d73bb10142f1c9eba3b5ca1be16ff311e49dfe04c5963b61e
+previous manifest 14161 1d90a2be768b40f8861f684daf984afd6624ec146c22a1466f7ac138f8cb903b
+current manifest 14156 0bd3d3c7dc66e9e0e56e96eb9ff28f9e59e7e9ccdc6a093961862dcdf3f7c30a
+prefix 1326 af16e5bb0584370da7e42bb1964a8c786e5ddcbe3acdcc4f4cace4ee17846113
+body 61 c3ca03a3cd1dc8c8c846b426ba9ddcd64f0cf9e7973aec7af532ae3767841a36
+suffix 100 69a9fc1e1cdf6d3d7fbf5bfa33c9cc3be756065433c6e74bd08cb11446161a2f
+original anchor 1437 b9b2c7deefe7e0f415b2ea6122441d5adffbe197770b5dad999de2eeff5fcae6
+sealed anchor 1487 0d88c99f1e6cae2087d951c6e64e5220c3fcc9205a1716481433710136247fbe
+declaration 1142 a07b036fef5aff2bfc1d11d72cd212b8fb93e24568690bed8a7fde05538de53c
+provider 1606 ba02b7a5b2c612b032efefc4cbbde222f3bbad1441fb0b83d9d3176c6e2c5488
+fixture 2514 3d5d62a78a44708258b2adff6d18d1d2d60f21f86dcb2404164c6eb1a1d2d156
+Immutable bytes and source declarations verified.
+
+Elaborated ABI
+TFIMCKG.tfim_critical_polynomial_rates Drafts.K4 theorem 66553 eea7f72426b5fb1bdadd3d1b944d4b0376c50cf5653779e4e4ce9b1820f20291 ['propext', 'Classical.choice', 'Quot.sound']
+TFIMCKG.tfim_critical_polynomial_rates_proof TFIMCKG.NewResults.Providers.K4 theorem 66553 eea7f72426b5fb1bdadd3d1b944d4b0376c50cf5653779e4e4ce9b1820f20291 ['propext', 'Classical.choice', 'Quot.sound']
+Total constants 363 project constants 58
+Pinned ABI check PASSED
+
+Proof terms
+Imported modules 7717, local modules 1995
+TFIMCKG.NewResults.Providers.K4 supplies TFIMCKG.tfim_critical_polynomial_rates_proof with variables g hg
+Proof body Lean.Expr.app
+  (Lean.Expr.app
+    (Lean.Expr.app
+      (Lean.Expr.app
+        (Lean.Expr.const `TFIMCKG.tfim_critical_polynomial_rates_from_BG_and_DSS_proof [])
+        (Lean.Expr.const `TFIMCKG.subcriticalSharpness []))
+      (Lean.Expr.const `TFIMCKG.finiteIsingDSS []))
+    (Lean.Expr.bvar 1))
+  (Lean.Expr.bvar 0)
+Proof dependencies visited 81422, axioms [Quot.sound, Classical.choice, propext]
+Drafts.K4 supplies TFIMCKG.tfim_critical_polynomial_rates with variables g hg
+Proof body Lean.Expr.app
+  (Lean.Expr.app (Lean.Expr.const `TFIMCKG.tfim_critical_polynomial_rates_proof []) (Lean.Expr.bvar 1))
+  (Lean.Expr.bvar 0)
+Exact proof terms and production separation verified.
+
+Kernel replay
+replaying Drafts.K4
+replaying TFIMCKG.NewResults.Providers.K4
+
+Guard
+FROZEN-ANCHOR GUARD OK
+
+Independent negative tests
+QUARANTINE: PASS (clean control and four expected rejections)
+
+Manifest-driven endpoint audit
+'TFIMCKG.exterior_original_disordered_MLSI_from_BG_Poisson_and_standard_DSS' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TFIMCKG.exterior_original_disordered_closed_entropy_decay_from_BG_Poisson_and_standard_DSS' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TFIMCKG.tfim_zero_field_uniform_original_closed_entropy_decay' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TFIMCKG.tfim_CKG_both_exponential_from_BG_native_nonexceptional_shell' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TFIMCKG.tfim_critical_three_rates_at_fixed_field' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.tfim_critical_three_rates_logTwo_of_separated_heat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.tfim_critical_three_rates_logTwo_at_fixed_field' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.tfim_trace_distance_decay' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.tfim_mlsi_of_kms_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.tfim_exponential_rates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.rodHeatBathGap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.rod_critical_polynomial_gap_from_BG_and_DSS' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.tfim_critical_rod_comparison_from_BG_and_DSS' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.tfim_critical_polynomial_rates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.tfim_critical_polynomial_rates_from_BG_and_DSS' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.tfim_critical_two_sided_from_BG_and_DSS' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.tfim_ordered_two_sided_from_BG_native_nonexceptional_shell' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TFIMCKG.rodHeatBathGap_characterization' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Release closure through this stage including all nine sealed theorems
+Project modules 2420, declarations 27157, non-internal 13702
+Declarations visited 105136
+Axioms [Quot.sound, Classical.choice, propext]
+CLOSURE SCAN PASSED
+
+Structural source check passed with the pinned graph driver, exit 0.
+The sole graph change binds the new manifest digest. All source nodes, edges,
+initial status fields and coverage entries retain their reviewed values.
+Reproduce with the command in docs/audits/graph/README.md.

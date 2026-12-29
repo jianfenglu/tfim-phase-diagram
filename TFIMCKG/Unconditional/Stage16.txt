@@ -1,0 +1,168 @@
+2026-12-28 · The local trajectory update and its exact spectral gap
+Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
+Base commit 435256d9109456a9babbb3ca2e08b3603f0f271b
+Mathlib 56a005855ea17e0b0958f73ec801ae140b0a1679
+
+Source SHA-256
+d8f0096a58dbe977d949e79ce64c22aca9c1ccd344997b9c6bd92dbe03ded666  TFIMCKG/Unconditional/Correspondence/LocalAction.lean
+94fa2f0318b8f2feced8f15421aa52e02db8444dc6d2ac3790d95a1db6db32d7  TFIMCKG/Unconditional/Correspondence/LocalUpdate.lean
+8bd382577801f79b3ab92a1fcc3a98f7963e7c2d9edf8215e484a4a8bd2d50d1  TFIMCKG/Unconditional/Correspondence/Refresh.lean
+a42a0b31e969af67fa6741e93a34521b71237a3531220760f2b54682c3ec8291  TFIMCKG/Unconditional/Correspondence/Resampling.lean
+b5aced8e00207b888f9944a82848b203833bda29f83c9230692f3404dcb864a0  TFIMCKG/Unconditional/Correspondence/Trajectory.lean
+
+Kernel replay from imports passed
+replaying TFIMCKG.Unconditional.Correspondence.Trajectory
+replaying TFIMCKG.Unconditional.Correspondence.LocalUpdate
+replaying TFIMCKG.Unconditional.Correspondence.LocalAction
+replaying TFIMCKG.Unconditional.Correspondence.Resampling
+replaying TFIMCKG.Unconditional.Correspondence.Refresh
+
+TFIMCKG.rodNeighborAction {L : ℕ} (b : Boundary) (K : ℝ) (x : Site L) (P : Site L → ℝ → Bool) (η : ℝ → Bool) : ℝ
+def TFIMCKG.rodNeighborAction : {L : ℕ} → Boundary → ℝ → Site L → (Site L → ℝ → Bool) → (ℝ → Bool) → ℝ :=
+fun {L} b K x P η => K * ∫ (t : ℝ) in 0..1, spin (η t) * ∑ y, if adjacent b x y = true then spin (P y t) else 0
+def TFIMCKG.rodUpdateIntegral : {L : ℕ} →
+  Boundary → ℝ → NNReal → Site L → (Site L → ℝ → Bool) → (OrderedUnitRodArray (Site L) → ℝ) → ℝ :=
+fun {L} b K g x P f =>
+  ∫ (v : OrderedPoissonWorldlineSample Unit),
+    Real.exp (rodNeighborAction b K x P (rodRightPath v ())) *
+      f (orderedWorldlineRealRead (Function.update P x (rodRightPath v ()))) ∂orderedUniformPoissonWorldline Unit g
+TFIMCKG.rodUpdateIntegral_one_pos {L : ℕ} (b : Boundary) (K : ℝ) (g : NNReal) (x : Site L) (P : Site L → ℝ → Bool)
+  (hP : ∀ (y : Site L), OrderedFiniteJump fun t => spin (P y t)) : 0 < rodUpdateIntegral b K g x P 1
+TFIMCKG.rod_condExp_eq_neighbor {L : ℕ} (b : Boundary) (K : ℝ) (g : NNReal) (x : Site L) (hL : 0 < L)
+  {f : OrderedUnitRodArray (Site L) → ℝ} (hf : Measurable f) {B : ℝ}
+  (hB : ∀ (ω : OrderedUnitRodArray (Site L)), |f ω| ≤ B) :
+  ∀ᵐ (w : OrderedPoissonWorldlineSample (Site L)) ∂rodMarkedMeasure L b K g,
+    (rodMeasure L b K g)[f | rodExterior x] (orderedWorldlineRealRead (rodRightPath w)) =
+      rodUpdateIntegral b K g x (rodRightPath w) f / rodUpdateIntegral b K g x (rodRightPath w) 1
+TFIMCKG.rodHeatBathGenerator_eq_neighbor {L : ℕ} (b : Boundary) (K : ℝ) (g : NNReal) (hL : 0 < L)
+  {f : OrderedUnitRodArray (Site L) → ℝ} (hf : Measurable f) {B : ℝ}
+  (hB : ∀ (ω : OrderedUnitRodArray (Site L)), |f ω| ≤ B) :
+  ∀ᵐ (w : OrderedPoissonWorldlineSample (Site L)) ∂rodMarkedMeasure L b K g,
+    rodHeatBathGenerator (rodMeasure L b K g) f (orderedWorldlineRealRead (rodRightPath w)) =
+      ∑ y,
+        (rodUpdateIntegral b K g y (rodRightPath w) f / rodUpdateIntegral b K g y (rodRightPath w) 1 -
+          f (orderedWorldlineRealRead (rodRightPath w)))
+TFIMCKG.rodHeatBathGap_eq_neighbor (L : ℕ) (b : Boundary) (K g : ℝ) (hL : 0 < L) (hg : 0 < g) :
+  have μ := rodMeasure L b K ⟨g, ⋯⟩;
+  have ν := rodMarkedMeasure L b K ⟨g, ⋯⟩;
+  rodHeatBathGap L b K g hL hg =
+    sInf
+      {r |
+        ∃ f,
+          Measurable f ∧
+            (∃ B, ∀ (ω : OrderedUnitRodArray (Site L)), |f ω| ≤ B) ∧
+              0 < ProbabilityTheory.variance f μ ∧
+                r =
+                  (∑ x,
+                      ∫ (w : OrderedPoissonWorldlineSample (Site L)),
+                        (f (orderedWorldlineRealRead (rodRightPath w)) -
+                            rodUpdateIntegral b K ⟨g, ⋯⟩ x (rodRightPath w) f /
+                              rodUpdateIntegral b K ⟨g, ⋯⟩ x (rodRightPath w) 1) ^
+                          2 ∂ν) /
+                    ProbabilityTheory.variance f μ}
+'TFIMCKG.product_refresh_preserving' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.condExp_eq_refreshMean' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.rodReplace_preserving' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.rod_condExp_eq_refreshMean' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.rod_action_update' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.rod_read_action_update' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.rod_refresh_factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.rodUpdateIntegral_one_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.rod_condExp_eq_neighbor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.rodHeatBathGenerator_eq_neighbor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.rodDirichlet_eq_neighbor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.rodHeatBathGap_eq_neighbor' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Manuscript correspondence and independent review · PASS
+Current main.tex SHA-256 52301cae55da1ee324cee5227bfa934dfc01f7de88586ad0e56f35452ca9f0de
+Lines 1381–1415, p. 29, equations (A.9)–(A.10) and Theorem A.6.
+Reviewer gross · Refresh, Resampling, LocalAction and LocalUpdate · PASS
+The exterior is generated by all readings at all sites except the updated
+site. A fresh coordinate preserves the product reference. The Gibbs change
+of measure gives a conditional integral with a positive denominator. The
+nonincident action cancels and each adjacent site contributes once.
+The conditional mean agrees almost surely for each bounded measurable test,
+including every event indicator. The normalized update for each fixed
+finite-jump configuration is a probability measure. Checked free and periodic
+corners, one site, and the rate-one eigenvalue of a single spin at K=0.
+Reviewer dss · Trajectory · PASS
+The bounded local quotient and full real L² quotient have identical infima.
+The new proof does not require a pointwise kernel for every representative
+of an L² class. The gap comparison with identical constants, the factor
+of one per site and all denominators were checked in independent examples.
+CheckTrajectory.lean.txt contains 21 executable examples.
+
+Reviewed source, proof and statement fingerprints
+
+TFIMCKG.product_refresh_preserving TFIMCKG.Unconditional.Correspondence.Refresh 5190 2a42654d377bf3c34ee51bde86b478ea5ec9838f7fea54aad00538b72433e435 propext,Classical.choice,Quot.sound
+TFIMCKG.refreshMean TFIMCKG.Unconditional.Correspondence.Refresh 1146 7da05ae0a449440147c5aea7bd804a415055fe93c53557f72c1cfa37160ff77c propext,Classical.choice,Quot.sound
+TFIMCKG.refreshMean definition 5578 01dd23db907b531790d8c7233df5571b91577bd48f545a8aef8be445194f3ae9
+TFIMCKG.refreshMean_measurable TFIMCKG.Unconditional.Correspondence.Refresh 3565 04de2d01d5fd26f49e97bd865ef39e79c5bac5f97677c6b5960f2e2f58db8ed0 propext,Classical.choice,Quot.sound
+TFIMCKG.refreshMean_abs_le TFIMCKG.Unconditional.Correspondence.Refresh 4653 ff6eef03de7decbf615724a46ead6c108689a2799e30054fcd27921e8a30d3b1 propext,Classical.choice,Quot.sound
+TFIMCKG.condExp_eq_refreshMean TFIMCKG.Unconditional.Correspondence.Refresh 10721 0bd605d8357449c56765ab4989e8d1f0f451a018325af993e197dc55250bc10a propext,Classical.choice,Quot.sound
+TFIMCKG.rodRationalEnergy_abs_le TFIMCKG.Unconditional.Correspondence.Resampling 3022 5868083f79f3548dba10b6f5bbc20bab2c574708a07986790a2299010535f954 propext,Classical.choice,Quot.sound
+TFIMCKG.rodReplace TFIMCKG.Unconditional.Correspondence.Resampling 834 bfd027f7cda59a0407b688c3968da8e986ff63a03c6667129cb37e16524e0e9b propext,Classical.choice,Quot.sound
+TFIMCKG.rodReplace definition 3850 3da46887e1fb7893d4e43c283e04f877cb7995be4c6354720491dec798b94b88
+TFIMCKG.rodReplace_twice TFIMCKG.Unconditional.Correspondence.Resampling 1753 d903a1091a5ce99c04dbfdb20ab30ef4218d3bc5c6af4a118cc9fb94f67cb0db propext,Classical.choice,Quot.sound
+TFIMCKG.rodReplace_exterior TFIMCKG.Unconditional.Correspondence.Resampling 3027 41c9f687c76ef38ee47f616994fb33a1502950fb1ba46aca0696e34f7b8eefb4 propext,Classical.choice,Quot.sound
+TFIMCKG.rodReplace_measurable TFIMCKG.Unconditional.Correspondence.Resampling 4807 9a447d59e7524ba4a7f54a1ce716a0fa6b69424f69c2556f4b787e5d4bec1bdf propext,Classical.choice,Quot.sound
+TFIMCKG.rodReplace_measurable_full TFIMCKG.Unconditional.Correspondence.Resampling 5541 6752b34ecdab4612a4b0b999ccc894a9de31f09328fdbe8429098a6ed97f6969 propext,Classical.choice,Quot.sound
+TFIMCKG.rodReplace_preserving TFIMCKG.Unconditional.Correspondence.Resampling 33325 ae68479e8f0b8b2dbcc529f1b49809f786cc45f231a94d56f2cd3c84d5b096af propext,Classical.choice,Quot.sound
+TFIMCKG.rod_condExp_eq_refreshMean TFIMCKG.Unconditional.Correspondence.Resampling 13724 c4200af5ebbdab44073f41c715ba372362f26cb066e2eb7a9d9aea1f19b5c9dd propext,Classical.choice,Quot.sound
+TFIMCKG.rodNeighborAction TFIMCKG.Unconditional.Correspondence.LocalAction 842 6be9b91a7d8a78558548664ad9dafb689d38dd0ca975157305004925d5c62f33 propext,Classical.choice,Quot.sound
+TFIMCKG.rodNeighborAction definition 6428 1a3a1636620b47d3963e2e90e201e0f138072319b5875e9c99f8f613644227e6
+TFIMCKG.rod_action_update TFIMCKG.Unconditional.Correspondence.LocalAction 7215 841a90463ddc8da9012bd4ae2a96ffbaed14f0f8680ea66469e99fe2d875ef48 propext,Classical.choice,Quot.sound
+TFIMCKG.rodReplace_read TFIMCKG.Unconditional.Correspondence.LocalAction 3538 69a284b1decbb93911e46383abbee1f77bce23df1d50a8a7ee5409c0a64ec27c propext,Classical.choice,Quot.sound
+TFIMCKG.rod_read_action_update TFIMCKG.Unconditional.Correspondence.LocalAction 6957 aafafdcaac7d9cae6bba20a3c86459f8f4d7cea4cb0f804fdc5adb8b3c6421bf propext,Classical.choice,Quot.sound
+TFIMCKG.rodUpdateIntegral TFIMCKG.Unconditional.Correspondence.LocalUpdate 1029 0242a61a91d049a6bd25ce5ff954675b918e78b213d5dfdc11bc7e444463ed3e propext,Classical.choice,Quot.sound
+TFIMCKG.rodUpdateIntegral definition 8421 cfa2499e1a1a0c22f025445bf1b06732069bfcea9a222de3f5bddf41123deee7
+TFIMCKG.rod_refresh_factor TFIMCKG.Unconditional.Correspondence.LocalUpdate 10634 759beac41c5bed1fb7d4ac66d6a25515ad4d51916c6de25661e711513ad0d58d propext,Classical.choice,Quot.sound
+TFIMCKG.rodUpdateIntegral_one_pos TFIMCKG.Unconditional.Correspondence.LocalUpdate 3257 fabdb273bb11cb09d422d27565c8e388557fed85d06e94ff5659674c33a1a39c propext,Classical.choice,Quot.sound
+TFIMCKG.rod_refreshMean_eq_neighbor TFIMCKG.Unconditional.Correspondence.LocalUpdate 9561 ca3dae9b1f1e6bc7876f349b09b1482d8176ff07339cf301d460b0552826c3fb propext,Classical.choice,Quot.sound
+TFIMCKG.rod_condExp_eq_neighbor TFIMCKG.Unconditional.Correspondence.LocalUpdate 19017 41a642f5dbbc59113653450f4f5fa06500cf6cf2ed073f2556dd11d8e5b2e7c8 propext,Classical.choice,Quot.sound
+TFIMCKG.rodHeatBathGenerator_eq_neighbor TFIMCKG.Unconditional.Correspondence.LocalUpdate 19062 64f16d9ae5f6db3531096774fd26932ba7f229a1a14c3f12a5368fe8298b0689 propext,Classical.choice,Quot.sound
+TFIMCKG.rodDirichlet_eq_neighbor TFIMCKG.Unconditional.Correspondence.LocalUpdate 15879 9fd1567fefce938cf8b53e0f9f6eb297d4ef8c2ffe62acd5c12eea1764e56c3e propext,Classical.choice,Quot.sound
+Passed the three-axiom check for 24 noninternal names in the four reviewed modules.
+module declarations: ['TFIMCKG.condExp_eq_refreshMean', 'TFIMCKG.product_refresh_preserving', 'TFIMCKG.refreshMean', 'TFIMCKG.refreshMean_abs_le', 'TFIMCKG.refreshMean_measurable', 'TFIMCKG.rodDirichlet_eq_neighbor', 'TFIMCKG.rodHeatBathGenerator_eq_neighbor', 'TFIMCKG.rodNeighborAction', 'TFIMCKG.rodRationalEnergy_abs_le', 'TFIMCKG.rodReplace', 'TFIMCKG.rodReplace_exterior', 'TFIMCKG.rodReplace_measurable', 'TFIMCKG.rodReplace_measurable_full', 'TFIMCKG.rodReplace_preserving', 'TFIMCKG.rodReplace_read', 'TFIMCKG.rodReplace_twice', 'TFIMCKG.rodUpdateIntegral', 'TFIMCKG.rodUpdateIntegral_one_pos', 'TFIMCKG.rod_action_update', 'TFIMCKG.rod_condExp_eq_neighbor', 'TFIMCKG.rod_condExp_eq_refreshMean', 'TFIMCKG.rod_read_action_update', 'TFIMCKG.rod_refreshMean_eq_neighbor', 'TFIMCKG.rod_refresh_factor']
+
+name	file	line	header-sha256	body-sha256
+product_refresh_preserving	Refresh.lean	26	45ccfccd9c26369b549188202f58b2b29fa31a4ea035679fbbf9a30819f2c00e	7ac8a48caebd76a630db0ec51c43d78551391cfe5c8dfa5e2177761875d19fb9
+refreshMean	Refresh.lean	72	d9e3437383063dda224d91191c25ed36e0290435989478bfa6dec38f1f3bf168	c4a71caab30db848501f9a18e9f2d043db35ce4c62e100610859312dc79d6f2a
+refreshMean_measurable	Refresh.lean	75	b9513b4de4ef2f7df948a625fdf1400f598389e504d42f5bf530c8373a595daa	4356a70d9eff3ccc34dc779b9bcddcdd664b8c691c97ddbe5804a7c2c7d3edd3
+exp_integrable_bounded	Refresh.lean	86	21768016318f74a32c12a4f77456985996127444f316912cf297c752be45899f	b1179befc691e06d0bc382b61a34eca4490163f4d9c1f2ea6cccf02cd744b424
+refreshMean_abs_le	Refresh.lean	98	dece7f5a7ef4d8a13308cd5a5a442c42c1dc380f4a34d6dcb8ef60dda0553b1f	9c368a42ba99ef02c0509d03e9881241ebfb217c2074ab7dd54ebfbffe43a070
+setIntegral_refresh	Refresh.lean	111	7c0346a63e20d12cad15df47257eaa68ad081da293a81958181c5d06f40c081e	f83c1e6304aa65afec808ad9eb1d961448a3198239b2ca00c0d149e6b39f8468
+condExp_eq_refreshMean	Refresh.lean	157	91aab56a4ed629d335a00c9f6d4d41aa5dd002d61a25719846850ad9ac611abc	80a0c27398fa4ae8e6f45cd401824078978085d49216f25ab7af2ae05f7b4805
+rodRationalEnergy_abs_le	Resampling.lean	24	b17f14dfe9fe3a73ebc1fda19add45e99b9f409629b68700fd2ec1f52f42e9f7	e47f2e12f1dc84644d844d248d4609ee46aee258c1f8909b910fbf9fd9e0fd2c
+rodReplace	Resampling.lean	55	e96b80b1ff63b1402777a08c0af4be99d846b79bb824d0346d84e42ff1e1b516	838175883dbb411ae44e193bdcf90ec23c490bc850f32a18e8461d9051002fc4
+rodReplace_twice	Resampling.lean	59	a3abe894901542f82f70e56e987129c0d9803243e6396688d3785ac15aadfe4e	944b4802aec86f8c38f634ab11f7d51ca50f8bf7db4acdf4ec767dc85b7679e2
+rodReplace_exterior	Resampling.lean	65	47f28af9c7eb7ae4778a23bdf66ff5c47ba71e088189a50b4fe9c1024bfdc91d	0ef11947c2fb1f646657c9558aea405319ab39b2b0230edca9231807d9a600d0
+rodReplace_measurable	Resampling.lean	76	e1675e860fa9e3582908cf29b3ed3d40e009ba0fc6533816f2ed2c632c9ad0db	6cd48cc3b5b53d3fc99e6b9845a632ab2b8762b1ce199b700e497f11b9a3e037
+rodReplace_measurable_full	Resampling.lean	90	23440f4dead29432b2c1d48db91a573d0db003c35e2ac02b103dd1c0f3f891ad	96af8d90f9acadb1d270078d7f4cad9e6b3243403aad8b6a5ca7eeed0e35fe76
+rodReplace_preserving	Resampling.lean	100	401bcf3e1ea6ba8eb162baafcc0bd449f4254a041e2c4131393c5e44737563bb	bc09d4162c95e20b3b1fb2ed169b8679ff62087070204bf651012dd8621434ad
+rod_condExp_eq_refreshMean	Resampling.lean	125	744e31a3d76879abcecb2561ce8b0fd85c68d238185aba450040505f28b5b8c2	29d7d1a2cce6ae8ef4a8ee85c7a424d954cd1aeaae82577546493ad44ccebd0c
+rodNeighborAction	LocalAction.lean	22	3c6fbbecc8443416bc891045e2bf0f576bb96d7c3756505a46324cf20e9942fe	83894dff1a6a3237822db40f9f331966a493fe6077d11d922d31fd75ce2edb5f
+rodNeighborAction_sum	LocalAction.lean	25	1bd41b93c9889c45be93380412c5ef6ca093d30616d5755e6aa917c8a8248f50	9cfc497db8aea6fdaa31b73fe0ff9e35b9a20d561d133106bb250a150599f64b
+rodNeighborAction_edges	LocalAction.lean	50	ee9948de5340a37ad958f1897835ad7514521d47da1ccf526de05783b68814f5	32864e93b593e0dbbeb647c8b7bf58ead1cf370a9f1c34169868c6ca4196dba9
+rod_action_update	LocalAction.lean	71	b7df6c4ee414bd3eb417deb7d738f13a281ea939e505546dd6e371a706dc5ad7	0479a5d8d08aefdb5d4d092683bbbf795a04ae95226182eb1456c0c19cbecc1a
+rodReplace_read	LocalAction.lean	95	85b0933c7aa139e6a76c7f92c698c4ca618d8b6642dd0f5a4b17cb855b10dc66	b7b1e7d0d78f0c96ebc4afc1565f8fdbc2b64bbbfc1e63ca2ef71899c3a0f996
+rod_read_action_update	LocalAction.lean	103	eff2c177b9f9d636da1fb34980cd5fccda6a0a4b752404c85009dd93a0f1a271	f301e9ad784ed3ef87cbac2eaa2c1975cb5da07389a1ca8b720ee75aa7420bf8
+rodUpdateIntegral	LocalUpdate.lean	23	bb8447477d2bb8fd75727a4dfc8f0819009c9d690cee26a582a5835dac707bc9	330f67f3114b269937944295f2a5e2c251ded373c302d4b42af69bdbaf38b6e9
+rod_refresh_factor	LocalUpdate.lean	29	6f1b9f801cc8375ec3fece220555841fe4d63c43c811de552c5425016180737f	ebcc34ea6ccafcd87ea0f5d7c884fa2696befb95c1fa4d4f6b7c6a83e630bb97
+rodUpdateIntegral_one_pos	LocalUpdate.lean	57	0c432933381967185635d1afd650d34d9deea338f7ee8a9bf11bfc4e610d595d	ba56977499bcdd76d67d06fc4e28ce5ef495e0cc660874b62e08b79d719c7cd8
+rod_refreshMean_eq_neighbor	LocalUpdate.lean	79	5b3033a94fcc589c91a5cf148437cdf0bb3b860990b86c4264eab5bdef735436	982d731d9d3aa2fa3cad1cd13e54942b579d1c009fe3e8fe6c689bf887ce79e0
+rod_condExp_eq_neighbor	LocalUpdate.lean	96	dc44a25c8e6da8ab45dd91fed8879965c828920282031be94f84744d074db0de	96ec7f1d84d78d1a1d1ec67a908db2debb44a6fd4b03117b20d9820d5345f03b
+rodHeatBathGenerator_eq_neighbor	LocalUpdate.lean	114	e3967a12e66f2e087c6489e01f666c94c89526e17716044414ca69a032e79144	2d4b1016d40c7125e68f7a02b837db894792988f86e09dab2ec44bb360c2bf3f
+rodDirichlet_eq_neighbor	LocalUpdate.lean	127	3523aee1a247d26021168819adb721023c7864b0f8ead9f7e26b541936fca618	af5875249043624ec7138e625076eeea78ebd163af8183853bcd7f6e2f340df5
+
+TFIMCKG/Unconditional/Correspondence/Trajectory.lean source b5aced8e00207b888f9944a82848b203833bda29f83c9230692f3404dcb864a0
+TFIMCKG.rodHeatBathGap_eq_neighbor source statement a7d9b3c4af3a88ceed043931649eef5c9336a3a3a8ebc1e0f48c23193e8f64d5 proof 34de69ec93ee33bed91fe7a49ff9c199538850fea29ee6e5825ef8d17f67871e
+TFIMCKG.rodHeatBathGap_eq_neighbor ABI 29439 d9ef34f0a3b236c3b0c15694d22132f4e73523351012db38bb7c7e4dde0b01f6 propext,Classical.choice,Quot.sound
+All declared names 1
+PASS
+
+Transitive scan using docs/audits/december/ReleaseClosure.lean.txt restricted to this stage and its new imports
+Stage modules 112, declarations 1396, non-internal 641
+Declarations visited 97729
+Axioms [Quot.sound, Classical.choice, propext]
+CLOSURE SCAN PASSED

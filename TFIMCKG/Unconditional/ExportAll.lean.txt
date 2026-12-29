@@ -1,0 +1,69 @@
+module
+
+public import LeanExport.Basic
+
+/-!
+Export the proof-relevant project declarations, including private names.
+Keep an independent list of every requested name for comparison with the
+NDJSON output. The only excluded project declarations are Lean's internal
+partial executable companions of total recursive definitions.
+-/
+
+open Lean
+
+namespace TFIMCKG.Audit
+
+private def parts : Name → Array Json
+  | .anonymous => #[]
+  | .str pre s => (parts pre).push (toJson s)
+  | .num pre i => (parts pre).push (toJson i)
+
+private def project (n : Name) : Bool :=
+  (`TFIMCKG).isPrefixOf n || (`Drafts).isPrefixOf n
+
+public def exportAll (inventory target : System.FilePath) : IO Unit := do
+  initSearchPath (← findSysroot)
+  let mut inputs : Array Import := #[{module := `Manuscript}]
+  let mut required : NameSet := {}
+  for line in ← IO.FS.lines inventory do
+    let m := line.toName
+    unless project m && !required.contains m do
+      throw (IO.userError s!"Invalid or repeated module {m}")
+    required := required.insert m
+    inputs := inputs.push {module := m}
+  let env ← importModules inputs {} (loadExts := false)
+  let mut loaded : NameSet := {}
+  for m in env.header.moduleNames do
+    if project m then loaded := loaded.insert m
+  unless loaded.toList == required.toList && loaded.toList.length == 2454 do
+    throw (IO.userError "The imported project inventory differs from the source list")
+  let mut roots : NameSet := {}
+  let mut skipped := 0
+  for (n, info) in env.constants.map₁.toList do
+    let some idx := env.getModuleIdxFor? n | continue
+    unless project env.header.moduleNames[idx.toNat]! do continue
+    if info.isUnsafe then throw (IO.userError s!"Unsafe declaration {n}")
+    if info.isPartial then
+      let some parent := Compiler.isUnsafeRecName? n |
+        throw (IO.userError s!"Unexpected partial declaration {n}")
+      let some original := env.find? parent | throw (IO.userError s!"Missing parent of {n}")
+      unless n.isInternalDetail && !original.isUnsafe && !original.isPartial &&
+          env.getModuleIdxFor? parent == some idx do
+        throw (IO.userError s!"Invalid recursion companion {n}")
+      skipped := skipped + 1
+    else
+      roots := roots.insert n
+  let names := roots.toList
+  unless names.length == 27394 && skipped == 45 &&
+      roots.contains `TFIMCKG.tfim_mixing_2d && env.contains `TFIMCKG.Reader.square do
+    throw (IO.userError s!"Unexpected export inventory {names.length} plus {skipped} companions")
+  let targets := names ++ [`TFIMCKG.Reader.square]
+  IO.FS.withFile target .write fun out =>
+    for n in targets do out.putStrLn (Json.arr (parts n)).compress
+  LeanExport.dumpEnv env (some targets)
+
+end TFIMCKG.Audit
+
+public def main (args : List String) : IO Unit := do
+  let [inventory, target] := args | throw (IO.userError "Expected module list and name file")
+  TFIMCKG.Audit.exportAll inventory target

@@ -1,0 +1,49 @@
+2026-12-28 · Free and wired agreement outside a countable set
+Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
+Base commit 435256d9109456a9babbb3ca2e08b3603f0f271b
+Mathlib 56a005855ea17e0b0958f73ec801ae140b0a1679
+
+Source SHA-256
+2f95ad5ac0406f6225c796b31b66b9d1ef2da9f88186604525b6cb5908639f00  TFIMCKG/Unconditional/Agreement/BridgeMean.lean
+24755223ac2ecebca40eba6d1f2905abecc32443490850eebdee53b0d11193b5  TFIMCKG/Unconditional/Agreement/Cylinder.lean
+451f0832e50c4643f0741c69f574d773a16e360fd4d63eac6b8a1e62b3edcb0c  TFIMCKG/Unconditional/Agreement/DensityLimit.lean
+ac45155d2582f7f2e85911c7edd73bc99df5ad09532b50f41af12802488b3360  TFIMCKG/Unconditional/Agreement/Limits.lean
+9ae637a5553a656b57ce712ce39f585bd8c83b8f8b3727c90a937ce647c74c65  TFIMCKG/Unconditional/Agreement/LocalBridge.lean
+b5115e1e36b3b0a52bcdf3b7166068fc6ae94a22b2d8c69200b60336f4144bef  TFIMCKG/Unconditional/Agreement/LocalRod.lean
+604136423936c6844fed6522d1ce1a958e16343dd2146dc52b483a89627b70ba  TFIMCKG/Unconditional/Agreement/MeshEmbedding.lean
+1da93bbbde623e42ea4e7bfdd8d42d64fefca7fe877af158157a01600deac9c0  TFIMCKG/Unconditional/Agreement/MeshPressure.lean
+30cee27adaca7bf794603b39d401a2a8fa6157ed5fb6a040c5fbe93908a9a372  TFIMCKG/Unconditional/Agreement/PinCost.lean
+c48f9d6be6508ac898ce2880082b1f0dbaa5fcc89df3e08588dace447101ce01  TFIMCKG/Unconditional/Agreement/PinEmbedding.lean
+06a9f3196e378f9114e7be12cb09d8c110be86cdc2b5a515b1b11812d3efcb8c  TFIMCKG/Unconditional/Agreement/SquareDensity.lean
+ceb463aed875ad4a96f814c7346132ef6b57dea90ff767dcac456fe8621c6d04  TFIMCKG/Unconditional/Agreement/SquareEmbedding.lean
+f637ca84a37f9036c2b95d32f0bc862b12a7808bd3c5842a118cf66a2bbc2433  TFIMCKG/Unconditional/Agreement/TestBound.lean
+
+Kernel replay from imports passed
+replaying TFIMCKG.Unconditional.Agreement.SquareDensity
+replaying TFIMCKG.Unconditional.Agreement.Cylinder
+replaying TFIMCKG.Unconditional.Agreement.BridgeMean
+replaying TFIMCKG.Unconditional.Agreement.LocalRod
+replaying TFIMCKG.Unconditional.Agreement.LocalBridge
+replaying TFIMCKG.Unconditional.Agreement.PinCost
+replaying TFIMCKG.Unconditional.Agreement.TestBound
+replaying TFIMCKG.Unconditional.Agreement.Limits
+replaying TFIMCKG.Unconditional.Agreement.SquareEmbedding
+replaying TFIMCKG.Unconditional.Agreement.PinEmbedding
+replaying TFIMCKG.Unconditional.Agreement.MeshEmbedding
+replaying TFIMCKG.Unconditional.Agreement.MeshPressure
+replaying TFIMCKG.Unconditional.Agreement.DensityLimit
+
+'TFIMCKG.Agreement.densityGap_countable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Agreement.bridgeGap_le_densityGap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Agreement.tagGap_rod_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Agreement.mesh_test_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Agreement.integral_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Agreement.limits_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.orderedBGNativeDyadicLimits_countable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.orderedBGNativeDyadicCountableAgreement' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Transitive scan using docs/audits/december/ReleaseClosure.lean.txt restricted to this stage and its new imports
+Stage modules 23, declarations 398, non-internal 205
+Declarations visited 45354
+Axioms [Quot.sound, Classical.choice, propext]
+CLOSURE SCAN PASSED

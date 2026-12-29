@@ -1,0 +1,396 @@
+module
+
+public import TFIMCKG.Unconditional.Correspondence.Trajectory
+public import TFIMCKG.Unconditional.Correspondence.Rates
+
+/-!
+Check the one-site Poisson input and product law, absolute normalization,
+and the equivalence of the local update and the L² variational formulas.
+-/
+
+namespace TFIMCKG
+open MeasureTheory ProbabilityTheory
+open scoped NNReal ENNReal
+
+private theorem check_unit_raw (g : ℝ≥0) :
+    orderedPoissonWorldlineRaw g (fun _ : Unit => 1) =
+      ((1/2 : ℝ≥0∞) • (Measure.count : Measure (Unit → Bool))).prod
+        (poissonIIDMarkLaw g ((Measure.dirac ()).prod (volume.restrict (Set.Ico (0:ℝ) 1)))) := by
+  have htag : poissonTagLaw (fun _ : Unit => 1) = Measure.dirac () := by
+    apply Measure.ext_of_singleton
+    intro x
+    cases x
+    simp [poissonTagLaw_singleton]
+  simp [orderedPoissonWorldlineRaw, orderedFairWorldlineSigns, markedPoissonCircleLaw, htag,
+    halfOpenCircleVolume]
+
+example (g : ℝ≥0) :
+    rodBareLaw g =
+      (ProbabilityTheory.cond
+        (((1/2 : ℝ≥0∞) • (Measure.count : Measure (Unit → Bool))).prod
+          (poissonIIDMarkLaw g ((Measure.dirac ()).prod (volume.restrict (Set.Ico (0:ℝ) 1)))))
+        {w | w.2.1 % 2 = 0}).map
+        (fun w (t : OrderedUnitWorldlineTime) =>
+          if (∑ i, if (w.2.2 i).2 ≤ t.val then 1 else 0) % 2 = 0 then w.1 () else !(w.1 ())) := by
+  let p := fun _ : Unit => (1 : ℝ≥0)
+  let ν := orderedPoissonWorldlineRaw g p
+  have he : orderedPoissonWorldlineCloses =ᵐ[ν] {w | w.2.1 % 2 = 0} := by
+    have hmarks := (Measure.quasiMeasurePreserving_snd (μ := orderedFairWorldlineSigns Unit)
+      (ν := markedPoissonCircleLaw g p)).tendsto_ae.eventually
+        (markedPoissonCircle_ae_timeSupport g p (by simp [p]) ∅)
+    filter_upwards [hmarks] with w hw
+    have h (x : Unit) : orderedWorldlinePrefixCount w.2 x 1 = w.2.1 := by
+      have ht (i : Fin w.2.1) : (w.2.2 i).2 < 1 := (hw i).1.2
+      simp [orderedWorldlinePrefixCount, ht]
+    exact propext (show (∀ x, orderedWorldlinePrefixCount w.2 x 1 % 2 = 0) ↔ w.2.1 % 2 = 0 by
+      simp [h])
+  have hcond : ProbabilityTheory.cond ν orderedPoissonWorldlineCloses =
+      ProbabilityTheory.cond ν {w | w.2.1 % 2 = 0} := by
+    unfold ProbabilityTheory.cond
+    rw [measure_congr he, Measure.restrict_congr_set he]
+  rw [rodBareLaw_eq_poissonBridge, orderedPoissonWorldlineBridge,
+    ← check_unit_raw, hcond]
+  simp [rodRightPath, rodRightCount, ν, p]
+
+example (g : ℝ≥0) :
+    ∀ᵐ w ∂orderedUniformPoissonWorldline Unit g,
+      (∀ t : OrderedUnitWorldlineTime,
+        ContinuousWithinAt (fun u : OrderedUnitWorldlineTime => rodRightPath w () u.val)
+          (Set.Ici t) t) ∧
+      rodRightCount w.2 () 0 = 0 ∧ rodRightPath w () 1 = rodRightPath w () 0 := by
+  let r := orderedUniformPoissonRate Unit g
+  let p := orderedUniformPoissonTag Unit
+  let ν := orderedPoissonWorldlineRaw r p
+  have hmarks := (Measure.quasiMeasurePreserving_snd (μ := orderedFairWorldlineSigns Unit)
+    (ν := markedPoissonCircleLaw r p)).tendsto_ae.eventually
+      (markedPoissonCircle_ae_timeSupport r p (orderedUniformPoissonTag_sum Unit) {0})
+  filter_upwards [hmarks.filter_mono
+    (cond_absolutelyContinuous (μ := ν) (s := orderedPoissonWorldlineCloses)).ae_le,
+    ae_cond_mem orderedPoissonWorldlineCloses_measurable] with w hw hc
+  have h0 : rodRightCount w.2 () 0 = 0 := by
+    apply Finset.sum_eq_zero
+    intro i _
+    have hpos : 0 < (w.2.2 i).2 :=
+      lt_of_le_of_ne (hw i).1.1 (Ne.symm fun h => (hw i).2 (Finset.mem_singleton.mpr h))
+    exact ite_eq_right fun h => hpos.not_ge h.2
+  refine ⟨fun t => ?_, h0, ?_⟩
+  · exact (rodRightPath_continuousWithinAt w () t.val).comp
+      continuous_subtype_val.continuousWithinAt (fun _ h => h)
+  · have h1 : orderedWorldlinePrefixCount w.2 () 1 % 2 = 0 := hc ()
+    rw [rodRightPath_eq_of_no_mark w 1 (fun i => (hw i).1.2.ne)]
+    simp [rodRightPath, orderedPoissonWorldlinePath, h0, h1]
+
+example (V : Type) [Fintype V] [DecidableEq V] [Nonempty V]
+    [MeasurableSpace V] [MeasurableSingletonClass V] (g : ℝ≥0) :
+    (orderedUniformPoissonWorldline V g).map
+        (fun w x (t : OrderedUnitWorldlineTime) => rodRightPath w x t.val) =
+      Measure.pi (fun _ : V => rodBareLaw g) := by
+  have h := rodReference_map_curry V g
+  rw [Measure.map_map (MeasurableEquiv.curry V OrderedUnitWorldlineTime Bool).measurable
+    rodRightRead_measurable] at h
+  exact h
+
+example (L : ℕ) (b : Boundary) (K : ℝ) (g : ℝ≥0)
+    (hL : 0 < L) (hg : 0 < (g : ℝ)) :
+    let μ := (Measure.pi (fun _ : Site L => rodBareLaw g)).map
+      (fun f (z : Site L × OrderedUnitWorldlineTime) => f z.1 z.2)
+    let A := orderedRationalWorldlineEnergy (spinSpatialSrc (L := L) (b := b)) spinSpatialDst
+      (Empty.elim : Empty → Site L) K Empty.elim ∘ orderedWorldlineRationalFromReal
+    rodMeasure L b K g = μ.withDensity (fun ω => ENNReal.ofReal
+      (Real.exp (A ω) / ((NormedSpace.exp (-hamiltonian L b K g)).trace.re /
+        (2 * Real.cosh g) ^ (L ^ 2)))) := by
+  let _ : NeZero L := ⟨hL.ne'⟩
+  have h := rodMeasure_eq_rightDensity b K g hL hg
+  rw [rodReference_eq_pi] at h
+  exact h
+
+-- Absolute normalization and the complex trace.
+example (L : ℕ) (b : Boundary) (g : ℝ) :
+    (NormedSpace.exp (-hamiltonian L b 0 g)).trace.re =
+      (2 * Real.cosh g) ^ (L ^ 2) := by
+  have h := partitionFunction_graphTFIM_zero
+    (spinSpatialSrc (L := L) (b := b)) spinSpatialDst g
+  rw [graphTFIM_spinSpatial_eq_hamiltonian, card_site] at h
+  exact h
+
+example (L : ℕ) (b : Boundary) (g : ℝ≥0) (hL : 0 < L) (hg : 0 < (g : ℝ)) :
+    (∫ w, Real.exp (rodAction L b 0 w) ∂orderedUniformPoissonWorldline (Site L) g) = 1 := by
+  have h := partitionFunction_graphTFIM_zero
+    (spinSpatialSrc (L := L) (b := b)) spinSpatialDst g
+  rw [graphTFIM_spinSpatial_eq_hamiltonian, card_site] at h
+  rw [integral_exp_rodAction b 0 g hL hg, ← h]
+  exact div_self (partitionFunction_pos _ (hamiltonian_isHermitian L b 0 g)).ne'
+
+example (L : ℕ) (b : Boundary) (K : ℝ) (g : ℝ≥0) (hL : 0 < L) (hg : 0 < (g : ℝ)) :
+    ((∫ w, Real.exp (K * ∑ e : SpinSpatialBond L b, ∫ t in (0:ℝ)..1,
+      spin (rodRightPath w (spinSpatialSrc e) t) * spin (rodRightPath w (spinSpatialDst e) t))
+      ∂orderedUniformPoissonWorldline (Site L) g : ℝ) : ℂ) *
+      ((2 : ℂ) * (Real.cosh (g:ℝ) : ℂ)) ^ (L ^ 2) =
+        (NormedSpace.exp (-hamiltonian L b K g)).trace := by
+  have hz := integral_exp_rodRightAction b K g hL hg
+  simp only [orderedWorldlineSignedEnergy, Fintype.sum_empty, add_zero] at hz
+  have hp : 0 < (2 * Real.cosh (g:ℝ)) ^ (L^2) :=
+    pow_pos (mul_pos (by norm_num) (Real.cosh_pos _)) _
+  have hh := congrArg Complex.ofReal ((eq_div_iff hp.ne').mp hz)
+  apply Eq.trans _ (gibbsWeight_trace _ (hamiltonian_isHermitian L b K g)).symm
+  simpa only [Complex.ofReal_mul, Complex.ofReal_pow, Complex.ofReal_ofNat, partitionFunction,
+    gibbsWeight] using hh
+
+example (L : ℕ) (b : Boundary) (K : ℝ) (g : ℝ≥0) (hL : 0 < L) (hg : 0 < (g : ℝ)) :
+    let μ := (orderedUniformPoissonWorldline (Site L) g).map
+      (orderedWorldlineRealRead ∘ rodRightPath)
+    let Z := (NormedSpace.exp (-hamiltonian L b K g)).trace.re / (2 * Real.cosh g) ^ (L ^ 2)
+    0 < Z ∧ ∃ A : OrderedUnitRodArray (Site L) → ℝ, Measurable A ∧
+      (∀ w, A (orderedWorldlineRealRead (rodRightPath w)) =
+        K * ∑ e : SpinSpatialBond L b, ∫ t in (0:ℝ)..1,
+          spin (rodRightPath w (spinSpatialSrc e) t) * spin (rodRightPath w (spinSpatialDst e) t)) ∧
+      (∫ ω, Real.exp (A ω) ∂μ) = Z ∧
+      rodMeasure L b K g = μ.withDensity (fun ω => ENNReal.ofReal (Real.exp (A ω) / Z)) := by
+  intro μ Z
+  have hp : 0 < Z := div_pos (partitionFunction_pos _ (hamiltonian_isHermitian L b K g))
+    (pow_pos (mul_pos (by norm_num) (Real.cosh_pos _)) _)
+  let A := orderedRationalWorldlineEnergy (spinSpatialSrc (L := L) (b := b)) spinSpatialDst
+    (Empty.elim : Empty → Site L) K Empty.elim ∘ orderedWorldlineRationalFromReal
+  have hm : Measurable A := (orderedRationalWorldlineEnergy_measurable
+    (spinSpatialSrc (L := L) (b := b)) spinSpatialDst
+    (Empty.elim : Empty → Site L) K Empty.elim).comp
+      orderedWorldlineRationalFromReal_measurable
+  have ha (w : OrderedPoissonWorldlineSample (Site L)) :
+      A (orderedWorldlineRealRead (rodRightPath w)) = rodAction L b K w :=
+    congrFun (rodAction_eq_rightRead b K hL).symm w
+  refine ⟨hp, A, hm, ?_, ?_, rodMeasure_eq_rightDensity b K g hL hg⟩
+  · intro w
+    rw [ha, rodAction_eq_rightPath]
+    simp only [orderedWorldlineSignedEnergy, Fintype.sum_empty, add_zero]
+  · unfold μ
+    rw [integral_map (f := fun ω => Real.exp (A ω)) rodRightRead_measurable.aemeasurable
+      (Real.measurable_exp.comp hm).aestronglyMeasurable]
+    simp only [Function.comp_apply, ha]
+    exact integral_exp_rodAction b K g hL hg
+
+-- The restricted explicit-update quotient and the full L² quotient have the same infimum.
+example (L : ℕ) (b : Boundary) (K g : ℝ) (hL : 0 < L) (hg : 0 < g) :
+    let μ := rodMeasure L b K ⟨g,hg.le⟩
+    let ν := rodMarkedMeasure L b K ⟨g,hg.le⟩
+    sInf {r : ℝ | ∃ f : OrderedUnitRodArray (Site L) → ℝ,
+        Measurable f ∧ (∃ B : ℝ, ∀ ω, |f ω| ≤ B) ∧ 0 < variance f μ ∧
+        r = (∑ x : Site L, ∫ w, (f (orderedWorldlineRealRead (rodRightPath w)) -
+          rodUpdateIntegral b K ⟨g, hg.le⟩ x (rodRightPath w) f /
+            rodUpdateIntegral b K ⟨g, hg.le⟩ x (rodRightPath w) 1) ^ 2 ∂ν) / variance f μ} =
+    sInf {r : ℝ | ∃ f : OrderedUnitRodArray (Site L) → ℝ,
+        MemLp f 2 μ ∧ 0 < variance f μ ∧
+        r = (∑ x : Site L, ∫ ω, condVar (rodExterior x) f μ ω ∂μ) / variance f μ} :=
+  (rodHeatBathGap_eq_neighbor L b K g hL hg).symm.trans (rodHeatBathGap_eq_sInf_memLp L b K g hL hg)
+
+-- Apply the original comparison with the two gap expressions in the paper.
+example (g : ℝ) (hg : 0 < g) :
+    let K := tfimThermalCriticalCoupling g
+    ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ (L : ℕ) (b : Boundary),
+      ((b = .free ∧ 1 ≤ L) ∨ (b = .periodic ∧ 3 ≤ L)) →
+      let μ := rodMeasure L b K ⟨g,hg.le⟩
+      let ν := rodMarkedMeasure L b K ⟨g,hg.le⟩
+      let G := sInf {r : ℝ | ∃ f : OrderedUnitRodArray (Site L) → ℝ,
+          Measurable f ∧ (∃ B : ℝ, ∀ ω, |f ω| ≤ B) ∧ 0 < variance f μ ∧
+          r = (∑ x : Site L, ∫ w, (f (orderedWorldlineRealRead (rodRightPath w)) -
+            rodUpdateIntegral b K ⟨g, hg.le⟩ x (rodRightPath w) f /
+              rodUpdateIntegral b K ⟨g, hg.le⟩ x (rodRightPath w) 1) ^ 2 ∂ν) / variance f μ}
+      let H := sInf {r : ℝ | ∃ f : OrderedUnitRodArray (Site L) → ℝ,
+          MemLp f 2 μ ∧ 0 < variance f μ ∧
+          r = (∑ x : Site L, ∫ ω, condVar (rodExterior x) f μ ω ∂μ) / variance f μ}
+      c * (min 1 G / ((L:ℝ)^2 + 2))^C ≤ tfimGaussianKMSGap L b K g ∧
+        c * (min 1 H / ((L:ℝ)^2 + 2))^C ≤ tfimGaussianKMSGap L b K g := by
+  intro K
+  obtain ⟨c,C,hc,hC,H⟩ := Mixing.rodComparison g hg
+  refine ⟨c,C,hc,hC,?_⟩
+  intro L b ha
+  have h := H L b ha
+  constructor
+  · rw [rodHeatBathGap_eq_neighbor] at h
+    exact h
+  · rw [rodHeatBathGap_eq_sInf_memLp] at h
+    exact h
+
+-- For every bounded test the explicit numerator equals minus the generator energy.
+example (L : ℕ) (b : Boundary) (K : ℝ) (g : ℝ≥0) (hL : 0 < L)
+    (f : OrderedUnitRodArray (Site L) → ℝ) (hf : Measurable f) (B : ℝ)
+    (hb : ∀ ω, |f ω| ≤ B) :
+    let μ := rodMeasure L b K g
+    let ν := rodMarkedMeasure L b K g
+    (∑ x : Site L, ∫ w, (f (orderedWorldlineRealRead (rodRightPath w)) -
+        rodUpdateIntegral b K g x (rodRightPath w) f /
+          rodUpdateIntegral b K g x (rodRightPath w) 1) ^ 2 ∂ν) =
+      -∫ ω, f ω * (∑ x : Site L, (μ[f | rodExterior x] ω - f ω)) ∂μ := by
+  let _ := rodMeasure_isProbability b K g hL
+  exact (rodDirichlet_eq_neighbor b K g hL hf hb).symm.trans
+    (rodDirichlet_eq_neg_generator _ f hf ⟨B,hb⟩)
+
+-- No zero normalizer for any realized path. This includes isolated sites.
+example (L : ℕ) (b : Boundary) (K : ℝ) (g : ℝ≥0) (hL : 0 < L) (x : Site L)
+    (w : OrderedPoissonWorldlineSample (Site L)) :
+    0 < rodUpdateIntegral b K g x (rodRightPath w) 1 := by
+  let _ : NeZero L := ⟨hL.ne'⟩
+  exact rodUpdateIntegral_one_pos b K g x _ (rodRightPath_spin_finiteJump w)
+
+open Filter
+open scoped Topology
+
+-- Verify the normalized event probabilities simultaneously for a fixed finite-jump configuration.
+example {L : ℕ} (b : Boundary) (K : ℝ) (g : ℝ≥0) (x : Site L)
+    (P : Site L → ℝ → Bool) (hP : ∀ y, OrderedFiniteJump (fun t => spin (P y t))) :
+    let ν := orderedUniformPoissonWorldline Unit g
+    let Y := fun (v : OrderedPoissonWorldlineSample Unit) (t : OrderedUnitWorldlineTime) =>
+      rodRightPath v () t.val
+    let E := fun v => rodNeighborAction b K x P (rodRightPath v ())
+    let Q := (orderedNormalizedGibbsWeight ν E).map Y
+    IsProbabilityMeasure Q ∧
+    ∀ s : Set (OrderedUnitWorldlineTime → Bool), MeasurableSet s →
+      Q.real s = (∫ v, Real.exp (E v) * s.indicator 1 (Y v) ∂ν) /
+         rodUpdateIntegral b K g x P 1 := by
+  intro ν Y E Q
+  let _ : IsProbabilityMeasure ν := rodReference_isProbability Unit g
+  let A := orderedRationalWorldlineEnergy (spinSpatialSrc (L := L) (b := b)) spinSpatialDst
+    (Empty.elim : Empty → Site L) K Empty.elim ∘ orderedWorldlineRationalFromReal
+  let ω := orderedWorldlineRealRead P
+  let C := A ω - rodNeighborAction b K x P (P x)
+  have hA : Measurable A := (orderedRationalWorldlineEnergy_measurable _ _ _ _ _).comp
+    orderedWorldlineRationalFromReal_measurable
+  have hY : Measurable Y := rodBareRead_measurable
+  have hR : Measurable (rodReplace x ω) :=
+    (rodReplace_measurable_full x).comp (measurable_const.prodMk measurable_id)
+  have hE (v) : E v = A (rodReplace x ω (Y v)) - C := by
+    have he : A (rodReplace x ω (Y v)) = C + E v :=
+      rod_read_action_update b K x P (rodRightPath v ()) hP (rodRightPath_spin_finiteJump v ())
+    rw [he, add_sub_cancel_left]
+  have hm : Measurable E := by
+    rw [funext hE]
+    exact (hA.comp (hR.comp hY)).sub measurable_const
+  have hprob : IsProbabilityMeasure (orderedNormalizedGibbsWeight ν E) := by
+    apply orderedNormalizedGibbsWeight_isProbability_of_bounded ν E hm
+      (|K| * Fintype.card (SpinSpatialBond L b) + |C|)
+    intro v
+    rw [hE]
+    exact (abs_sub _ _).trans (add_le_add (rodRationalEnergy_abs_le _ _ K _) le_rfl)
+  refine ⟨(Measure.isProbabilityMeasure_map_iff hY.aemeasurable).mpr hprob, ?_⟩
+  intro s hs
+  let Z := ∫ v, Real.exp (E v) ∂ν
+  have hZ : rodUpdateIntegral b K g x P 1 = Z := by
+    simp only [rodUpdateIntegral, Pi.one_apply, mul_one]
+    rfl
+  have hp : 0 < Z := hZ ▸ rodUpdateIntegral_one_pos b K g x P hP
+  rw [hZ, ← integral_indicator_one hs]
+  dsimp only [Q]
+  rw [integral_map hY.aemeasurable (measurable_one.indicator hs).aestronglyMeasurable]
+  change (∫ v, s.indicator 1 (Y v) ∂ν.withDensity (fun v => ENNReal.ofReal (Real.exp (E v) / Z))) = _
+  have hm' : Measurable (fun v => Real.exp (E v)) := Real.measurable_exp.comp hm
+  rw [integral_withDensity_eq_integral_toReal_smul (μ := ν)
+    (hm'.div_const Z).ennreal_ofReal
+    (ae_of_all _ fun _ => ENNReal.ofReal_lt_top) (fun v => s.indicator 1 (Y v)), ← integral_div]
+  refine integral_congr_ae (ae_of_all _ fun v => ?_)
+  change (ENNReal.ofReal (Real.exp (E v) / Z)).toReal • s.indicator 1 (Y v) =
+    Real.exp (E v) * s.indicator 1 (Y v) / Z
+  rw [ENNReal.toReal_ofReal (div_nonneg (Real.exp_pos _).le hp.le), smul_eq_mul]
+  ring
+
+section Tests
+
+variable {L : ℕ} (b : Boundary) (K : ℝ) (g : ℝ≥0) (x : Site L)
+
+-- Any measurable event of the entire refreshed trajectory, under a strictly positive denominator.
+example (hL : 0 < L) (s : Set (OrderedUnitWorldlineTime → Bool)) (hs : MeasurableSet s) :
+    let f := fun ω : OrderedUnitRodArray (Site L) => s.indicator (fun _ => (1:ℝ)) (fun t => ω (x,t))
+    ∀ᵐ w ∂rodMarkedMeasure L b K g,
+      0 < rodUpdateIntegral b K g x (rodRightPath w) 1 ∧
+      ((rodMeasure L b K g)[f | rodExterior x]) (orderedWorldlineRealRead (rodRightPath w)) =
+        (∫ v, Real.exp (rodNeighborAction b K x (rodRightPath w) (rodRightPath v ())) *
+          s.indicator (fun _ => (1:ℝ)) (fun t => rodRightPath v () t.val)
+            ∂orderedUniformPoissonWorldline Unit g) /
+          rodUpdateIntegral b K g x (rodRightPath w) 1 := by
+  intro f
+  let _ : NeZero L := ⟨hL.ne'⟩
+  have hproj : Measurable (fun ω : OrderedUnitRodArray (Site L) => fun t => ω (x,t)) :=
+    Measurable.of_eval fun t => measurable_pi_apply (x,t)
+  have hf : Measurable f := (measurable_const.indicator hs).comp hproj
+  have hB : ∀ ω, |f ω| ≤ 1 := by
+    intro ω
+    by_cases h : (fun t => ω (x,t)) ∈ s <;> simp [f, Set.indicator, h]
+  filter_upwards [rod_condExp_eq_neighbor b K g x hL hf hB] with w hw
+  refine ⟨rodUpdateIntegral_one_pos b K g x _ (rodRightPath_spin_finiteJump w), ?_⟩
+  simpa only [rodUpdateIntegral, f, orderedWorldlineRealRead, Function.update_self] using hw
+
+-- Complete independent redraw leaves every reading of every other site untouched.
+example (ω : OrderedUnitRodArray (Site L)) (η : OrderedUnitWorldlineTime → Bool) :
+    (∀ t, rodReplace x ω η (x,t) = η t) ∧
+    (∀ y, y ≠ x → ∀ t, rodReplace x ω η (y,t) = ω (y,t)) := by
+  refine ⟨fun t => by simp [rodReplace], fun y h t => by simp [rodReplace,h]⟩
+
+-- The isolated site must have no self-interaction, including on the small torus.
+example (y : Site 1) (P : Site 1 → ℝ → Bool) :
+    rodUpdateIntegral b K g y P 1 = 1 := by
+  let _ := rodReference_isProbability Unit g
+  have hn (z : Site 1) : adjacent b y z = false := by
+    rw [Subsingleton.elim z y]
+    simp [adjacent]
+  simp [rodUpdateIntegral, rodNeighborAction, hn]
+
+-- The real spatial boundary changes exactly two bonds at a corner, no orientation factor.
+example :
+    (∑ y : Site 3, if adjacent .free (0,0) y then (1:ℕ) else 0) = 2 ∧
+    (∑ y : Site 3, if adjacent .periodic (0,0) y then (1:ℕ) else 0) = 4 ∧
+    (∑ y : Site 2, if adjacent .periodic (0,0) y then (1:ℕ) else 0) = 2 := by
+  decide
+
+-- Opposite constant trajectories give negative two times K at a free corner.
+example :
+    rodNeighborAction .free K ((0,0) : Site 3) (fun _ _ => true) (fun _ => false) = -(K * 2) := by
+  have h : (∑ y : Site 3, if adjacent .free (0,0) y then (1:ℝ) else 0) = 2 := by
+    exact_mod_cast (show (∑ y : Site 3, if adjacent .free (0,0) y then (1:ℕ) else 0) = 2 by decide)
+  simp [rodNeighborAction, spin, h]
+
+-- Opposite constant trajectories give negative four times K on the three-site-wide torus.
+example :
+    rodNeighborAction .periodic K ((0,0) : Site 3) (fun _ _ => true) (fun _ => false) = -(K * 4) := by
+  have h : (∑ y : Site 3, if adjacent .periodic (0,0) y then (1:ℝ) else 0) = 4 := by
+    exact_mod_cast (show (∑ y : Site 3, if adjacent .periodic (0,0) y then (1:ℕ) else 0) = 4 by decide)
+  simp [rodNeighborAction, spin, h]
+
+-- At zero interaction the generator sends a single spin to minus itself at every lattice size.
+example (hL : 0 < L) (t : OrderedUnitWorldlineTime) :
+    ∀ᵐ w ∂rodMarkedMeasure L b 0 g,
+      rodHeatBathGenerator (rodMeasure L b 0 g) (fun ω => spin (ω (x,t)))
+        (orderedWorldlineRealRead (rodRightPath w)) = -spin (rodRightPath w x t.val) := by
+  let ν := orderedUniformPoissonWorldline Unit g
+  let _ : IsProbabilityMeasure ν := rodReference_isProbability Unit g
+  have hm : Measurable (fun v : OrderedPoissonWorldlineSample Unit => spin (rodRightPath v () t.val)) :=
+    (measurable_of_countable spin).comp ((measurable_pi_apply t).comp rodBareRead_measurable)
+  have hf : ν.map orderedMarkedSpinFlip = ν :=
+    orderedPoissonWorldlineBridge_flip _ _ (orderedUniformPoissonTag_sum Unit)
+  have hflip (v : OrderedPoissonWorldlineSample Unit) :
+      spin (rodRightPath (orderedMarkedSpinFlip v) () t.val) = -spin (rodRightPath v () t.val) := by
+    simp only [spin_rodRightPath, orderedMarkedSpinFlip, spin_not, neg_mul]
+  have hz : (∫ v, spin (rodRightPath v () t.val) ∂ν) = 0 := by
+    have h := integral_map (μ := ν) orderedMarkedSpinFlip_measurable.aemeasurable hm.aestronglyMeasurable
+    simp only [hf, hflip, integral_neg] at h
+    linarith
+  obtain ⟨B, hB⟩ := rodSpin_bounded (x,t)
+  filter_upwards [rodHeatBathGenerator_eq_neighbor b 0 g hL (rodSpin_measurable (x,t)) hB] with w hw
+  rw [hw, Finset.sum_eq_single x]
+  · simp [rodUpdateIntegral, rodNeighborAction, orderedWorldlineRealRead, ← show ν =
+      orderedUniformPoissonWorldline Unit g from rfl, hz]
+  · intro y _ hy
+    simp [rodUpdateIntegral, rodNeighborAction, orderedWorldlineRealRead, Function.update_of_ne hy.symm,
+      ← show ν = orderedUniformPoissonWorldline Unit g from rfl]
+  · simp
+
+-- Constant test gives exactly zero Dirichlet energy at any coupling and any nonnegative field.
+example (hL : 0 < L) : rodDirichlet (rodMeasure L b K g) 1 = 0 := by
+  let _ : NeZero L := ⟨hL.ne'⟩
+  have hB : ∀ ω : OrderedUnitRodArray (Site L), |(1:ℝ)| ≤ 1 := by simp
+  rw [rodDirichlet_eq_neighbor b K g hL (f := 1) measurable_one hB]
+  apply Finset.sum_eq_zero
+  intro y _
+  have hp (w : OrderedPoissonWorldlineSample (Site L)) :=
+    (rodUpdateIntegral_one_pos b K g y _ (rodRightPath_spin_finiteJump w)).ne'
+  simp [hp]
+
+end Tests
+end TFIMCKG

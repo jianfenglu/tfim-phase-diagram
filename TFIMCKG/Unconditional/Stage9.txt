@@ -1,0 +1,100 @@
+2026-12-28 · Common-law uniqueness and unconditional ordered slowdown
+Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
+Base commit 435256d9109456a9babbb3ca2e08b3603f0f271b
+Mathlib 56a005855ea17e0b0958f73ec801ae140b0a1679
+
+Source SHA-256
+45a048bb4759892884e71bb0a4d48e678393128280bbb2d18170fbc148795ba2  TFIMCKG/Unconditional/Ordered/Physical.lean
+00e039f818da4f23f1caa55c15b7edd3697d5dabd9958fa55bc72ca045ca5f75  TFIMCKG/Unconditional/Ordered/Slowdown.lean
+0618c059d3a9275e19dae99b65c9bedc15afd6e173d1015311dcd85a9339f4a6  TFIMCKG/Unconditional/Unique/Atoms.lean
+e056c1ec1d2a26d5af20a7d177ebdda4f700f90bc5a5fc5daa06a2076581f215  TFIMCKG/Unconditional/Unique/Bands.lean
+5cb20a76286e54722f34e4f517f7c1087c707a49d6337ed44a908461d778d73e  TFIMCKG/Unconditional/Unique/Compare.lean
+16d4394148cd7275608b803768a99d5d459badb4563f98ad5b519a93eb467f44  TFIMCKG/Unconditional/Unique/Conditional.lean
+dd5244af3c1da87862a2e801d02b8901acfb2a3da0d258ca6d5d6b96c9cc2e8a  TFIMCKG/Unconditional/Unique/Defect.lean
+08e933e1e4e8aded4d5242e1bb7fb224b88f97a756c5cc806eb2fe45ab5b80aa  TFIMCKG/Unconditional/Unique/Finite.lean
+44ec7ebda218fed5dcd4e76e9388fe1d1552baffab5ba75652794ac098d9212f  TFIMCKG/Unconditional/Unique/Observe.lean
+e90e9a2ad74f1c7422d2d328a8e08fd8fec64c44c39aabbce39593100c693ee2  TFIMCKG/Unconditional/Unique/PairLimit.lean
+245743a546ff5365f3a0815b6643a8ccecf39ba1022239e5ad1c8674ea5771f8  TFIMCKG/Unconditional/Unique/Path.lean
+bc8227a1a17079d4743822db44585f2ea8c81a68324c0b6934f0a1ae789982ad  TFIMCKG/Unconditional/Unique/Response.lean
+d7790ed8e69b5f927bc945935ccb3632399235bc6db42fcb9ab0653303d2253f  TFIMCKG/Unconditional/Unique/Stable.lean
+743239bd9b79ea937a79e39ff05f70d5bee7d4c34ecc40d7e584a73da2658a23  TFIMCKG/Unconditional/Unique/UpperPair.lean
+a74f6fb29a46c6ce1333c1860d41b0ff3b963cfd8f8b8827479e17651630da57  TFIMCKG/Unconditional/Upper/Arms.lean
+0d36cb52079c95da3915bc0cd7e0b7a29f8b4eff6301926dbae6c9900e818e15  TFIMCKG/Unconditional/Upper/Gap.lean
+6a6543794983a5aad656010dfa754341743edc071dd84f9b9c52795044166026  TFIMCKG/Unconditional/Upper/Uniqueness.lean
+
+Kernel replay from imports passed
+replaying TFIMCKG.Unconditional.Unique.UpperPair
+replaying TFIMCKG.Unconditional.Unique.Compare
+replaying TFIMCKG.Unconditional.Unique.Atoms
+replaying TFIMCKG.Unconditional.Unique.PairLimit
+replaying TFIMCKG.Unconditional.Unique.Stable
+replaying TFIMCKG.Unconditional.Unique.Finite
+replaying TFIMCKG.Unconditional.Unique.Observe
+replaying TFIMCKG.Unconditional.Unique.Response
+replaying TFIMCKG.Unconditional.Unique.Path
+replaying TFIMCKG.Unconditional.Unique.Defect
+replaying TFIMCKG.Unconditional.Unique.Bands
+replaying TFIMCKG.Unconditional.Unique.Conditional
+replaying TFIMCKG.Unconditional.Upper.Arms
+replaying TFIMCKG.Unconditional.Upper.Gap
+replaying TFIMCKG.Unconditional.Upper.Uniqueness
+replaying TFIMCKG.Unconditional.Ordered.Physical
+replaying TFIMCKG.Unconditional.Ordered.Slowdown
+
+TFIMCKG.Unique.upperPair_tendsto (K g : ℝ) (hK : 0 < K) (hg : 0 < g) (ν : ProbabilityMeasure OrderedFKAmbientDyadicCode)
+  (hFree : OrderedMultitimeCylinderConvergence (fun R => orderedFKAmbientFreeDyadicLaw R K ⋯ g hg) ↑ν)
+  (hBG : OrderedBGWiredDyadicPhysicalInput K ⋯ g hg ν) (b : ℕ) (p q : OrderedContinuumFKPoint)
+  (x y : (n : ℕ) → Site (2 * (b + n) + 1)) (hx : ∀ (n : ℕ), orderedCenteredPhysicalSite (b + n) (x n) = p.1)
+  (hy : ∀ (n : ℕ), orderedCenteredPhysicalSite (b + n) (y n) = q.1) :
+  Tendsto
+    (fun n =>
+      (orderedFKAmbientWiredShellDyadicLaw (b + n) K ⋯ g hg).real
+        (orderedFKAmbientHaloUpperPair (b + n) p q (x n) (y n)))
+    atTop (𝓝 ((↑ν).real (orderedContinuumFKReached orderedFKAmbientInsideConnection p q)))
+'TFIMCKG.Unique.upperPair_tendsto' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Unique.joint_blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Unique.mesh_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Unique.comparison_boxes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Unique.wired_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Upper.uniqueness_of_inputs' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+TFIMCKG.Upper.uniqueness_of_inputs (K g : ℝ) (hK : 0 < K) (hg : 0 < g)
+  (ν : ProbabilityMeasure OrderedFKAmbientDyadicCode)
+  (hFree : OrderedMultitimeCylinderConvergence (fun R => orderedFKAmbientFreeDyadicLaw R K ⋯ g hg) ↑ν)
+  (hBG : OrderedBGWiredDyadicPhysicalInput K ⋯ g hg ν)
+  (hUpper :
+    ∀ (b : ℕ) (p q : OrderedContinuumFKPoint) (x y : (n : ℕ) → Site (2 * (b + n) + 1)),
+      (∀ (n : ℕ), orderedCenteredPhysicalSite (b + n) (x n) = p.1) →
+        (∀ (n : ℕ), orderedCenteredPhysicalSite (b + n) (y n) = q.1) →
+          Tendsto
+            (fun n =>
+              (orderedFKAmbientWiredShellDyadicLaw (b + n) K ⋯ g hg).real
+                (orderedFKAmbientHaloUpperPair (b + n) p q (x n) (y n)))
+            atTop (𝓝 ((↑ν).real (orderedContinuumFKReached orderedFKAmbientInsideConnection p q)))) :
+  ∀ᵐ (z : OrderedFKAmbientDyadicCode) ∂↑ν,
+    ∀ (p q : OrderedContinuumFKPoint),
+      z ∈ orderedContinuumFKUnbounded orderedFKAmbientInsideConnection p →
+        z ∈ orderedContinuumFKUnbounded orderedFKAmbientInsideConnection q →
+          z ∈ orderedContinuumFKReached orderedFKAmbientInsideConnection p q
+'TFIMCKG.Upper.two_arms' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Upper.fixed_pair_of_inputs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Upper.uniqueness_of_inputs' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+TFIMCKG.tfim_ordered_slowdown (K g : ℝ) (hg : 0 < g) (hOrdered : tfimThermalCriticalCoupling g < K) :
+  OrderedGaussianExponentialSlowdown Boundary.periodic K g ∧ OrderedGaussianExponentialSlowdown Boundary.free K g
+'TFIMCKG.Ordered.centered' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Ordered.hard' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Ordered.single' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Ordered.physical_fields' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Ordered.registrations' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.orderedBGNativeDyadicCountableAgreement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Unique.upperPair_tendsto' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Upper.uniqueness_of_inputs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.finiteIsingGHS' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.tfim_ordered_slowdown' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Transitive scan using docs/audits/december/ReleaseClosure.lean.txt restricted to this stage and its new imports
+Stage modules 49, declarations 742, non-internal 333
+Declarations visited 73598
+Axioms [Quot.sound, Classical.choice, propext]
+CLOSURE SCAN PASSED

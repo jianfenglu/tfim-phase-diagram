@@ -1,0 +1,90 @@
+module
+public import Lean
+
+/-!
+Load the requested oleans without extensions. Traverse the dependencies of
+all project declarations, including internal names and theorem bodies.
+Production imports may never reach the standalone seals. In the full audit
+the set of loaded project modules must equal the source inventory.
+-/
+open Lean
+public section
+namespace TFIMCKG.Audit
+
+def projectModule (m : Name) : Bool :=
+  (`TFIMCKG).isPrefixOf m || (`Drafts).isPrefixOf m
+
+def check (env : Environment) (expected : NameSet) (full : Bool) : IO Unit := do
+  let mut loaded : NameSet := {}
+  let mut roots : Array Name := #[]
+  let mut regular := 0
+  let mut companions := 0
+  for m in env.header.moduleNames do
+    if !projectModule m then continue
+    if !full && (`Drafts).isPrefixOf m then
+      throw (IO.userError s!"standalone module in production imports: {m}")
+    if full && !expected.contains m then
+      throw (IO.userError s!"unknown project module: {m}")
+    loaded := loaded.insert m
+  for m in expected.toList do
+    unless loaded.contains m do throw (IO.userError s!"missing project module: {m}")
+  for (n, info) in env.constants.map₁.toList do
+    let some i := env.getModuleIdxFor? n | continue
+    unless loaded.contains env.header.moduleNames[i.toNat]! do continue
+    if info.isUnsafe then throw (IO.userError s!"unsafe project declaration: {n}")
+    -- Lean generates a partial executable companion for recursive definitions.
+    -- Require the corresponding total definition in the same module. Include
+    -- both declarations in the traversal. Reject any partial proof dependency.
+    if info.isPartial then
+      let some parent := Compiler.isUnsafeRecName? n |
+        throw (IO.userError s!"partial project declaration: {n}")
+      let some original := env.find? parent | throw (IO.userError s!"no parent for {n}")
+      unless n.isInternalDetail && !original.isPartial && !original.isUnsafe &&
+          env.getModuleIdxFor? parent == some i do
+        throw (IO.userError s!"invalid recursion companion: {n}")
+      companions := companions + 1
+    roots := roots.push n
+    if !n.isInternalDetail then regular := regular + 1
+  IO.println s!"Project modules {loaded.toList.length}, declarations {roots.size}, non-internal {regular}"
+  IO.println s!"Compiler recursion companions {companions}"
+  if regular == 0 then throw (IO.userError "empty project")
+  let mut seen : Std.HashSet Name := {}
+  let mut used : NameSet := {}
+  let mut todo := roots
+  repeat
+    let some n := todo.back? | break
+    todo := todo.pop
+    if seen.contains n then continue
+    seen := seen.insert n
+    let some info := env.find? n | throw (IO.userError s!"unknown declaration: {n}")
+    if let .axiomInfo _ := info then used := used.insert n
+    for dep in info.getUsedConstantsAsSet do
+      if !info.isUnsafe && !info.isPartial then
+        if let some d := env.find? dep then
+          if d.isPartial || d.isUnsafe then
+            throw (IO.userError s!"non-total dependency {dep} from {n}")
+      if !seen.contains dep then todo := todo.push dep
+  let names := used.toList.map Name.toString
+  IO.println s!"Declarations visited {seen.size}"
+  IO.println s!"Axioms {names}"
+  if names.length != 3 || names.any (fun n => !["propext", "Classical.choice", "Quot.sound"].contains n) then
+    throw (IO.userError "unexpected axiom set")
+  IO.println "CLOSURE SCAN PASSED"
+
+end TFIMCKG.Audit
+
+def main (args : List String) : IO Unit := do
+  let [mode, file] := args | throw (IO.userError "expected mode and module list")
+  unless mode == "full" || mode == "production" do throw (IO.userError "invalid scan mode")
+  let modules ← IO.FS.lines file
+  let mut expected : NameSet := {}
+  let mut inputs : Array Lean.Import := #[]
+  for m in modules do
+    let name := m.toName
+    if !TFIMCKG.Audit.projectModule name || expected.contains name then
+      throw (IO.userError s!"invalid module entry: {m}")
+    expected := expected.insert name
+    inputs := inputs.push {module := name}
+  Lean.initSearchPath (← Lean.findSysroot)
+  let env ← Lean.importModules inputs {} (loadExts := false)
+  TFIMCKG.Audit.check env expected (mode == "full")

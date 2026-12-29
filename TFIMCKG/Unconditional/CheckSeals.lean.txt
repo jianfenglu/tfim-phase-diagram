@@ -1,0 +1,193 @@
+module
+
+public import TFIMCKG.Unconditional.Correspondence.Square
+public import Drafts.K1
+public import Drafts.K2
+public import Drafts.K3
+public import Drafts.K4
+public import Drafts.K4Prime
+public import Drafts.K5
+public import Drafts.K6
+public import Drafts.K8
+public import Drafts.K9
+
+/-!
+Full audit only. These applications exercise the standalone declarations
+themselves. The five formerly conditional applications below supply all
+their inputs from production proofs. K2 uses the least eigenvalue of the
+actual Gibbs matrix. The library never imports this temporary file.
+-/
+
+namespace TFIMCKG
+open MeasureTheory
+open scoped Matrix MatrixOrder ComplexOrder NNReal
+
+-- K1
+example (L : ℕ) (b : Boundary) (K g : ℝ)
+    (hK : 0 ≤ K) (hg : 0 ≤ g) (hL : 0 < L)
+    (t : ℝ) (ht : 0 ≤ t) (ρ : Matrix (SpinConfig (Site L)) (SpinConfig (Site L)) ℂ)
+    (hρ : ρ.PosSemidef) (htr : ρ.trace = 1) :
+    matrixTraceNorm (gaussianStateEvolution (hamiltonian_isHermitian L b K g)
+      (pauliProposals L) t ρ - (gibbsDensity _ (hamiltonian_isHermitian L b K g)).matrix) / 2 ≤
+      (1 / 2 : ℝ) * Real.exp ((L : ℝ)^2 * (Real.log 2 + 4*K + 2*g) / 2) *
+        Real.exp (-tfimGaussianKMSGap L b K g * t) :=
+  tfim_trace_distance_decay L b K g hK hg hL t ht ρ hρ htr
+
+-- K2
+example (L : ℕ) (b : Boundary) (K g : ℝ) (hL : 0 < L) :
+    let h := hamiltonian_isHermitian L b K g
+    let σ := gibbsDensity _ h
+    let m := sInf (Set.range σ.posDef.isHermitian.eigenvalues)
+    ∀ ρ : FaithfulDensityMatrix (SpinConfig (Site L)),
+      tfimGaussianKMSGap L b K g / (2 * (2 + Real.log m⁻¹)) *
+        umegakiEntropy ρ σ ≤ gaussianEntropyProduction h (pauliProposals L) ρ := by
+  intro h σ m
+  obtain ⟨a, ha, hp, _, hf, _⟩ := tfim_gibbs_minimum L b K g
+  rw [show m = a from ha.csInf_eq]
+  exact tfim_mlsi_of_kms_gap L b K g hL a hp hf
+
+-- K3
+example (K g : ℝ) (hK : 0 ≤ K) (hg : 0 < g) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (L : ℕ) (b : Boundary),
+      ((b = .free ∧ 1 ≤ L) ∨ (b = .periodic ∧ 3 ≤ L)) →
+      Real.exp (-C * ((L : ℝ) + 1)) ≤ tfimGaussianKMSGap L b K g ∧
+      (∀ ρ : FaithfulDensityMatrix (SpinConfig (Site L)),
+        Real.exp (-C * ((L : ℝ) + 1)) *
+          umegakiEntropy ρ (gibbsDensity _ (hamiltonian_isHermitian L b K g)) ≤
+            gaussianEntropyProduction (hamiltonian_isHermitian L b K g) (pauliProposals L) ρ) ∧
+      ∀ ε : ℝ, 0 < ε → ε < 1 → ∀ t : ℝ,
+        Real.exp (C * ((L : ℝ) + 1)) * (1 + Real.log ε⁻¹) ≤ t →
+        ∀ ρ : Matrix (SpinConfig (Site L)) (SpinConfig (Site L)) ℂ,
+          ρ.PosSemidef → ρ.trace = 1 →
+            matrixTraceNorm (gaussianStateEvolution (hamiltonian_isHermitian L b K g)
+              (pauliProposals L) t ρ -
+                (gibbsDensity _ (hamiltonian_isHermitian L b K g)).matrix) / 2 ≤ ε :=
+  tfim_exponential_rates K g hK hg
+
+-- K4
+example (g : ℝ) (hg : 0 < g) :
+    let K := tfimThermalCriticalCoupling g
+    ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ (L : ℕ) (b : Boundary),
+      ((b = .free ∧ 1 ≤ L) ∨ (b = .periodic ∧ 3 ≤ L)) →
+      c * Real.rpow ((L : ℝ) + 2) (-C) ≤ tfimGaussianKMSGap L b K g ∧
+      (∀ ρ : FaithfulDensityMatrix (SpinConfig (Site L)),
+        c * Real.rpow ((L : ℝ) + 2) (-C - 2) *
+          umegakiEntropy ρ (gibbsDensity _ (hamiltonian_isHermitian L b K g)) ≤
+            gaussianEntropyProduction (hamiltonian_isHermitian L b K g) (pauliProposals L) ρ) ∧
+      ∀ ε : ℝ, 0 < ε → ε ≤ 1 / 2 → ∀ t : ℝ,
+        c⁻¹ * Real.rpow ((L : ℝ) + 2) C *
+          ((L : ℝ)^2 / 2 * (Real.log 2 + 4*K + 2*g) + Real.log (1 / (2*ε))) ≤ t →
+        ∀ ρ : Matrix (SpinConfig (Site L)) (SpinConfig (Site L)) ℂ,
+          ρ.PosSemidef → ρ.trace = 1 →
+            matrixTraceNorm (gaussianStateEvolution (hamiltonian_isHermitian L b K g)
+              (pauliProposals L) t ρ -
+                (gibbsDensity _ (hamiltonian_isHermitian L b K g)).matrix) / 2 ≤ ε :=
+  tfim_critical_polynomial_rates g hg
+
+-- K4Prime
+example (g : ℝ) (hg : 0 < g) :
+    let K := tfimThermalCriticalCoupling g
+    ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ (L : ℕ) (b : Boundary),
+      ((b = .free ∧ 1 ≤ L) ∨ (b = .periodic ∧ 3 ≤ L)) →
+      c * Real.rpow ((L : ℝ) + 2) (-C) ≤ tfimGaussianKMSGap L b K g ∧
+      (∀ ρ : FaithfulDensityMatrix (SpinConfig (Site L)),
+        c * Real.rpow ((L : ℝ) + 2) (-C - 2) *
+          umegakiEntropy ρ (gibbsDensity _ (hamiltonian_isHermitian L b K g)) ≤
+            gaussianEntropyProduction (hamiltonian_isHermitian L b K g) (pauliProposals L) ρ) ∧
+      ∀ ε : ℝ, 0 < ε → ε ≤ 1 / 2 → ∀ t : ℝ,
+        c⁻¹ * Real.rpow ((L : ℝ) + 2) C *
+          ((L : ℝ)^2 / 2 * (Real.log 2 + 4*K + 2*g) + Real.log (1 / (2*ε))) ≤ t →
+        ∀ ρ : Matrix (SpinConfig (Site L)) (SpinConfig (Site L)) ℂ,
+          ρ.PosSemidef → ρ.trace = 1 →
+            matrixTraceNorm (gaussianStateEvolution (hamiltonian_isHermitian L b K g)
+              (pauliProposals L) t ρ -
+                (gibbsDensity _ (hamiltonian_isHermitian L b K g)).matrix) / 2 ≤ ε :=
+  tfim_critical_polynomial_rates_from_BG_and_DSS subcriticalSharpness finiteIsingDSS g hg
+
+-- K5
+example (g : ℝ) (hg : 0 < g) :
+    let K := tfimThermalCriticalCoupling g
+    (∃ A : ℝ,0<A ∧ ∀ (L : ℕ) (b : Boundary),8≤L →
+      let σ := gibbsDensity _ (hamiltonian_isHermitian L b K g)
+      let η := A*Real.log ((L:ℝ)+2)^2/(L:ℝ)^2
+      tfimGaussianKMSGap L b K g≤η ∧
+      (∀ α : ℝ,(∀ ρ : FaithfulDensityMatrix (SpinConfig (Site L)),
+        α*umegakiEntropy ρ σ≤gaussianEntropyProduction (hamiltonian_isHermitian L b K g)
+          (pauliProposals L) ρ) → α≤2*η) ∧
+      (∀ t : ℝ,0≤t → (∀ ρ : Matrix (SpinConfig (Site L)) (SpinConfig (Site L)) ℂ,
+        ρ.PosSemidef → ρ.trace=1 → matrixTraceNorm
+          (gaussianStateEvolution (hamiltonian_isHermitian L b K g) (pauliProposals L) t ρ-σ.matrix)/2≤1/4) →
+        Real.log 2 / η≤t)) ∧
+    (∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ (L : ℕ) (b : Boundary),
+      ((b = .free ∧ 1 ≤ L) ∨ (b = .periodic ∧ 3 ≤ L)) →
+      c * Real.rpow ((L : ℝ) + 2) (-C) ≤ tfimGaussianKMSGap L b K g ∧
+      (∀ ρ : FaithfulDensityMatrix (SpinConfig (Site L)),
+        c * Real.rpow ((L : ℝ) + 2) (-C - 2) *
+          umegakiEntropy ρ (gibbsDensity _ (hamiltonian_isHermitian L b K g)) ≤
+            gaussianEntropyProduction (hamiltonian_isHermitian L b K g) (pauliProposals L) ρ) ∧
+      ∀ ε : ℝ, 0 < ε → ε ≤ 1 / 2 → ∀ t : ℝ,
+        c⁻¹ * Real.rpow ((L : ℝ) + 2) C *
+          ((L : ℝ)^2 / 2 * (Real.log 2 + 4*K + 2*g) + Real.log (1 / (2*ε))) ≤ t →
+        ∀ ρ : Matrix (SpinConfig (Site L)) (SpinConfig (Site L)) ℂ,
+          ρ.PosSemidef → ρ.trace = 1 →
+            matrixTraceNorm (gaussianStateEvolution (hamiltonian_isHermitian L b K g)
+              (pauliProposals L) t ρ -
+                (gibbsDensity _ (hamiltonian_isHermitian L b K g)).matrix) / 2 ≤ ε) :=
+  tfim_critical_two_sided_from_BG_and_DSS subcriticalSharpness finiteIsingDSS g hg
+
+-- K6
+example (K g : ℝ) (hg : 0 < g) (ho : tfimThermalCriticalCoupling g < K) :
+    (OrderedGaussianExponentialSlowdown .periodic K g ∧
+      OrderedGaussianExponentialSlowdown .free K g) ∧
+    (∃ C : ℝ, 0 < C ∧ ∀ (L : ℕ) (b : Boundary),
+      ((b = .free ∧ 1 ≤ L) ∨ (b = .periodic ∧ 3 ≤ L)) →
+      Real.exp (-C * ((L : ℝ) + 1)) ≤ tfimGaussianKMSGap L b K g ∧
+      (∀ ρ : FaithfulDensityMatrix (SpinConfig (Site L)),
+        Real.exp (-C * ((L : ℝ) + 1)) *
+          umegakiEntropy ρ (gibbsDensity _ (hamiltonian_isHermitian L b K g)) ≤
+            gaussianEntropyProduction (hamiltonian_isHermitian L b K g) (pauliProposals L) ρ) ∧
+      ∀ ε : ℝ, 0 < ε → ε < 1 → ∀ t : ℝ,
+        Real.exp (C * ((L : ℝ) + 1)) * (1 + Real.log ε⁻¹) ≤ t →
+        ∀ ρ : Matrix (SpinConfig (Site L)) (SpinConfig (Site L)) ℂ,
+          ρ.PosSemidef → ρ.trace = 1 →
+            matrixTraceNorm (gaussianStateEvolution (hamiltonian_isHermitian L b K g)
+              (pauliProposals L) t ρ -
+                (gibbsDensity _ (hamiltonian_isHermitian L b K g)).matrix) / 2 ≤ ε) := by
+  let G : ℝ≥0 := ⟨g,hg.le⟩
+  obtain ⟨B,M,m,hFields,hPlus,hOrder⟩ := Ordered.registrations G hg
+  obtain ⟨S,free,wired,hAgree,hLimits⟩ := orderedBGNativeDyadicCountableAgreement G hg
+  refine @tfim_ordered_two_sided_from_BG_native_nonexceptional_shell
+    Ordered.centered Ordered.hard Ordered.single K G hg ho B M m
+    hFields hPlus hOrder S free wired hAgree ?_ finiteIsingGHS
+  intro v hcv _ hv hgood
+  have hv' : 0 < v := (tfim_thermalCriticalCoupling_pos hg.le).trans hcv
+  let ρ := orderedBGRawRatio g v
+  have hρ : 0 ≤ ρ := div_nonneg (mul_nonneg (by norm_num) hv) hg.le
+  have he : free ρ = wired ρ := ProbabilityMeasure.toMeasure_injective
+    (hAgree.agreement ρ hρ hgood)
+  obtain ⟨hF,hW⟩ := hLimits v hv
+  refine ⟨hF,hW,?_⟩
+  have hw : OrderedBGWiredDyadicPhysicalInput v hv g hg (free ρ) := he.symm ▸ hW
+  exact Upper.uniqueness_of_inputs v g hv' hg (free ρ) hF hw
+    (Unique.upperPair_tendsto v g hv' hg (free ρ) hF hw)
+
+-- K8
+example (g : ℝ) (hg : 0 < g) :
+    let K := tfimThermalCriticalCoupling g
+    ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ (L : ℕ) (b : Boundary)
+      (hadm : (b = .free ∧ 1 ≤ L) ∨ (b = .periodic ∧ 3 ≤ L)),
+      c * Real.rpow ((L : ℝ) + 2) (-C) ≤
+        rodHeatBathGap L b K g (by rcases hadm with h | h <;> omega) hg :=
+  rod_critical_polynomial_gap_from_BG_and_DSS subcriticalSharpness finiteIsingDSS g hg
+
+-- K9
+example (g : ℝ) (hg : 0 < g) :
+    let K := tfimThermalCriticalCoupling g
+    ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ (L : ℕ) (b : Boundary)
+      (hadm : (b = .free ∧ 1 ≤ L) ∨ (b = .periodic ∧ 3 ≤ L)),
+      c * Real.rpow (min 1 (rodHeatBathGap L b K g
+        (by rcases hadm with h | h <;> omega) hg) / ((L : ℝ)^2 + 2)) C ≤
+          tfimGaussianKMSGap L b K g :=
+  tfim_critical_rod_comparison_from_BG_and_DSS subcriticalSharpness finiteIsingDSS g hg
+
+end TFIMCKG

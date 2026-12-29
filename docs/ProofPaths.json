@@ -1,0 +1,361 @@
+{
+  "branch_body_paths": {
+    "TFIMCKG.Mixing.criticalMixing": {
+      "TFIMCKG.finiteIsingDSS": [
+        "TFIMCKG.Mixing.criticalMixing",
+        "TFIMCKG.tfim_critical_polynomial_rates_proof",
+        "TFIMCKG.finiteIsingDSS"
+      ],
+      "TFIMCKG.subcriticalSharpness": [
+        "TFIMCKG.Mixing.criticalMixing",
+        "TFIMCKG.tfim_critical_polynomial_rates_proof",
+        "TFIMCKG.subcriticalSharpness"
+      ],
+      "TFIMCKG.tfim_critical_polynomial_rates_proof": [
+        "TFIMCKG.Mixing.criticalMixing",
+        "TFIMCKG.tfim_critical_polynomial_rates_proof"
+      ]
+    },
+    "TFIMCKG.Mixing.criticalSlowdown": {
+      "TFIMCKG.tfim_critical_three_rates_logTwo_at_fixed_field": [
+        "TFIMCKG.Mixing.criticalSlowdown",
+        "TFIMCKG.Mixing.criticalLower",
+        "TFIMCKG.tfim_critical_three_rates_logTwo_at_fixed_field"
+      ]
+    },
+    "TFIMCKG.Mixing.exponentialUpper": {
+      "TFIMCKG.tfim_exponential_rates_proof": [
+        "TFIMCKG.Mixing.exponentialUpper",
+        "TFIMCKG.tfim_exponential_rates_proof"
+      ]
+    },
+    "TFIMCKG.Mixing.orderedSlowdown": {
+      "TFIMCKG.Unique.upperPair_tendsto": [
+        "TFIMCKG.Mixing.orderedSlowdown",
+        "TFIMCKG.tfim_ordered_slowdown",
+        "TFIMCKG.Unique.upperPair_tendsto"
+      ],
+      "TFIMCKG.Upper.uniqueness_of_inputs": [
+        "TFIMCKG.Mixing.orderedSlowdown",
+        "TFIMCKG.tfim_ordered_slowdown",
+        "TFIMCKG.Upper.uniqueness_of_inputs"
+      ],
+      "TFIMCKG.finiteIsingGHS": [
+        "TFIMCKG.Mixing.orderedSlowdown",
+        "TFIMCKG.tfim_ordered_slowdown",
+        "TFIMCKG.finiteIsingGHS"
+      ],
+      "TFIMCKG.orderedBGFinitePlusGhostMean_tendsto": [
+        "TFIMCKG.Mixing.orderedSlowdown",
+        "TFIMCKG.tfim_ordered_slowdown",
+        "TFIMCKG.Ordered.registrations",
+        "TFIMCKG.orderedBGFinitePlusGhostMean_tendsto"
+      ],
+      "TFIMCKG.orderedBGNativeDyadicCountableAgreement": [
+        "TFIMCKG.Mixing.orderedSlowdown",
+        "TFIMCKG.tfim_ordered_slowdown",
+        "TFIMCKG.orderedBGNativeDyadicCountableAgreement"
+      ],
+      "TFIMCKG.tfim_ordered_slowdown": [
+        "TFIMCKG.Mixing.orderedSlowdown",
+        "TFIMCKG.tfim_ordered_slowdown"
+      ]
+    },
+    "TFIMCKG.Mixing.rapidMixing": {
+      "TFIMCKG.Mixing.disorderedMLSI": [
+        "TFIMCKG.Mixing.rapidMixing",
+        "TFIMCKG.Mixing.disorderedMLSI"
+      ],
+      "TFIMCKG.entropyFlowCDLSinglePairBound_exists": [
+        "TFIMCKG.Mixing.rapidMixing",
+        "TFIMCKG.Mixing.disorderedMLSI",
+        "TFIMCKG.entropyFlowCDLSinglePairBound_exists"
+      ],
+      "TFIMCKG.finiteIsingDSS": [
+        "TFIMCKG.Mixing.rapidMixing",
+        "TFIMCKG.Mixing.disorderedMLSI",
+        "TFIMCKG.finiteIsingDSS"
+      ],
+      "TFIMCKG.qubitProductGross": [
+        "TFIMCKG.Mixing.rapidMixing",
+        "TFIMCKG.Mixing.disorderedMLSI",
+        "TFIMCKG.qubitProductGross"
+      ],
+      "TFIMCKG.subcriticalSharpness": [
+        "TFIMCKG.Mixing.rapidMixing",
+        "TFIMCKG.Mixing.disorderedMLSI",
+        "TFIMCKG.subcriticalSharpness"
+      ]
+    }
+  },
+  "checked_paths": [
+    [
+      "TFIMCKG.Mixing.rapidMixing",
+      "TFIMCKG.Mixing.disorderedMLSI"
+    ],
+    [
+      "TFIMCKG.Mixing.rapidMixing",
+      "TFIMCKG.Mixing.disorderedMLSI",
+      "TFIMCKG.subcriticalSharpness"
+    ],
+    [
+      "TFIMCKG.Mixing.rapidMixing",
+      "TFIMCKG.Mixing.disorderedMLSI",
+      "TFIMCKG.finiteIsingDSS"
+    ],
+    [
+      "TFIMCKG.Mixing.rapidMixing",
+      "TFIMCKG.Mixing.disorderedMLSI",
+      "TFIMCKG.qubitProductGross"
+    ],
+    [
+      "TFIMCKG.Mixing.rapidMixing",
+      "TFIMCKG.Mixing.disorderedMLSI",
+      "TFIMCKG.entropyFlowCDLSinglePairBound_exists"
+    ],
+    [
+      "TFIMCKG.Mixing.criticalSlowdown",
+      "TFIMCKG.Mixing.criticalLower",
+      "TFIMCKG.tfim_critical_three_rates_logTwo_at_fixed_field"
+    ],
+    [
+      "TFIMCKG.Mixing.criticalMixing",
+      "TFIMCKG.tfim_critical_polynomial_rates_proof"
+    ],
+    [
+      "TFIMCKG.Mixing.criticalMixing",
+      "TFIMCKG.tfim_critical_polynomial_rates_proof",
+      "TFIMCKG.subcriticalSharpness"
+    ],
+    [
+      "TFIMCKG.Mixing.criticalMixing",
+      "TFIMCKG.tfim_critical_polynomial_rates_proof",
+      "TFIMCKG.finiteIsingDSS"
+    ],
+    [
+      "TFIMCKG.Mixing.orderedSlowdown",
+      "TFIMCKG.tfim_ordered_slowdown"
+    ],
+    [
+      "TFIMCKG.Mixing.orderedSlowdown",
+      "TFIMCKG.tfim_ordered_slowdown",
+      "TFIMCKG.Ordered.registrations",
+      "TFIMCKG.orderedBGFinitePlusGhostMean_tendsto"
+    ],
+    [
+      "TFIMCKG.Mixing.orderedSlowdown",
+      "TFIMCKG.tfim_ordered_slowdown",
+      "TFIMCKG.orderedBGNativeDyadicCountableAgreement"
+    ],
+    [
+      "TFIMCKG.Mixing.orderedSlowdown",
+      "TFIMCKG.tfim_ordered_slowdown",
+      "TFIMCKG.finiteIsingGHS"
+    ],
+    [
+      "TFIMCKG.Mixing.orderedSlowdown",
+      "TFIMCKG.tfim_ordered_slowdown",
+      "TFIMCKG.Unique.upperPair_tendsto"
+    ],
+    [
+      "TFIMCKG.Mixing.orderedSlowdown",
+      "TFIMCKG.tfim_ordered_slowdown",
+      "TFIMCKG.Upper.uniqueness_of_inputs"
+    ],
+    [
+      "TFIMCKG.Mixing.exponentialUpper",
+      "TFIMCKG.tfim_exponential_rates_proof"
+    ],
+    [
+      "TFIMCKG.tfim_mixing_2d",
+      "TFIMCKG.Mixing.mixingTime"
+    ],
+    [
+      "TFIMCKG.tfim_mixing_2d",
+      "TFIMCKG.tfimThermalCriticalCoupling"
+    ],
+    [
+      "TFIMCKG.tfim_mixing_2d",
+      "TFIMCKG.Mixing.mixingTime",
+      "TFIMCKG.Mixing.Mixed",
+      "TFIMCKG.hamiltonian"
+    ],
+    [
+      "TFIMCKG.tfim_mixing_2d",
+      "TFIMCKG.Mixing.mixingTime",
+      "TFIMCKG.Mixing.Mixed",
+      "TFIMCKG.pauliProposals"
+    ],
+    [
+      "TFIMCKG.tfim_mixing_2d",
+      "TFIMCKG.Mixing.mixingTime",
+      "TFIMCKG.Mixing.Mixed",
+      "TFIMCKG.gibbsState"
+    ],
+    [
+      "TFIMCKG.tfim_mixing_2d",
+      "TFIMCKG.Mixing.mixingTime",
+      "TFIMCKG.Mixing.Mixed",
+      "TFIMCKG.gaussianStateEvolution"
+    ],
+    [
+      "TFIMCKG.tfim_mixing_2d",
+      "TFIMCKG.Mixing.mixingTime",
+      "TFIMCKG.Mixing.Mixed",
+      "TFIMCKG.gaussianStateEvolution",
+      "TFIMCKG.gaussianUnweightedVectorGenerator",
+      "TFIMCKG.gaussianGeneratorLinearMap",
+      "TFIMCKG.gaussianGenerator"
+    ],
+    [
+      "TFIMCKG.tfim_mixing_2d",
+      "TFIMCKG.Mixing.mixingTime",
+      "TFIMCKG.Mixing.Mixed",
+      "TFIMCKG.matrixTraceNorm"
+    ]
+  ],
+  "declarations": {
+    "axiom": 3,
+    "ctors": 1382,
+    "def": 17322,
+    "opaque": 58,
+    "quot": 4,
+    "recs": 1246,
+    "thm": 77068,
+    "types": 1244
+  },
+  "graph_sha256": "18a4f47fa7cf8e041b19ac885494896d529b557c467f62b493a1a7265c624558",
+  "isolated": {
+    "auxiliaries": [
+      "TFIMCKG.Reader.paper._proof_10",
+      "TFIMCKG.Reader.paper._proof_11",
+      "TFIMCKG.Reader.paper._proof_12",
+      "TFIMCKG.Reader.paper._proof_13",
+      "TFIMCKG.Reader.paper._proof_14",
+      "TFIMCKG.Reader.paper._proof_15",
+      "TFIMCKG.Reader.paper._proof_16",
+      "TFIMCKG.Reader.paper._proof_2",
+      "TFIMCKG.Reader.paper._proof_3",
+      "TFIMCKG.Reader.paper._proof_4",
+      "TFIMCKG.Reader.paper._proof_5",
+      "TFIMCKG.Reader.paper._proof_6",
+      "TFIMCKG.Reader.paper._proof_7",
+      "TFIMCKG.Reader.paper._proof_8",
+      "TFIMCKG.Reader.paper._proof_9",
+      "_private.MathlibStatement.0.TFIMCKG.Reader.paper._proof_1"
+    ],
+    "closure": 42353,
+    "graph": "71d32488e646c2915c40636a19fd0cb7e1ec9601b94ecab0901297deb9503857"
+  },
+  "proof_links": [
+    [
+      "TFIMCKG.Reader.explicitSquare",
+      "TFIMCKG.Reader.square"
+    ],
+    [
+      "TFIMCKG.Reader.square",
+      "TFIMCKG.tfim_mixing_2d"
+    ]
+  ],
+  "roots": {
+    "TFIMCKG.Mixing.criticalMixing": {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "bodies": 80550,
+      "closure": 81433,
+      "direct_body": 175,
+      "direct_type": 35
+    },
+    "TFIMCKG.Mixing.criticalSlowdown": {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "bodies": 66414,
+      "closure": 67166,
+      "direct_body": 87,
+      "direct_type": 36
+    },
+    "TFIMCKG.Mixing.exponentialUpper": {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "bodies": 68409,
+      "closure": 69189,
+      "direct_body": 165,
+      "direct_type": 30
+    },
+    "TFIMCKG.Mixing.orderedSlowdown": {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "bodies": 74519,
+      "closure": 75283,
+      "direct_body": 88,
+      "direct_type": 31
+    },
+    "TFIMCKG.Mixing.rapidMixing": {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "bodies": 77881,
+      "closure": 78793,
+      "direct_body": 277,
+      "direct_type": 31
+    },
+    "TFIMCKG.Reader.explicitSquare": {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "bodies": 96304,
+      "closure": 97347,
+      "direct_body": 499,
+      "direct_type": 1
+    },
+    "TFIMCKG.Reader.paper": {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "bodies": 41959,
+      "closure": 42353,
+      "direct_body": 255,
+      "direct_type": 0
+    },
+    "TFIMCKG.Reader.square": {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "bodies": 96256,
+      "closure": 97298,
+      "direct_body": 365,
+      "direct_type": 323
+    },
+    "TFIMCKG.tfim_mixing_2d": {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "bodies": 96233,
+      "closure": 97275,
+      "direct_body": 47,
+      "direct_type": 41
+    }
+  }
+}

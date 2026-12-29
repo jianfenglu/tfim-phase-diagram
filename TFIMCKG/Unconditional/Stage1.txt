@@ -1,0 +1,42 @@
+2026-12-28 · Finite Ising inputs
+Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
+Base commit 435256d9109456a9babbb3ca2e08b3603f0f271b
+Mathlib 56a005855ea17e0b0958f73ec801ae140b0a1679
+
+Source SHA-256
+dadbb7a175c7ed65650e15ebc6a55a78dd4ad897fc3cc5a57acc92553abaa14c  TFIMCKG/Unconditional/DSS/Conditioning.lean
+ad2e23ad1557cb9d24b27520a49a1f604ff3b45fabd35e62c11e49dd773d6821  TFIMCKG/Unconditional/DSS/Induction.lean
+40cd6ec283973895d61877a52dd935f252844741880150ee0f6f216d2c9ed190  TFIMCKG/Unconditional/DSS/Mixture.lean
+bbfb8793924ff1191025a2b536ee0bfd17f1c46d8d70b428d38a88ef6bc96ce6  TFIMCKG/Unconditional/DSS/SingleSite.lean
+cc2b38459640f83302dcffc5b93229cc71e6447ecd92e0af656c50390ff0f848  TFIMCKG/Unconditional/DSS/Tilt.lean
+47ef651feff435b974f58766af749f212a81b8139ed9dd74ac1fab136f111a3c  TFIMCKG/Unconditional/GHS/Finite.lean
+1dbeca0e06b0f0863287b72101cf0c6b3fb11c253d1280634bb3e0a194883634  TFIMCKG/Unconditional/GHS/Polynomial.lean
+b94f8aee2043343d564ac4eb1500839b81f57cec813de8165bdd6567c08f9471  TFIMCKG/Unconditional/GHS/Site.lean
+a116da9c449da146821105799bbf46caa34566dc0fdfa78f900746c3d4d9712e  TFIMCKG/Unconditional/GHS/Third.lean
+
+Kernel replay from imports, both directories passed
+replaying TFIMCKG.Unconditional.DSS.Tilt
+replaying TFIMCKG.Unconditional.DSS.Mixture
+replaying TFIMCKG.Unconditional.DSS.Induction
+replaying TFIMCKG.Unconditional.DSS.SingleSite
+replaying TFIMCKG.Unconditional.DSS.Conditioning
+replaying TFIMCKG.Unconditional.GHS.Finite
+replaying TFIMCKG.Unconditional.GHS.Third
+replaying TFIMCKG.Unconditional.GHS.Polynomial
+replaying TFIMCKG.Unconditional.GHS.Site
+
+'TFIMCKG.finiteIsingDSS' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.FiniteDSS.centered' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.FiniteDSS.mag_toggle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.FiniteDSS.mag_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.FiniteDSS.exists_shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.finiteIsingGHS' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.GHS.sum_monomial_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.GHS.PositivePoly.exp_mul_sum_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.GHS.third_replica_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Transitive scan with docs/audits/december/ReleaseClosure.lean.txt restricted to the stage
+Stage modules 9, declarations 130, non-internal 58
+Declarations visited 19697
+Axioms [Quot.sound, Classical.choice, propext]
+CLOSURE SCAN PASSED

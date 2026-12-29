@@ -1,0 +1,160 @@
+2026-12-28 · Trace norm, thermal threshold, trajectory gap and detailed rates
+Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
+Base commit 435256d9109456a9babbb3ca2e08b3603f0f271b
+Mathlib 56a005855ea17e0b0958f73ec801ae140b0a1679
+
+Source SHA-256
+47a98f9c78d495737a0f84d4978edf24ece13d2fb17c7f17dff3dce409da11f9  TFIMCKG/Unconditional/Correspondence/Definitions.lean
+380386b3a2318697fcecfbb2be779dab530bc1136e85d0caddfc0d2e8984b442  TFIMCKG/Unconditional/Correspondence/Rates.lean
+f9a4685750b12ca2c0b3b4ca18de3919cc3c4727cadd2d50c00ceeccd893f2e2  TFIMCKG/Unconditional/Correspondence/RodL2.lean
+8bf4732dcf663b5b86d3a2060004a6b04d0c208ce9f4d8cf50802ca6680e4d51  TFIMCKG/Unconditional/Correspondence/Trace.lean
+
+Kernel replay from imports passed
+replaying TFIMCKG.Unconditional.Correspondence.Definitions
+replaying TFIMCKG.Unconditional.Correspondence.Rates
+replaying TFIMCKG.Unconditional.Correspondence.RodL2
+replaying TFIMCKG.Unconditional.Correspondence.Trace
+
+TFIMCKG.Mixing.matrixTraceNorm_eq_trace_sqrt.{u_1} {n : Type u_1} [Fintype n] [DecidableEq n] (X : Matrix n n ℂ) :
+  matrixTraceNorm X = (CFC.sqrt (X.conjTranspose * X)).trace.re
+TFIMCKG.Mixing.mixingTime_eq_schatten (L : ℕ) (b : Boundary) (K g ε : ℝ) :
+  mixingTime L b K g ε =
+    sInf
+      {t |
+        0 ≤ t ∧
+          sSup
+              {d |
+                ∃ ρ,
+                  ρ.PosSemidef ∧
+                    ρ.trace = 1 ∧
+                      have X := (gaussianStateEvolution ⋯ (pauliProposals L) t) ρ - gibbsState (hamiltonian L b K g) ⋯;
+                      (CFC.sqrt (X.conjTranspose * X)).trace.re / 2 = d} ≤
+            ε}
+TFIMCKG.Mixing.criticalCoupling_eq_limits (g : ℝ) (hg : 0 ≤ g) :
+  tfimThermalCriticalCoupling g =
+    sInf
+      {K |
+        0 ≤ K ∧
+          0 <
+            (nhdsWithin 0 (Set.Ioi 0)).limUnder fun v =>
+              Filter.atTop.limUnder fun R =>
+                have Q := hamiltonian (2 * R + 1) Boundary.free K g - ↑v • ∑ x, pauliZ x;
+                (pauliZ (criticalBoxCenter R) * NormedSpace.exp (-Q)).trace.re / (NormedSpace.exp (-Q)).trace.re}
+TFIMCKG.rodHeatBathGap_eq_sInf_memLp (L : ℕ) (b : Boundary) (K g : ℝ) (hL : 0 < L) (hg : 0 < g) :
+  have μ := rodMeasure L b K ⟨g, ⋯⟩;
+  rodHeatBathGap L b K g hL hg =
+    sInf
+      {r |
+        ∃ f,
+          MeasureTheory.MemLp f 2 μ ∧
+            0 < ProbabilityTheory.variance f μ ∧ r = rodDirichlet μ f / ProbabilityTheory.variance f μ}
+TFIMCKG.Mixing.criticalRates (g : ℝ) (hg : 0 < g) :
+  have K := tfimThermalCriticalCoupling g;
+  ∃ c C,
+    0 < c ∧
+      0 < C ∧
+        ∀ (L : ℕ) (b : Boundary),
+          b = Boundary.free ∧ 1 ≤ L ∨ b = Boundary.periodic ∧ 3 ≤ L →
+            c * (↑L + 2).rpow (-C) ≤ tfimGaussianKMSGap L b K g ∧
+              (∀ (ρ : FaithfulDensityMatrix (SpinConfig (Site L))),
+                  c * (↑L + 2).rpow (-C - 2) * umegakiEntropy ρ (gibbsDensity (hamiltonian L b K g) ⋯) ≤
+                    gaussianEntropyProduction ⋯ (pauliProposals L) ρ) ∧
+                ∀ (ε : ℝ),
+                  0 < ε →
+                    ε ≤ 1 / 2 →
+                      mixingTime L b K g ε ≤
+                        c⁻¹ * (↑L + 2).rpow C * (↑L ^ 2 / 2 * (Real.log 2 + 4 * K + 2 * g) + Real.log (1 / (2 * ε)))
+TFIMCKG.Mixing.exponentialRates (K g : ℝ) (hK : 0 ≤ K) (hg : 0 < g) :
+  ∃ C,
+    0 < C ∧
+      ∀ (L : ℕ) (b : Boundary),
+        b = Boundary.free ∧ 1 ≤ L ∨ b = Boundary.periodic ∧ 3 ≤ L →
+          Real.exp (-C * (↑L + 1)) ≤ tfimGaussianKMSGap L b K g ∧
+            (∀ (ρ : FaithfulDensityMatrix (SpinConfig (Site L))),
+                Real.exp (-C * (↑L + 1)) * umegakiEntropy ρ (gibbsDensity (hamiltonian L b K g) ⋯) ≤
+                  gaussianEntropyProduction ⋯ (pauliProposals L) ρ) ∧
+              ∀ (ε : ℝ), 0 < ε → ε < 1 → mixingTime L b K g ε ≤ Real.exp (C * (↑L + 1)) * (1 + Real.log (1 / ε))
+TFIMCKG.Mixing.orderedGap (K g : ℝ) (hg : 0 < g) (hK : tfimThermalCriticalCoupling g < K) :
+  ∃ C c, 0 < C ∧ 0 < c ∧ ∃ N, ∀ L ≥ N, ∀ (b : Boundary), tfimGaussianKMSGap L b K g ≤ C * Real.exp (-(c * ↑L))
+'TFIMCKG.Mixing.matrixTraceNorm_eq_trace_sqrt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Mixing.matrixTraceNorm_eq_trace_abs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Mixing.mixingTime_eq_schatten' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Mixing.criticalCoupling_eq_limits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Mixing.thermal_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.rodHeatBathGap_eq_sInf_memLp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.rodHeatBathGap_mul_variance_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Mixing.rodGap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Mixing.rodComparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Mixing.criticalGap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Mixing.orderedGap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Mixing.criticalRates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Mixing.exponentialRates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TFIMCKG.Mixing.disorderedClosedEntropy' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Manuscript correspondence and independent reviews · PASS
+Current main.tex SHA-256 52301cae55da1ee324cee5227bfa934dfc01f7de88586ad0e56f35452ca9f0de
+Reviewer dss · Trace and Definitions · STATEMENT PASS / PROOF PASS
+Lines 397–402, 549–553 and 580–600. The ordinary complex trace of the PSD
+square root is real. The formula applies to singular and nonnormal matrices.
+Distance is one half of the Schatten 1-norm. The thermal threshold uses the
+free central spin, first the volume limit, then the limit from positive fields.
+Both limits exist in the physical domain.
+Reviewer gross · Rates · STATEMENT PASS / PROOF PASS
+Seven precise applications with the original clock, proposal normalization,
+size and error restrictions. The closure includes the K4 provider, with
+sharpness and the finite DSS inequality both discharged by production proofs.
+Reviewer dss · RodL2 · STATEMENT PASS / PROOF PASS
+Lines 1392–1415, 1498–1500. The rate-one full-rod conditional variance sum
+is unchanged. Continuity on L² extends the Poincaré inequality from simple
+functions before division by variance. The two critical applications also
+checked against the full L² formula. Additional independent tests verified
+the real L² quotient and the split real/imaginary complex convention.
+All results in this step use the existing trajectory law.
+
+Reviewed source, proof and statement fingerprints
+TFIMCKG/Unconditional/Correspondence/Trace.lean source 8bf4732dcf663b5b86d3a2060004a6b04d0c208ce9f4d8cf50802ca6680e4d51
+TFIMCKG.Mixing.matrixTraceNorm_eq_trace_abs source statement 6c646d54fc74b53a0ae2eec3a3b1c16e2013f055ccd8a3f698b474001a4d29aa proof 9480c4e4aafc38b8e8c751fb25b6b4fd44a289e70d179862a0605a227b1d72ee
+TFIMCKG.Mixing.matrixTraceNorm_eq_trace_sqrt source statement c0d0e55769a5ea9b3c2ccb7566e2bfa9b6e243976e2c12a92729b647a5590877 proof 31ae71099cfa26ae95b9465563b418d15cb78de2ff28ac653aef9f75a708f252
+TFIMCKG/Unconditional/Correspondence/Definitions.lean source 47a98f9c78d495737a0f84d4978edf24ece13d2fb17c7f17dff3dce409da11f9
+TFIMCKG.Mixing.mixingTime_eq_schatten source statement 8cd418ac76f3be72e1eceaca80c3916fcf2c842c005face902ecfc8929de1926 proof d8562708ca2f90e0ccb67f288396d2fa0b432dbe769e3b286394f1526acf2b77
+TFIMCKG.Mixing.thermal_limit source statement 4acfe9a76cb1a3974e9496179178ac7db516238b0097fffbda4196f5b1b661af proof b639451bc8cd4038506a414aaadd67c6499ec6613a532ca8f86f3dd0f71f9c1e
+TFIMCKG.Mixing.criticalCoupling_eq_limits source statement d932365dfdd63064251bb946e00b8e1b37fe91c978b2b67cea9edd0eade9826c proof 9a9d1f48a6a08055125c5cdd6e407188b2f0160cacdc69d4cc302e9e7536751f
+TFIMCKG.Mixing.matrixTraceNorm_eq_trace_abs ABI 6987 b7a7c80173932392f70bd8c9e6df56505f04844475ed27ee85ae708654a2996e propext,Classical.choice,Quot.sound
+TFIMCKG.Mixing.matrixTraceNorm_eq_trace_sqrt ABI 10233 50b93fca13b6ac7601d9a7c89f943a7c125a501777d2dc037e206cdbbe2b7449 propext,Classical.choice,Quot.sound
+TFIMCKG.Mixing.mixingTime_eq_schatten ABI 47303 22cad6d8cc1891e307b0f0033f9eeb8a740b02daa903f7117f91b011467b9b61 propext,Classical.choice,Quot.sound
+TFIMCKG.Mixing.thermal_limit ABI 3372 5d05860efff47064ce350fbbd8f7879e6ba7f3b156630e38c87ed1a7ae711d11 propext,Classical.choice,Quot.sound
+TFIMCKG.Mixing.criticalCoupling_eq_limits ABI 233626 65c83a776b136c8bdd5dafb210c50d3977b6bd9169e029fcf71daab5dfdd7fe6 propext,Classical.choice,Quot.sound
+All declared names 5
+PASS
+
+TFIMCKG.Mixing.disorderedClosedEntropy TFIMCKG.Unconditional.Correspondence.Rates 37245 5e90b2e335d97e4f95d91aa48773e76555990839ff3796b5884fc45bf81e5e52 propext,Classical.choice,Quot.sound
+TFIMCKG.Mixing.rodGap TFIMCKG.Unconditional.Correspondence.Rates 6088 d3fa80319edef1124eaa441246fa70cc805f0bf97b4168f882463ce887d53e6a propext,Classical.choice,Quot.sound
+TFIMCKG.Mixing.rodComparison TFIMCKG.Unconditional.Correspondence.Rates 8053 310c5bf7d8313c0789bc069460fc630b136d71e678d6698553bc5be7c4af366b propext,Classical.choice,Quot.sound
+TFIMCKG.Mixing.criticalGap TFIMCKG.Unconditional.Correspondence.Rates 6514 b2fdac6f32bc81dfc795ef7b370b25a53da1b341ccffde39f634643befef9331 propext,Classical.choice,Quot.sound
+TFIMCKG.Mixing.orderedGap TFIMCKG.Unconditional.Correspondence.Rates 4738 8e3da0a9926f18392974b805c9be0d8d1ff3ee22849edde7ef3e528984064559 propext,Classical.choice,Quot.sound
+TFIMCKG.Mixing.criticalRates TFIMCKG.Unconditional.Correspondence.Rates 35282 1ba4d6637f075d1dd868b4538f1f9497cd2bf7fb1451480e343e4c1afc050e71 propext,Classical.choice,Quot.sound
+TFIMCKG.Mixing.exponentialRates TFIMCKG.Unconditional.Correspondence.Rates 26715 78e04b62890743e9d3c43aeca1bd6e7b26af1e3d9261f99b0cd8aad0e49de7c0 propext,Classical.choice,Quot.sound
+Passed the three-axiom check for 7 noninternal names in the reviewed Rates module.
+
+name	file	line	header-sha256	body-sha256
+disorderedClosedEntropy	Rates.lean	20	0281af900f6525a1506a1fc849ecf4daab9f25edaed3dcf604b6efecd4da5676	94dd54ac114cc7e5e828250743604d6f89b6ba6f96f07292f81d1dd02f47acc9
+rodGap	Rates.lean	35	a0f27d36b674bb02265986ad027a9e48c9eb7cd441eae732db27d81da5326ce7	0c97ff7229f55bd40a51110ec0aefc98d9ade0b18e9ab99b9a5d8d920687b684
+rodComparison	Rates.lean	44	38c3f51f2a82b0fa3ceb235e06076bee9d7706e2ee18f9e5d9f18569cdeb59f7	03d7030cc05b288ef94dada71b8b246be6a22c51e98ba16114f318bee77d6e31
+criticalGap	Rates.lean	54	5f5e258cb4db1cc7a72f605f6b0c7986f1f5ad185df7498918d74c91b3a7d20e	ea153fbb41f1b83be6a460cb5e5ab894751f970dea9e25e25a0fe77d55605df1
+orderedGap	Rates.lean	62	f95bb47767040bd5d007e365bbf2c11089587cccc3c1d3f1b48ae2c35db99351	ab863ae3282c023252137eabfb55f674912c2734b2b53da72737aa4d73b2dc82
+criticalRates	Rates.lean	78	18c224d56d65ad666a92d85bff2abfb2aeffa7ff642265bd8b6dd669a7db834d	ac853aa84130732cd67caa4fb322d36b1652e31b0d0579eace43b1a084dda088
+exponentialRates	Rates.lean	108	65e3a438c199a6a128c97bedded7280cb5593a33f97a2f4afe98f717033dff59	5df6e8d0c4c3c9aa03866ba04d469d5e7bd2a4518d0c06033304511c31918208
+
+TFIMCKG/Unconditional/Correspondence/RodL2.lean source f9a4685750b12ca2c0b3b4ca18de3919cc3c4727cadd2d50c00ceeccd893f2e2
+TFIMCKG.rodHeatBathGap_mul_variance_le source statement 4bdcc6fd6ac8e8bc8e41f72624d576eece566f0eda9f728245c2b3a171de2330 proof 008800694fc8f2567550ea54a91cacf916d3c23554edd4ee43782d495b9988f9
+TFIMCKG.rodHeatBathGap_eq_sInf_memLp source statement b272f5c568d281a4f30764fabe2faf46fcd1927a428b2665cc5e6ee79c4f6d8a proof df9a1f16c4b837fdbd017dbfe929b50331c6f4887ea6d35e9c0c4f2986b2e65e
+TFIMCKG.rodHeatBathGap_mul_variance_le ABI 13738 c4d6468948e715155cbc45acec6bfb1fb5e5f51ba6f40f3872c814399571df9d propext,Classical.choice,Quot.sound
+TFIMCKG.rodHeatBathGap_eq_sInf_memLp ABI 15796 dfc1925209779b93287d3f59c6e7ed8d310eab0310b49c468b311addb8ebcb5b propext,Classical.choice,Quot.sound
+All declared names 2
+PASS
+
+Transitive scan using docs/audits/december/ReleaseClosure.lean.txt restricted to this stage and its new imports
+Stage modules 100, declarations 1286, non-internal 577
+Declarations visited 97599
+Axioms [Quot.sound, Classical.choice, propext]
+CLOSURE SCAN PASSED

@@ -1,0 +1,130 @@
+module
+
+public import MathlibStatement
+public import Manuscript
+
+/-!
+# A proof of the mathlib-only specification
+
+The boundary flag selects the existing theorem at either boundary.
+No choice of dynamics or upper and lower bounds is supplied as a premise.
+-/
+
+open Filter
+open scoped ComplexOrder Matrix MatrixOrder Matrix.Norms.L2Operator Topology
+set_option autoImplicit false
+
+namespace TFIMCKG.Reader
+open Mixing
+
+/-- Theorem 1.1 in two dimensions, with all model definitions in the statement. -/
+public theorem explicitSquare : paper := by
+  unfold paper
+  intro K g hK hg V Ω M z X Y Z S near bonds Q mean m ordered κ
+  let bc : Bool → Boundary := fun p => if p then .periodic else .free
+  have hQ (L : ℕ) (p : Bool) (k : ℝ) : Q L p k = hamiltonian L (bc p) k g := by
+    cases p <;> rfl
+  have hmean (k v : ℝ) : mean k v = (fun R => thermalCenteredMean R k g v) := by
+    funext R
+    dsimp only [mean]
+    rw [Matrix.trace_mul_comm]
+    rfl
+  have hn : ordered.Nonempty := by
+    obtain ⟨k,hk,r,hr,hm⟩ := tfim_thermalOrderedSet_nonempty g hg
+    refine ⟨k,hk,?_⟩
+    dsimp only [m]
+    simp only [hmean]
+    exact hr.trans_eq (thermal_limit hm).limUnder_eq.symm
+  obtain ⟨_,_,hgen,hpos,hfast,hslow,hpoly,hord,hexp⟩ := square K g hK hg
+  refine ⟨?_,hn,isGLB_csInf hn ⟨0,fun _ hu => hu.1⟩,hpos,?_⟩
+  · intro k hk
+    dsimp only [m]
+    simp only [hmean]
+    constructor
+    · intro v hv
+      have h := thermalPositiveField_tendsto hk hg hv.le
+      rw [h.limUnder_eq]
+      exact h
+    · have h := thermal_limit (tfimThermalMagnetization_limit hk hg)
+      rw [h.limUnder_eq]
+      exact h
+  have h : ∀ L p, (Q L p K).IsHermitian := by
+    intro L p
+    rw [hQ]
+    exact hamiltonian_isHermitian L (bc p) K g
+  refine ⟨h,?_⟩
+  intro G
+  let T := fun (L : ℕ) (p : Bool) =>
+    (gaussianGeneratorLinearMap (hamiltonian_isHermitian L (bc p) K g)
+      (pauliProposals L)).toContinuousLinearMap
+  have hT (L : ℕ) (p : Bool) (ρ : M L) : T L p ρ = G L p ρ := by
+    cases p
+    · exact hgen L .free ρ
+    · exact hgen L .periodic ρ
+  refine ⟨T,hT,?_,?_⟩
+  · intro T' H
+    funext L p
+    exact ContinuousLinearMap.ext fun ρ => (H L p ρ).trans (hT L p ρ).symm
+  intro D times τ
+  have hD (L : ℕ) (p : Bool) (t : ℝ) : D L p t = distances L (bc p) K g t := by
+    let W := NormedSpace.exp (-hamiltonian L (bc p) K g)
+    have hs : W.trace⁻¹ • W = gibbsState _ (hamiltonian_isHermitian L (bc p) K g) := by
+      change (gibbsWeight _).trace⁻¹ • gibbsWeight (hamiltonian L (bc p) K g) = _
+      rw [gibbsWeight_trace _ (hamiltonian_isHermitian L (bc p) K g),
+        ← Complex.ofReal_inv, Complex.coe_smul]
+      rfl
+    dsimp only [W] at hs
+    dsimp only [D, T, distances]
+    simp only [hQ, hs, matrixTraceNorm_eq_trace_sqrt, gaussianStateEvolution_eq_physical_exp]
+    rfl
+  refine ⟨?_,?_,?_,?_,?_,?_,?_⟩
+  · intro L p t
+    rw [hD]
+    exact max_distance L (bc p) K g t
+  · intro L p ε hL hε
+    have hr : times L p ε = Set.Ici (mixingTime L (bc p) K g ε) := by
+      dsimp only [times]
+      simp only [hD]
+      exact times_eq_closed_ray L (bc p) K g ε hL hε
+    dsimp only [τ]
+    rw [hr, isLeast_Ici.csInf_eq]
+    exact isLeast_Ici
+  · intro hp hlt
+    obtain ⟨C,hC,H⟩ := hfast hp hlt
+    refine ⟨C,hC,?_⟩
+    intro L p
+    cases p
+    · exact H L .free
+    · exact H L .periodic
+  · intro he
+    obtain ⟨c,hc,H⟩ := hslow he
+    refine ⟨c,hc,?_⟩
+    intro L p
+    cases p
+    · exact H L .free
+    · exact H L .periodic
+  · intro hp he
+    obtain ⟨C,hC,H⟩ := hpoly hp he
+    refine ⟨C,hC,?_⟩
+    intro L p
+    cases p
+    · exact H L .free
+    · exact H L .periodic
+  · intro hp hgt
+    obtain ⟨c,hc,N,H⟩ := hord hp hgt
+    refine ⟨c,hc,N,?_⟩
+    intro L p
+    cases p
+    · exact H L .free
+    · exact H L .periodic
+  · intro hp
+    obtain ⟨C,hC,H⟩ := hexp hp
+    refine ⟨C,hC,?_⟩
+    intro L p
+    cases p
+    · exact H L .free
+    · exact H L .periodic
+
+#print axioms TFIMCKG.Reader.explicitSquare
+
+end TFIMCKG.Reader

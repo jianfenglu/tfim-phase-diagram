@@ -1,0 +1,48 @@
+module
+public import Lean
+
+/-!
+Compare the exposed values of the same definition in separately compiled
+modules. Each must have type Prop. Check the actual type of the theorem in
+the proof module. Expression comparison is structural, up to binder names
+and annotations. This utility makes no assertion about provable equivalence.
+-/
+
+open Lean
+public section
+namespace TFIMCKG.Audit
+
+def readConstantFromFile (file : System.FilePath) (name : Name) : IO ConstantInfo := do
+  let server := OLeanLevel.server.adjustFileName file
+  let priv := OLeanLevel.private.adjustFileName file
+  let parts ← readModuleDataParts #[file, server, priv]
+  let some (data, _) := parts.back? | throw (IO.userError "Empty module")
+  let entries := data.constants.filter (fun c => c.name == name)
+  unless entries.size == 1 do throw (IO.userError s!"Expected one entry for {name}")
+  return entries[0]!
+
+def paperValue (file : System.FilePath) : IO Expr := do
+  let .defnInfo d ← readConstantFromFile file `TFIMCKG.Reader.paper
+    | throw (IO.userError "Expected an exposed definition")
+  unless d.levelParams.isEmpty && d.type == mkSort .zero do
+    throw (IO.userError "Expected a closed proposition")
+  return d.value
+
+def checkTheoremType (file : System.FilePath) : IO Unit := do
+  let .thmInfo t ← readConstantFromFile file `TFIMCKG.Reader.explicitSquare
+    | throw (IO.userError "Expected the explicit theorem")
+  unless t.levelParams.isEmpty && t.type == mkConst `TFIMCKG.Reader.paper do
+    throw (IO.userError "Wrong theorem type")
+
+end TFIMCKG.Audit
+
+def main (args : List String) : IO Unit := do
+  let [mode, proof, original, sample] := args
+    | throw (IO.userError "Expected comparison mode and three module files")
+  unless mode == "same" || mode == "different" do throw (IO.userError "Invalid comparison mode")
+  TFIMCKG.Audit.checkTheoremType proof
+  let reviewed ← TFIMCKG.Audit.paperValue original
+  let variant ← TFIMCKG.Audit.paperValue sample
+  let same := Expr.eqv reviewed variant
+  unless same == (mode == "same") do throw (IO.userError "Unexpected comparison result")
+  IO.println (if same then "SAME PROPOSITION EXPRESSION" else "DIFFERENT PROPOSITION EXPRESSION")

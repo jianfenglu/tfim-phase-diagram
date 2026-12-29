@@ -1,0 +1,116 @@
+module
+
+public import Manuscript
+
+/-!
+Reader tests for the five inequalities in the notation of Theorem 1.1.
+The support file is Manuscript.lean.txt compiled as the Manuscript module.
+-/
+
+namespace TFIMCKG
+open Mixing
+open scoped ComplexOrder Matrix MatrixOrder Matrix.Norms.L2Operator Topology
+
+-- Even at zero field the displayed half trace distance gives a strictly
+-- positive quarter-error time on the first critical volume, for both boundaries.
+example (b : Boundary) :
+    let k := tfimThermalCriticalCoupling 0
+    let H := hamiltonian 8 b k 0
+    let A := gaussianGeneratorLinearMap (hamiltonian_isHermitian 8 b k 0) (pauliProposals 8)
+    let W := NormedSpace.exp (-H)
+    0 < sInf {t : ℝ | 0 ≤ t ∧ sSup {d : ℝ |
+      ∃ ρ : Matrix (SpinConfig (Site 8)) (SpinConfig (Site 8)) ℂ,
+        ρ.PosSemidef ∧ ρ.trace = 1 ∧
+          let X := NormedSpace.exp ((t : ℂ) • A.toContinuousLinearMap) ρ - W.trace⁻¹ • W
+          (CFC.sqrt (Xᴴ * X)).trace.re / 2 = d} ≤ 1/4} := by
+  intro k H A W
+  have hp : 0 < k := tfim_thermalCriticalCoupling_pos le_rfl
+  have h := Reader.square k 0 hp.le le_rfl
+  obtain ⟨c,hc,hl⟩ := h.2.2.2.2.2.1 (criticalCoupling_eq_limits 0 le_rfl)
+  have hlog := Real.log_pos (show (1 : ℝ) < (8 : ℕ) by norm_num)
+  exact lt_of_lt_of_le (by positivity) (hl 8 b le_rfl)
+
+-- The constant must work on both boundaries at one site, for tolerances
+-- arbitrarily close to one, with no additive size term.
+example (g : ℝ) (hg : 0 < g) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (b : Boundary) (ε : ℝ), 0 < ε → ε < 1 →
+      let A := gaussianGeneratorLinearMap (hamiltonian_isHermitian 1 b 0 g) (pauliProposals 1)
+      let W := NormedSpace.exp (-hamiltonian 1 b 0 g)
+      sInf {t : ℝ | 0 ≤ t ∧ sSup {d : ℝ |
+        ∃ ρ : Matrix (SpinConfig (Site 1)) (SpinConfig (Site 1)) ℂ,
+          ρ.PosSemidef ∧ ρ.trace = 1 ∧
+            let X := NormedSpace.exp ((t : ℂ) • A.toContinuousLinearMap) ρ - W.trace⁻¹ • W
+            (CFC.sqrt (Xᴴ * X)).trace.re / 2 = d} ≤ ε} ≤ C * Real.log (1/ε) := by
+  have h := Reader.square 0 g le_rfl hg.le
+  obtain ⟨C,hC,hb⟩ := h.2.2.2.2.1 hg h.2.2.2.1
+  refine ⟨C,hC,fun b ε hε he => ?_⟩
+  have H := hb 1 b le_rfl ε hε he
+  rw [Nat.cast_one, Real.log_one, zero_add] at H
+  exact H
+
+-- Both norms have the same matrix topology. The Schrödinger generator
+-- is exactly the function used by the physical exponential.
+example (L : ℕ) (b : Boundary) (K g : ℝ)
+    (ρ : Matrix (SpinConfig (Site L)) (SpinConfig (Site L)) ℂ) :
+    (gaussianGeneratorLinearMap (hamiltonian_isHermitian L b K g)
+      (pauliProposals L)).toContinuousLinearMap ρ =
+      (open scoped Matrix.Norms.Operator in tfimGaussianGenerator L b K g ρ) := by
+  rfl
+
+example (L : ℕ) :
+    ∑ a : Site L × Fin 3, (pauliProposals L a)ᴴ * pauliProposals L a =
+      (3 * L ^ 2 : ℕ) • (1 : Matrix (SpinConfig (Site L)) (SpinConfig (Site L)) ℂ) :=
+  pauliProposals_sum_adjoint_mul L
+
+-- Use the literal worst-case time for a coupling strictly above threshold.
+-- Force both estimates on the same volumes with boundary-independent constants.
+example (g : ℝ) (hg : 0 < g) :
+    let k := tfimThermalCriticalCoupling g + 1
+    ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∃ N : ℕ, ∀ L : ℕ, N ≤ L → ∀ b : Boundary,
+      let A := gaussianGeneratorLinearMap (hamiltonian_isHermitian L b k g) (pauliProposals L)
+      let W := NormedSpace.exp (-hamiltonian L b k g)
+      sInf {t : ℝ | 0 ≤ t ∧ sSup {d : ℝ |
+        ∃ ρ : Matrix (SpinConfig (Site L)) (SpinConfig (Site L)) ℂ,
+          ρ.PosSemidef ∧ ρ.trace = 1 ∧
+            let X := NormedSpace.exp ((t : ℂ) • A.toContinuousLinearMap) ρ - W.trace⁻¹ • W
+            (CFC.sqrt (Xᴴ * X)).trace.re / 2 = d} ≤ 1/4} ∈
+        Set.Icc (Real.exp (c*L)) (Real.exp (C*L)) := by
+  intro k
+  have hgt : tfimThermalCriticalCoupling g < k := lt_add_one _
+  have h := Reader.square k g ((tfim_thermalCriticalCoupling_pos hg.le).trans hgt).le hg.le
+  obtain ⟨c,hc,N,hl⟩ := h.2.2.2.2.2.2.2.1 hg
+    ((criticalCoupling_eq_limits g hg.le).symm.trans_lt hgt)
+  obtain ⟨C,hC,hu⟩ := h.2.2.2.2.2.2.2.2 hg
+  exact ⟨c,C,hc,hC,max N 3,fun L hL b =>
+    ⟨hl L b ((le_max_left _ _).trans hL),hu L b ((le_max_right _ _).trans hL)⟩⟩
+
+-- At threshold the upper estimate must use real powers and allow the
+-- one-site periodic case along with high tolerances.
+example (g : ℝ) (hg : 0 < g) :
+    let k := tfimThermalCriticalCoupling g
+    ∃ C : ℝ, 0 < C ∧ ∀ (L : ℕ) (b : Boundary), 1 ≤ L → ∀ ε : ℝ, 0 < ε → ε < 1 →
+      let A := gaussianGeneratorLinearMap (hamiltonian_isHermitian L b k g) (pauliProposals L)
+      let W := NormedSpace.exp (-hamiltonian L b k g)
+      sInf {t : ℝ | 0 ≤ t ∧ sSup {d : ℝ |
+        ∃ ρ : Matrix (SpinConfig (Site L)) (SpinConfig (Site L)) ℂ,
+          ρ.PosSemidef ∧ ρ.trace = 1 ∧
+            let X := NormedSpace.exp ((t : ℂ) • A.toContinuousLinearMap) ρ - W.trace⁻¹ • W
+            (CFC.sqrt (Xᴴ * X)).trace.re / 2 = d} ≤ ε} ≤
+        C * Real.rpow ((L:ℝ)+2) C * (1+Real.log (1/ε)) := by
+  intro k
+  have h := Reader.square k g (tfim_thermalCriticalCoupling_pos hg.le).le hg.le
+  exact h.2.2.2.2.2.2.1 hg (criticalCoupling_eq_limits g hg.le)
+
+example {n : Type} [Fintype n] [DecidableEq n] (A : Matrix n n ℂ) :
+    NormedSpace.exp A = (open scoped Matrix.Norms.Operator in NormedSpace.exp A) := rfl
+
+example {n : Type} [Fintype n] [DecidableEq n] (A : Matrix n n ℂ) :
+    (CFC.sqrt (Aᴴ * A)).trace.re / 2 = matrixTraceNorm A / 2 := by
+  rw [matrixTraceNorm_eq_trace_sqrt]
+
+example (g : ℝ) (hg : 0 ≤ g) :
+    ∃ K : ℝ, 0 ≤ K ∧ tfimThermalCriticalCoupling g < K := by
+  have hp := tfim_thermalCriticalCoupling_pos hg
+  exact ⟨tfimThermalCriticalCoupling g + 1, by positivity, lt_add_one _⟩
+
+end TFIMCKG

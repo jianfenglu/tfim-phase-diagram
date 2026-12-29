@@ -1,0 +1,517 @@
+2026-12-28 · The physical Gaussian sampler, time normalization and optimal rates
+Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
+Base commit 435256d9109456a9babbb3ca2e08b3603f0f271b
+Mathlib 56a005855ea17e0b0958f73ec801ae140b0a1679
+
+Source SHA-256
+bffdb3b28a0eba7bbf60cdd4317e8c461d8fdca854248a06323d6d525135ce27  TFIMCKG/Unconditional/Correspondence/Clock.lean
+6c14a64886ae37af31b75426b291adaf5a6e6abc2e3ea3d4bed4d2a96ac34299  TFIMCKG/Unconditional/Correspondence/Dissipation.lean
+3db1cf377e79276098d45c7938b68964c9a47318b249d77ee5408877a9659b41  TFIMCKG/Unconditional/Correspondence/GapForm.lean
+f640cbceb66dc2d4f1531b79b5dd4dd755c7723ca57fa3d8b0763bf5c1020b8e  TFIMCKG/Unconditional/Correspondence/Optimal.lean
+40aef2514fd96998240da43df118d37509cc367fdba15cd615b4d0be35521335  TFIMCKG/Unconditional/Correspondence/Physical.lean
+eef366fcc7e2db289edbda4d87da3f5418efbe12a21f7ff896a872c1c94b7776  TFIMCKG/Unconditional/Correspondence/Sampler.lean
+
+Kernel replay from imports passed
+replaying TFIMCKG.Unconditional.Correspondence.Physical
+replaying TFIMCKG.Unconditional.Correspondence.Dissipation
+replaying TFIMCKG.Unconditional.Correspondence.GapForm
+replaying TFIMCKG.Unconditional.Correspondence.Sampler
+replaying TFIMCKG.Unconditional.Correspondence.Optimal
+replaying TFIMCKG.Unconditional.Correspondence.Clock
+
+TFIMCKG.hamiltonian_eq_pauli_sum (L : ℕ) (b : TFIMCKG.Boundary) (K g : ℝ) :
+  TFIMCKG.hamiltonian L b K g =
+    -↑K • ∑ e, TFIMCKG.pauliZ (TFIMCKG.spinSpatialSrc e) * TFIMCKG.pauliZ (TFIMCKG.spinSpatialDst e) -
+      ↑g • ∑ x, TFIMCKG.pauliX x
+'TFIMCKG.hamiltonian_eq_pauli_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+TFIMCKG.bohrMultiplier_tanh_eigenmatrix.{u_1} {n : Type u_1} [Fintype n] [DecidableEq n] {Q : Matrix n n ℂ}
+  (hQ : Q.IsHermitian) (i j : n) :
+  have U := ↑hQ.eigenvectorUnitary;
+  have F := U * Matrix.single i j 1 * U.conjTranspose;
+  have ν := hQ.eigenvalues i - hQ.eigenvalues j;
+  have T := TFIMCKG.bohrMultiplier hQ fun ω => ↑(Real.tanh (ω / 4));
+  Q * F - F * Q = ↑ν • F ∧ T F = ↑(Real.tanh (ν / 4)) • F ∧ (hQ.eigenvalues i = hQ.eigenvalues j → T F = 0)
+'TFIMCKG.bohrMultiplier_tanh_eigenmatrix' depends on axioms: [propext, Classical.choice, Quot.sound]
+TFIMCKG.integrable_gaussianJump_time.{u_1} {n : Type u_1} [Fintype n] [DecidableEq n] {Q : Matrix n n ℂ}
+  (hQ : Q.IsHermitian) (S : Matrix n n ℂ) (ω : ℝ) :
+  TFIMCKG.gaussianBochnerIntegrable fun t => Complex.exp (-↑t ^ 2 - Complex.I * ↑ω * ↑t) • TFIMCKG.heisenbergTime Q S t
+'TFIMCKG.integrable_gaussianJump_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+TFIMCKG.gaussianJump_eq_fourier.{u_1} {n : Type u_1} [Fintype n] [DecidableEq n] (Q S : Matrix n n ℂ) (ω : ℝ) :
+  TFIMCKG.gaussianJump Q S ω =
+    ((2 / Real.pi) ^ (1 / 4) / √(2 * Real.pi)) •
+      ∫ (t : ℝ),
+        Complex.exp (-↑t ^ 2 - Complex.I * ↑ω * ↑t) •
+          (NormedSpace.exp ((Complex.I * ↑t) • Q) * S * NormedSpace.exp ((-Complex.I * ↑t) • Q))
+'TFIMCKG.gaussianJump_eq_fourier' depends on axioms: [propext, Classical.choice, Quot.sound]
+TFIMCKG.tfimGaussianGenerator_integrable (L : ℕ) (b : TFIMCKG.Boundary) (K g : ℝ) (a : TFIMCKG.Site L × Fin 3)
+  (ρ : Matrix (TFIMCKG.SpinConfig (TFIMCKG.Site L)) (TFIMCKG.SpinConfig (TFIMCKG.Site L)) ℂ) :
+  have Q := TFIMCKG.hamiltonian L b K g;
+  have S := TFIMCKG.pauliProposals L a;
+  have J := TFIMCKG.gaussianJump Q S;
+  (∀ (ω : ℝ),
+      TFIMCKG.gaussianBochnerIntegrable fun t =>
+        (↑TFIMCKG.gaussianNormalization * Complex.exp (-↑t ^ 2 - Complex.I * ↑ω * ↑t)) • TFIMCKG.heisenbergTime Q S t) ∧
+    (TFIMCKG.gaussianBochnerIntegrable fun ω => TFIMCKG.gaussianWeight ω • ((J ω).conjTranspose * J ω)) ∧
+      TFIMCKG.gaussianBochnerIntegrable fun ω =>
+        TFIMCKG.gaussianWeight ω •
+          (J ω * ρ * (J ω).conjTranspose - (1 / 2) • ((J ω).conjTranspose * J ω * ρ + ρ * ((J ω).conjTranspose * J ω)))
+'TFIMCKG.tfimGaussianGenerator_integrable' depends on axioms: [propext, Classical.choice, Quot.sound]
+TFIMCKG.tfimGaussianGenerator_eq_physical (L : ℕ) (b : TFIMCKG.Boundary) (K g : ℝ)
+  (ρ : Matrix (TFIMCKG.SpinConfig (TFIMCKG.Site L)) (TFIMCKG.SpinConfig (TFIMCKG.Site L)) ℂ) :
+  have Q := TFIMCKG.hamiltonian L b K g;
+  have U := ↑⋯.eigenvectorUnitary;
+  have ε := ⋯.eigenvalues;
+  have γ := fun ω => Real.exp (-(ω + 1) ^ 2 / 2);
+  have J := fun a ω =>
+    ((2 / Real.pi) ^ (1 / 4) / √(2 * Real.pi)) •
+      ∫ (t : ℝ),
+        Complex.exp (-↑t ^ 2 - Complex.I * ↑ω * ↑t) •
+          (NormedSpace.exp ((Complex.I * ↑t) • Q) * TFIMCKG.pauliProposals L a *
+            NormedSpace.exp ((-Complex.I * ↑t) • Q));
+  have R := ∑ a, ∫ (ω : ℝ), γ ω • ((J a ω).conjTranspose * J a ω);
+  have H :=
+    (Complex.I / 2) •
+      ((U * Matrix.of fun i j => ↑(Real.tanh ((ε i - ε j) / 4)) * (U.conjTranspose * R * U) i j) * U.conjTranspose);
+  TFIMCKG.tfimGaussianGenerator L b K g ρ =
+    -Complex.I • (H * ρ - ρ * H) +
+      ∑ a,
+        ∫ (ω : ℝ),
+          have A := J a ω;
+          γ ω • (A * ρ * A.conjTranspose - (1 / 2) • (A.conjTranspose * A * ρ + ρ * (A.conjTranspose * A)))
+'TFIMCKG.tfimGaussianGenerator_eq_physical' depends on axioms: [propext, Classical.choice, Quot.sound]
+TFIMCKG.gaussianParentForm_eq_hs_energy.{u_1, u_2} {n : Type u_1} {ι : Type u_2} [Fintype n] [Nonempty n]
+  [DecidableEq n] [Fintype ι] {Q : Matrix n n ℂ} (hQ : Q.IsHermitian) (p : ι → Matrix n n ℂ)
+  (hp : ∀ (i : ι), (p i).IsHermitian) (Y : Matrix n n ℂ) :
+  ↑(TFIMCKG.gaussianParentForm Q p Y) = TFIMCKG.gaussianHSPairing Y (-(TFIMCKG.gaussianDoubledGenerator hQ p) Y)
+'TFIMCKG.gaussianParentForm_eq_hs_energy' depends on axioms: [propext, Classical.choice, Quot.sound]
+TFIMCKG.gaussianParentForm_kmsSandwich.{u_1, u_2} {n : Type u_1} {ι : Type u_2} [Fintype n] [Nonempty n] [DecidableEq n]
+  [Fintype ι] {Q : Matrix n n ℂ} (hQ : Q.IsHermitian) (p : ι → Matrix n n ℂ) (hp : ∀ (i : ι), (p i).IsHermitian)
+  (A : Matrix n n ℂ) :
+  ↑(TFIMCKG.gaussianParentForm Q p (TFIMCKG.kmsSandwich Q hQ A)) =
+    -TFIMCKG.kmsPairing Q hQ A (TFIMCKG.gaussianHeisenberg hQ p A)
+'TFIMCKG.gaussianParentForm_kmsSandwich' depends on axioms: [propext, Classical.choice, Quot.sound]
+TFIMCKG.gaussianHeisenberg_kms_rayleigh.{u_1, u_2} {n : Type u_1} {ι : Type u_2} [Fintype n] [Nonempty n]
+  [DecidableEq n] [Fintype ι] {Q : Matrix n n ℂ} (hQ : Q.IsHermitian) (p : ι → Matrix n n ℂ)
+  (hp : ∀ (i : ι), (p i).IsHermitian) (A : Matrix n n ℂ) :
+  -TFIMCKG.kmsPairing Q hQ A (TFIMCKG.gaussianHeisenberg hQ p A) / TFIMCKG.kmsPairing Q hQ A A =
+    ↑(TFIMCKG.gaussianParentForm Q p (TFIMCKG.kmsSandwich Q hQ A) /
+        TFIMCKG.gaussianHSNormSq (TFIMCKG.kmsSandwich Q hQ A))
+'TFIMCKG.gaussianHeisenberg_kms_rayleigh' depends on axioms: [propext, Classical.choice, Quot.sound]
+TFIMCKG.tfimGaussianKMSGap_isLeast_parent (L : ℕ) (b : TFIMCKG.Boundary) (K g : ℝ) (hL : 0 < L) :
+  have hQ := ⋯;
+  IsLeast
+    {r |
+      ∃ Y,
+        Y ≠ 0 ∧
+          TFIMCKG.gaussianHSPairing (TFIMCKG.gibbsSqrt (TFIMCKG.hamiltonian L b K g) hQ) Y = 0 ∧
+            TFIMCKG.gaussianParentForm (TFIMCKG.hamiltonian L b K g) (TFIMCKG.pauliProposals L) Y /
+                TFIMCKG.gaussianHSNormSq Y =
+              r}
+    (TFIMCKG.tfimGaussianKMSGap L b K g)
+'TFIMCKG.tfimGaussianKMSGap_isLeast_parent' depends on axioms: [propext, Classical.choice, Quot.sound]
+TFIMCKG.tfimGaussianKMSGap_variational (L : ℕ) (b : TFIMCKG.Boundary) (K g : ℝ) (hL : 0 < L) :
+  have hQ := ⋯;
+  have D :=
+    {r |
+      ∃ Y,
+        Y ≠ 0 ∧
+          TFIMCKG.gaussianHSPairing (TFIMCKG.gibbsSqrt (TFIMCKG.hamiltonian L b K g) hQ) Y = 0 ∧
+            TFIMCKG.gaussianHSPairing Y (-(TFIMCKG.gaussianDoubledGenerator hQ (TFIMCKG.pauliProposals L)) Y) /
+                ↑(TFIMCKG.gaussianHSNormSq Y) =
+              ↑r};
+  have U :=
+    {r |
+      ∃ A,
+        A ≠ 0 ∧
+          (TFIMCKG.gibbsState (TFIMCKG.hamiltonian L b K g) hQ * A).trace = 0 ∧
+            -TFIMCKG.kmsPairing (TFIMCKG.hamiltonian L b K g) hQ A (TFIMCKG.tfimGaussianHeisenberg L b K g A) /
+                TFIMCKG.kmsPairing (TFIMCKG.hamiltonian L b K g) hQ A A =
+              ↑r};
+  0 < TFIMCKG.tfimGaussianKMSGap L b K g ∧
+    IsLeast D (TFIMCKG.tfimGaussianKMSGap L b K g) ∧ D = U ∧ TFIMCKG.tfimGaussianKMSGap L b K g = sInf U
+'TFIMCKG.tfimGaussianKMSGap_variational' depends on axioms: [propext, Classical.choice, Quot.sound]
+TFIMCKG.pauliProposals_sum_adjoint_mul (L : ℕ) :
+  ∑ a, (TFIMCKG.pauliProposals L a).conjTranspose * TFIMCKG.pauliProposals L a = (3 * L ^ 2) • 1
+'TFIMCKG.pauliProposals_sum_adjoint_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+TFIMCKG.normalizedPauliProposals_sum_adjoint_mul {L : ℕ} (hL : 0 < L) :
+  ∑ a, (TFIMCKG.normalizedPauliProposals L a).conjTranspose * TFIMCKG.normalizedPauliProposals L a = 1
+'TFIMCKG.normalizedPauliProposals_sum_adjoint_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+TFIMCKG.gaussianRateOperator_normalizedPauli (L : ℕ) (b : TFIMCKG.Boundary) (K g : ℝ) :
+  TFIMCKG.gaussianRateOperator (TFIMCKG.hamiltonian L b K g) (TFIMCKG.normalizedPauliProposals L) =
+    (1 / (3 * ↑L ^ 2)) • TFIMCKG.gaussianRateOperator (TFIMCKG.hamiltonian L b K g) (TFIMCKG.pauliProposals L)
+'TFIMCKG.gaussianRateOperator_normalizedPauli' depends on axioms: [propext, Classical.choice, Quot.sound]
+TFIMCKG.gaussianCoherent_normalizedPauli (L : ℕ) (b : TFIMCKG.Boundary) (K g : ℝ) :
+  TFIMCKG.gaussianCoherent ⋯ (TFIMCKG.normalizedPauliProposals L) =
+    (1 / (3 * ↑L ^ 2)) • TFIMCKG.gaussianCoherent ⋯ (TFIMCKG.pauliProposals L)
+'TFIMCKG.gaussianCoherent_normalizedPauli' depends on axioms: [propext, Classical.choice, Quot.sound]
+TFIMCKG.gaussianGenerator_normalizedPauli (L : ℕ) (b : TFIMCKG.Boundary) (K g : ℝ)
+  (ρ : Matrix (TFIMCKG.SpinConfig (TFIMCKG.Site L)) (TFIMCKG.SpinConfig (TFIMCKG.Site L)) ℂ) :
+  TFIMCKG.gaussianGenerator ⋯ (TFIMCKG.normalizedPauliProposals L) ρ =
+    (1 / (3 * ↑L ^ 2)) • TFIMCKG.tfimGaussianGenerator L b K g ρ
+'TFIMCKG.gaussianGenerator_normalizedPauli' depends on axioms: [propext, Classical.choice, Quot.sound]
+TFIMCKG.gaussianStateEvolution_normalizedPauli {L : ℕ} (hL : 0 < L) (b : TFIMCKG.Boundary) (K g t : ℝ) :
+  TFIMCKG.gaussianStateEvolution ⋯ (TFIMCKG.normalizedPauliProposals L) (3 * ↑L ^ 2 * t) =
+    TFIMCKG.gaussianStateEvolution ⋯ (TFIMCKG.pauliProposals L) t
+'TFIMCKG.gaussianStateEvolution_normalizedPauli' depends on axioms: [propext, Classical.choice, Quot.sound]
+TFIMCKG.ofReal_exteriorEntropyClosed.{u_1} {n : Type u_1} [Fintype n] [DecidableEq n] {A : Matrix n n ℂ}
+  (hA : A.PosSemidef) (σ : TFIMCKG.FaithfulDensityMatrix n) :
+  ↑(TFIMCKG.exteriorEntropyClosed A σ) = (cfc (fun x => x * Real.log x) A - A * cfc Real.log σ.matrix).trace
+'TFIMCKG.ofReal_exteriorEntropyClosed' depends on axioms: [propext, Classical.choice, Quot.sound]
+TFIMCKG.continuousOn_exteriorEntropyClosed.{u_1} {n : Type u_1} [Fintype n] [DecidableEq n]
+  (σ : TFIMCKG.FaithfulDensityMatrix n) : ContinuousOn (fun A => TFIMCKG.exteriorEntropyClosed A σ) {A | A.PosSemidef}
+'TFIMCKG.continuousOn_exteriorEntropyClosed' depends on axioms: [propext, Classical.choice, Quot.sound]
+TFIMCKG.exteriorEntropyClosed_nonneg.{u_1} {n : Type u_1} [Fintype n] [DecidableEq n] {A : Matrix n n ℂ}
+  (hA : A.PosSemidef) (htr : A.trace = 1) (σ : TFIMCKG.FaithfulDensityMatrix n) : 0 ≤ TFIMCKG.exteriorEntropyClosed A σ
+'TFIMCKG.exteriorEntropyClosed_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+TFIMCKG.ofReal_gaussianEntropyProduction.{u_1, u_2} {n : Type u_1} {ι : Type u_2} [Fintype n] [DecidableEq n]
+  [Fintype ι] [Nonempty n] {Q : Matrix n n ℂ} (hQ : Q.IsHermitian) (p : ι → Matrix n n ℂ)
+  (ρ : TFIMCKG.FaithfulDensityMatrix n) :
+  ↑(TFIMCKG.gaussianEntropyProduction hQ p ρ) =
+    -(TFIMCKG.gaussianGenerator hQ p ρ.matrix * (cfc Real.log ρ.matrix - cfc Real.log (TFIMCKG.gibbsState Q hQ))).trace
+'TFIMCKG.ofReal_gaussianEntropyProduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+TFIMCKG.gaussianEntropyProduction_hasDerivWithinAt.{u_1, u_2} {n : Type u_1} {ι : Type u_2} [Fintype n] [DecidableEq n]
+  [Fintype ι] [Nonempty n] {Q : Matrix n n ℂ} (hQ : Q.IsHermitian) (p : ι → Matrix n n ℂ)
+  (hp : ∀ (i : ι), (p i).IsHermitian) (ρ : TFIMCKG.FaithfulDensityMatrix n) :
+  HasDerivWithinAt
+    (fun t =>
+      TFIMCKG.exteriorEntropyClosed ((TFIMCKG.gaussianStateEvolution hQ p t) ρ.matrix) (TFIMCKG.gibbsDensity Q hQ))
+    (-TFIMCKG.gaussianEntropyProduction hQ p ρ) (Set.Ici 0) 0
+'TFIMCKG.gaussianEntropyProduction_hasDerivWithinAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+TFIMCKG.gaussian_MLSI_iff_closedEntropy_decay.{u_1, u_2} {n : Type u_1} {ι : Type u_2} [Fintype n] [DecidableEq n]
+  [Fintype ι] [Nonempty n] {Q : Matrix n n ℂ} (hQ : Q.IsHermitian) (p : ι → Matrix n n ℂ)
+  (hp : ∀ (i : ι), (p i).IsHermitian) (a : ℝ) :
+  (∀ (ρ : TFIMCKG.FaithfulDensityMatrix n),
+      a * TFIMCKG.umegakiEntropy ρ (TFIMCKG.gibbsDensity Q hQ) ≤ TFIMCKG.gaussianEntropyProduction hQ p ρ) ↔
+    ∀ (A : Matrix n n ℂ),
+      A.PosSemidef →
+        A.trace = 1 →
+          ∀ (t : ℝ),
+            0 ≤ t →
+              TFIMCKG.exteriorEntropyClosed ((TFIMCKG.gaussianStateEvolution hQ p t) A) (TFIMCKG.gibbsDensity Q hQ) ≤
+                Real.exp (-a * t) * TFIMCKG.exteriorEntropyClosed A (TFIMCKG.gibbsDensity Q hQ)
+'TFIMCKG.gaussian_MLSI_iff_closedEntropy_decay' depends on axioms: [propext, Classical.choice, Quot.sound]
+TFIMCKG.Mixing.normalizedPauli_timeSet_nonempty {L : ℕ} {b : TFIMCKG.Boundary} {K g ε : ℝ} (hL : 0 < L) (hK : 0 ≤ K)
+  (hg : 0 ≤ g) (hε : 0 < ε) : {u | 0 ≤ u ∧ sSup (TFIMCKG.Mixing.normalizedPauliDistances L b K g u) ≤ ε}.Nonempty
+'TFIMCKG.Mixing.normalizedPauli_timeSet_nonempty' depends on axioms: [propext, Classical.choice, Quot.sound]
+TFIMCKG.Mixing.normalizedPauli_mixingTime {L : ℕ} (hL : 0 < L) (b : TFIMCKG.Boundary) (K g ε : ℝ) :
+  sInf {u | 0 ≤ u ∧ sSup (TFIMCKG.Mixing.normalizedPauliDistances L b K g u) ≤ ε} =
+    3 * ↑L ^ 2 * TFIMCKG.Mixing.mixingTime L b K g ε
+'TFIMCKG.Mixing.normalizedPauli_mixingTime' depends on axioms: [propext, Classical.choice, Quot.sound]
+TFIMCKG.Mixing.optimalMLSI (L : ℕ) (b : TFIMCKG.Boundary) (K g : ℝ) (hL : 0 < L) :
+  IsGreatest
+    {a |
+      0 ≤ a ∧
+        ∀ (ρ : TFIMCKG.FaithfulDensityMatrix (TFIMCKG.SpinConfig (TFIMCKG.Site L))),
+          a * TFIMCKG.umegakiEntropy ρ (TFIMCKG.gibbsDensity (TFIMCKG.hamiltonian L b K g) ⋯) ≤
+            TFIMCKG.gaussianEntropyProduction ⋯ (TFIMCKG.pauliProposals L) ρ}
+    (TFIMCKG.tfimGaussianOrdinaryMLSI L b K g)
+'TFIMCKG.Mixing.optimalMLSI' depends on axioms: [propext, Classical.choice, Quot.sound]
+TFIMCKG.Mixing.optimalMLSI_le (L : ℕ) (b : TFIMCKG.Boundary) (K g : ℝ) (hL : 0 < L) :
+  TFIMCKG.tfimGaussianOrdinaryMLSI L b K g ≤ 2 * TFIMCKG.tfimGaussianKMSGap L b K g
+'TFIMCKG.Mixing.optimalMLSI_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+TFIMCKG.Mixing.optimalMLSI_exp (L : ℕ) (b : TFIMCKG.Boundary) (K g : ℝ) (hL : 0 < L) :
+  have h := ⋯;
+  have σ := TFIMCKG.gibbsDensity (TFIMCKG.hamiltonian L b K g) h;
+  IsGreatest
+    {a |
+      0 ≤ a ∧
+        ∀ (A : Matrix (TFIMCKG.SpinConfig (TFIMCKG.Site L)) (TFIMCKG.SpinConfig (TFIMCKG.Site L)) ℂ),
+          A.PosSemidef →
+            A.trace = 1 →
+              ∀ (t : ℝ),
+                0 ≤ t →
+                  TFIMCKG.exteriorEntropyClosed
+                      ((NormedSpace.exp
+                          (↑t •
+                            LinearMap.toContinuousLinearMap
+                              (TFIMCKG.gaussianGeneratorLinearMap h (TFIMCKG.pauliProposals L))))
+                        A)
+                      σ ≤
+                    Real.exp (-a * t) * TFIMCKG.exteriorEntropyClosed A σ}
+    (TFIMCKG.tfimGaussianOrdinaryMLSI L b K g)
+'TFIMCKG.Mixing.optimalMLSI_exp' depends on axioms: [propext, Classical.choice, Quot.sound]
+TFIMCKG.Mixing.disorderedOptimal (K g : ℝ) (hK : 0 ≤ K) (hg : 0 < g)
+  (hsub : K < TFIMCKG.tfimThermalCriticalCoupling g) :
+  ∃ a,
+    0 < a ∧
+      ∀ (L : ℕ) (b : TFIMCKG.Boundary),
+        1 ≤ L → a ≤ TFIMCKG.tfimGaussianOrdinaryMLSI L b K g ∧ a / 2 ≤ TFIMCKG.tfimGaussianKMSGap L b K g
+'TFIMCKG.Mixing.disorderedOptimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+TFIMCKG.Mixing.criticalOptimal (g : ℝ) (hg : 0 < g) :
+  have K := TFIMCKG.tfimThermalCriticalCoupling g;
+  ∃ c C,
+    0 < c ∧
+      0 < C ∧
+        ∀ (L : ℕ) (b : TFIMCKG.Boundary),
+          b = TFIMCKG.Boundary.free ∧ 1 ≤ L ∨ b = TFIMCKG.Boundary.periodic ∧ 3 ≤ L →
+            c * (↑L + 2).rpow (-C) ≤ TFIMCKG.tfimGaussianKMSGap L b K g ∧
+              c * (↑L + 2).rpow (-C - 2) ≤ TFIMCKG.tfimGaussianOrdinaryMLSI L b K g ∧
+                ∀ (ε : ℝ),
+                  0 < ε →
+                    ε ≤ 1 / 2 →
+                      TFIMCKG.Mixing.mixingTime L b K g ε ≤
+                        c⁻¹ * (↑L + 2).rpow C * (↑L ^ 2 / 2 * (Real.log 2 + 4 * K + 2 * g) + Real.log (1 / (2 * ε)))
+'TFIMCKG.Mixing.criticalOptimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+TFIMCKG.Mixing.exponentialOptimal (K g : ℝ) (hK : 0 ≤ K) (hg : 0 < g) :
+  ∃ C,
+    0 < C ∧
+      ∀ (L : ℕ) (b : TFIMCKG.Boundary),
+        b = TFIMCKG.Boundary.free ∧ 1 ≤ L ∨ b = TFIMCKG.Boundary.periodic ∧ 3 ≤ L →
+          Real.exp (-C * (↑L + 1)) ≤ TFIMCKG.tfimGaussianKMSGap L b K g ∧
+            Real.exp (-C * (↑L + 1)) ≤ TFIMCKG.tfimGaussianOrdinaryMLSI L b K g ∧
+              ∀ (ε : ℝ),
+                0 < ε → ε < 1 → TFIMCKG.Mixing.mixingTime L b K g ε ≤ Real.exp (C * (↑L + 1)) * (1 + Real.log (1 / ε))
+'TFIMCKG.Mixing.exponentialOptimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+TFIMCKG.Mixing.criticalOptimalUpper (g : ℝ) (hg : 0 ≤ g) :
+  have K := TFIMCKG.tfimThermalCriticalCoupling g;
+  ∃ A,
+    0 < A ∧
+      ∀ (L : ℕ) (b : TFIMCKG.Boundary),
+        8 ≤ L →
+          TFIMCKG.tfimGaussianKMSGap L b K g ≤ A * Real.log (↑L + 2) ^ 2 / ↑L ^ 2 ∧
+            TFIMCKG.tfimGaussianOrdinaryMLSI L b K g ≤ 2 * A * Real.log (↑L + 2) ^ 2 / ↑L ^ 2
+'TFIMCKG.Mixing.criticalOptimalUpper' depends on axioms: [propext, Classical.choice, Quot.sound]
+TFIMCKG.Mixing.orderedOptimalUpper (K g : ℝ) (hg : 0 < g) (hK : TFIMCKG.tfimThermalCriticalCoupling g < K) :
+  ∃ C c,
+    0 < C ∧
+      0 < c ∧
+        ∃ N,
+          ∀ L ≥ N,
+            ∀ (b : TFIMCKG.Boundary),
+              TFIMCKG.tfimGaussianKMSGap L b K g ≤ C * Real.exp (-(c * ↑L)) ∧
+                TFIMCKG.tfimGaussianOrdinaryMLSI L b K g ≤ 2 * C * Real.exp (-(c * ↑L))
+'TFIMCKG.Mixing.orderedOptimalUpper' depends on axioms: [propext, Classical.choice, Quot.sound]
+TFIMCKG.Mixing.criticalOptimalBoth (g : ℝ) (hg : 0 < g) :
+  have K := TFIMCKG.tfimThermalCriticalCoupling g;
+  ∃ c C A,
+    0 < c ∧
+      0 < C ∧
+        0 < A ∧
+          ∀ (L : ℕ) (b : TFIMCKG.Boundary),
+            8 ≤ L →
+              TFIMCKG.tfimGaussianKMSGap L b K g ∈
+                  Set.Icc (c * (↑L + 2).rpow (-C)) (A * Real.log (↑L + 2) ^ 2 / ↑L ^ 2) ∧
+                TFIMCKG.tfimGaussianOrdinaryMLSI L b K g ∈
+                  Set.Icc (c * (↑L + 2).rpow (-C - 2)) (2 * A * Real.log (↑L + 2) ^ 2 / ↑L ^ 2)
+'TFIMCKG.Mixing.criticalOptimalBoth' depends on axioms: [propext, Classical.choice, Quot.sound]
+TFIMCKG.Mixing.orderedOptimalBoth (K g : ℝ) (hg : 0 < g) (hK : TFIMCKG.tfimThermalCriticalCoupling g < K) :
+  ∃ c C,
+    0 < c ∧
+      0 < C ∧
+        ∃ N,
+          ∀ (L : ℕ) (b : TFIMCKG.Boundary),
+            N ≤ L →
+              TFIMCKG.tfimGaussianKMSGap L b K g ∈ Set.Icc (Real.exp (-(C * ↑L))) (Real.exp (-(c * ↑L))) ∧
+                TFIMCKG.tfimGaussianOrdinaryMLSI L b K g ∈ Set.Icc (Real.exp (-(C * ↑L))) (Real.exp (-(c * ↑L))) ∧
+                  TFIMCKG.Mixing.mixingTime L b K g (1 / 4) ∈ Set.Icc (Real.exp (c * ↑L)) (Real.exp (C * ↑L))
+'TFIMCKG.Mixing.orderedOptimalBoth' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Manuscript correspondence and independent review · PASS
+Current main.tex SHA-256 52301cae55da1ee324cee5227bfa934dfc01f7de88586ad0e56f35452ca9f0de
+Current Theorem 1.1, p. 4, equations (2.1)–(2.3), pp. 10–11,
+Definitions 2.4–2.5, pp. 12–13, the square Hamiltonian (2.10), p. 13,
+Theorems 2.10–2.11 and Corollary 2.12, pp. 14–15.
+
+Reviewer dss · Sampler and Clock · PASS
+The qubit Pauli family is extensive and the generator uses beta = 1.
+The Fourier integral, rate operator and dissipator are integrable.
+The coherent multiplier uses the signed energy difference and vanishes
+on the full degenerate energy block. Dividing each proposal by sqrt(3N)
+divides the full generator by 3N and multiplies the time by 3N.
+Both hitting sets are nonempty in positive volume at positive error
+for K,g >= 0. No mixing claim uses an empty hitting set.
+
+Reviewer gross · GapForm and Dissipation · PASS
+Both complex Rayleigh expressions give the same set of real values.
+The infimum is positive and attained, and centering uses the complex
+Gibbs mean. The trace formulas and the right derivative at time zero
+agree with the physical state exponential. Ordinary entropy dissipation
+on faithful inputs is equivalent to decay on all density matrices.
+The two definitions have the same largest nonnegative rate.
+
+Reviewer ghs · Optimal · PASS
+The precise boundary ranges, dependence of constants, all-error bound
+in the disordered phase, factor of two and two critical error ranges
+were tested. The jointly eventual bounds imply the inverse-time
+formulation for the ordered phase. No external mathematical inputs.
+Physical.lean is an import-only entry point.
+CheckSampler.lean.txt contains 34 examples, including trace formulas
+with the derivative, a raw matrix test for the optimum, and the
+literal disordered bound using the nested thermal limits.
+
+Theorem-only dependence trace
+References in proof bodies
+TFIMCKG.Mixing.rapidMixing → TFIMCKG.Mixing.disorderedMLSI
+TFIMCKG.Mixing.rapidMixing → TFIMCKG.Mixing.disorderedMLSI → TFIMCKG.subcriticalSharpness
+TFIMCKG.Mixing.rapidMixing → TFIMCKG.Mixing.disorderedMLSI → TFIMCKG.finiteIsingDSS
+TFIMCKG.Mixing.rapidMixing → TFIMCKG.Mixing.disorderedMLSI → TFIMCKG.qubitProductGross
+TFIMCKG.Mixing.rapidMixing → TFIMCKG.Mixing.disorderedMLSI → TFIMCKG.entropyFlowCDLSinglePairBound_exists
+TFIMCKG.Mixing.criticalSlowdown → TFIMCKG.Mixing.criticalLower → TFIMCKG.tfim_critical_three_rates_logTwo_at_fixed_field
+TFIMCKG.Mixing.criticalMixing → TFIMCKG.tfim_critical_polynomial_rates_proof
+TFIMCKG.Mixing.criticalMixing → TFIMCKG.tfim_critical_polynomial_rates_proof → TFIMCKG.subcriticalSharpness
+TFIMCKG.Mixing.criticalMixing → TFIMCKG.tfim_critical_polynomial_rates_proof → TFIMCKG.finiteIsingDSS
+TFIMCKG.Mixing.orderedSlowdown → TFIMCKG.tfim_ordered_slowdown
+TFIMCKG.Mixing.orderedSlowdown → TFIMCKG.tfim_ordered_slowdown → TFIMCKG.Ordered.registrations → TFIMCKG.orderedBGFinitePlusGhostMean_tendsto
+TFIMCKG.Mixing.orderedSlowdown → TFIMCKG.tfim_ordered_slowdown → TFIMCKG.orderedBGNativeDyadicCountableAgreement
+TFIMCKG.Mixing.orderedSlowdown → TFIMCKG.tfim_ordered_slowdown → TFIMCKG.finiteIsingGHS
+TFIMCKG.Mixing.orderedSlowdown → TFIMCKG.tfim_ordered_slowdown → TFIMCKG.Unique.upperPair_tendsto
+TFIMCKG.Mixing.orderedSlowdown → TFIMCKG.tfim_ordered_slowdown → TFIMCKG.Upper.uniqueness_of_inputs
+TFIMCKG.Mixing.exponentialUpper → TFIMCKG.tfim_exponential_rates_proof
+References in the statement and definitions
+TFIMCKG.tfim_mixing_2d → TFIMCKG.Mixing.mixingTime
+TFIMCKG.tfim_mixing_2d → TFIMCKG.tfimThermalCriticalCoupling
+TFIMCKG.tfim_mixing_2d → TFIMCKG.Mixing.mixingTime → TFIMCKG.Mixing.Mixed → TFIMCKG.hamiltonian
+TFIMCKG.tfim_mixing_2d → TFIMCKG.Mixing.mixingTime → TFIMCKG.Mixing.Mixed → TFIMCKG.pauliProposals
+TFIMCKG.tfim_mixing_2d → TFIMCKG.Mixing.mixingTime → TFIMCKG.Mixing.Mixed → TFIMCKG.gibbsState
+TFIMCKG.tfim_mixing_2d → TFIMCKG.Mixing.mixingTime → TFIMCKG.Mixing.Mixed → TFIMCKG.gaussianStateEvolution
+TFIMCKG.tfim_mixing_2d → TFIMCKG.Mixing.mixingTime → TFIMCKG.Mixing.Mixed → TFIMCKG.gaussianStateEvolution → TFIMCKG.gaussianUnweightedVectorGenerator → TFIMCKG.gaussianGeneratorLinearMap → TFIMCKG.gaussianGenerator
+TFIMCKG.tfim_mixing_2d → TFIMCKG.Mixing.mixingTime → TFIMCKG.Mixing.Mixed → TFIMCKG.matrixTraceNorm
+Root TFIMCKG.tfim_mixing_2d reaches 97275 declarations
+Project contribution 20027 declarations in 2188 modules
+Axioms [Quot.sound, Classical.choice, propext]
+THEOREM DEPENDENCIES PASSED
+
+Reviewed statement and proof fingerprints
+
+Clock
+name	kind	canonical-sha256	axioms
+TFIMCKG.gaussianRateOperator_smul_proposals	theorem	1b8f8095154bad4540786d7155e494eeb32d26d278d22db2296a248681c1a939	propext,Classical.choice,Quot.sound
+TFIMCKG.gaussianCoherent_smul_proposals	theorem	2bd2de26e4976d9836192e8b2fd75591aeaf97f981831f90ce8e310f62b5923b	propext,Classical.choice,Quot.sound
+TFIMCKG.gaussianGenerator_smul_proposals	theorem	eddc7d3ef537ca018a19f2837f8043d9c83e29b78fb232d577da4d60aec58855	propext,Classical.choice,Quot.sound
+TFIMCKG.gaussianStateEvolution_smul_proposals	theorem	083d4dd8adc342b1024593a0e5e819fabfd182ca13a4012cdddf9e5a01641a4f	propext,Classical.choice,Quot.sound
+TFIMCKG.pauliProposals_sum_adjoint_mul	theorem	743100717af47179d7e428a813ab6171f1a97db8cd744952f5f8cc5f40a8cb33	propext,Classical.choice,Quot.sound
+TFIMCKG.normalizedPauliProposals	def	b2aa313b7cba707fdba888e5d286ab78c0ae3681a1064b6c1aa93c9b566e9a90	propext,Classical.choice,Quot.sound
+TFIMCKG.normalizedPauliProposals_isHermitian	theorem	fca4b4502b66930993e1253ad0a7a7c1af97bd9aeff8d0765332888883695989	propext,Classical.choice,Quot.sound
+TFIMCKG.normalizedPauliProposals_sum_adjoint_mul	theorem	4b3195ad3e47e07bb834b64f9fdc9ffb1b49759edd7fd0e43dc295d9245efed1	propext,Classical.choice,Quot.sound
+TFIMCKG.gaussianRateOperator_normalizedPauli	theorem	6cc621a00d07459ca1ca8b1e3026ce8a6b368294cedd925dcf358b010f3a34a9	propext,Classical.choice,Quot.sound
+TFIMCKG.gaussianCoherent_normalizedPauli	theorem	888a1e27e8bfb87e7845ab23b65bbd07e41f1fb6f4475c40deeb35191f850d8b	propext,Classical.choice,Quot.sound
+TFIMCKG.gaussianGenerator_normalizedPauli	theorem	98a8b0e58306945d12b184e941b0b85282fcfed7ad94de7348bd8e833fe6845f	propext,Classical.choice,Quot.sound
+TFIMCKG.gaussianStateEvolution_normalizedPauli	theorem	2db2f3e1950ab989d4d69dca1dc6c3e3e99becee6c906f355aea81649af4bc54	propext,Classical.choice,Quot.sound
+TFIMCKG.Mixing.normalizedPauliDistances	def	a29cacc826fff848a9fdf1499cc62bfafd879929b256fa059bd9e30a449cf4c1	propext,Classical.choice,Quot.sound
+TFIMCKG.Mixing.normalizedPauliDistances_scale	theorem	1b57c36696474e360fca71b5b2a9041b4f6df029bf7771c5c69581fa80a567cb	propext,Classical.choice,Quot.sound
+TFIMCKG.Mixing.normalizedPauli_times	theorem	23334b9c0bc2d7088f17ddac7a9475094d431790b49f5dc394e2b58d12cbfa0d	propext,Classical.choice,Quot.sound
+TFIMCKG.Mixing.normalizedPauli_timeSet_nonempty	theorem	2788942bcc4860bcd99aa10941168cbb01ca5b3600f44e0a71ad1178a8e74e80	propext,Classical.choice,Quot.sound
+TFIMCKG.Mixing.normalizedPauli_mixingTime	theorem	ce9448fc622f646ea6bf320efe537de8520b059f1176186ccb75410f705cfbfa	propext,Classical.choice,Quot.sound
+
+line	kind	name	statement-sha256	body-sha256
+27	private theorem	TFIMCKG.bohrMultiplier_real_smul_input	a68420392735b0298b95a81b3db954987288b96c019a022e09325f1b7894a2c6	202afd0ab5ed2f20057a2b70616af5fe2c08cdcfe4c0ff358af5dd9e2d6e7a90
+39	private theorem	TFIMCKG.gaussianJump_real_smul	b4adc56f20a3c51132b7ef01a94b1cac5efc47838da30022cbf3922b1c2c6ca0	8bcd26b1adcc11dba953c3945919dbae6733edb6061e19b0a3934629cd7c6f68
+45	private theorem	TFIMCKG.adjoint_mul_smul_sq	6047218066fffa4b43a39edcc2973c6c345fedae85d21e0f0daebf66cb78c34f	1e521443f38878f63da7c1b2dd3bd822623e77e80698b8e91aa413132c2e8b02
+51	theorem	TFIMCKG.gaussianRateOperator_smul_proposals	3815dfb5c6f84297ed6669a90f515fd6a124b36d286017a57ac3a22439760a46	f36d1ce2fc8bc17ce40ff5ca095045ab27ac0a1a682d44f60e4fa838a1aaa372
+60	theorem	TFIMCKG.gaussianCoherent_smul_proposals	c5df02326c4135211989c744539623465d41c31486b7af040e3ceaff3173c538	2eadd4796bee50757ffad68e30a28c2e7c35cd3d5511a8941126da2d27eca756
+66	private theorem	TFIMCKG.gain_loss_smul_sq	40a3b6e1b75415d91289b1ba6b040673a775d2c3f48db67ceed9f3710ec614a6	cc6700af16f8f20e467c0b051dc14b0f3b7d7ebf9382aaf84b6201fee731d9c1
+77	theorem	TFIMCKG.gaussianGenerator_smul_proposals	4764d91f950bb82e2e36dc83256d094002020f1e38a35d7525aa85836514d3fd	d85f4cd48e31d9408648ac2d52e1d4a68368ec07c4637c19057735159ed0a7c2
+91	theorem	TFIMCKG.gaussianStateEvolution_smul_proposals	84da637dd96e935d0aeaf6ff28c008425ff6f5867a9c711d65ee94972a1809da	e0b65a87a43b5c8dab544c1d523197357c40922dac25374f081c97161d4bdb2d
+114	theorem	TFIMCKG.pauliProposals_sum_adjoint_mul	7d870708d34bee951924a1ee7e080c9288033df46e37d709609f6727d2091ec5	192cf4b6f6ef4444ec50ed85eeefbabcc71cb05cc62532497f8998032ec2fa7d
+124	def	TFIMCKG.normalizedPauliProposals	47f775d10d6dcdefe8a193f7d9fbf63cad64e1d1a195b19f44c7262654927c10	f4ec3e95f74552c6d30f29fa07512c301288de7491fc1eea54ffdf03a2c10c20
+128	private theorem	TFIMCKG.pauli_scale_sq	55722d7161a613e2422eea9082ff9469046a56455af9c3d19d0f6db83ee2f461	e458bf84cfc075fb188fee9933df45b3c23acc5a33bd6bc36a645acb682bfde8
+132	theorem	TFIMCKG.normalizedPauliProposals_isHermitian	6efc3d501f17ae9e21e8f874c92e65be0f57a3bfc7df4880916d5092b8124934	82dfde88a53dfd27212e1a82dfc2d50c38f34e374e959e83e189167dfc63de6a
+136	theorem	TFIMCKG.normalizedPauliProposals_sum_adjoint_mul	f04a21fb35d536410fece21a4a9c1ecd5f7fb9f418c0157263af0b640d30ec60	399cbf7857d1f084d15a8019a7e732645ab0cf52f6a485f2986e796b429f2217
+144	theorem	TFIMCKG.gaussianRateOperator_normalizedPauli	ab7d337d4f3375b30e33feb1381172eb28e840ab71c2ab51051881d17d258260	0e1a9955fa50ca623749f15a690bf6d20d3f4f597570a52db12396c45a0eec3e
+150	theorem	TFIMCKG.gaussianCoherent_normalizedPauli	a4aec1f3d5504965fa2d7becfe57585de30d0e118d49b1e18a18fa87955b39b7	41fe467530505695dfed665447958ef0cc44460a6bc09fd32c6c70fd8f432b18
+159	theorem	TFIMCKG.gaussianGenerator_normalizedPauli	ccdc7817ca7a7f297f1cc27433206a27b4275c8c9a7551314524ef4b56ca9e77	cecdba761a5622b1971b07ba8bb57e9656bad93a837937c3f1a6fad3fdc621d0
+168	theorem	TFIMCKG.gaussianStateEvolution_normalizedPauli	9160316912808634693a3cdc206d0e183b74b508207c30d7628494d45f0191f9	7f7db2d0371ecb554f2718b59955fea7599f406ca3d2129803c5006e95cb7eee
+184	def	TFIMCKG.Mixing.normalizedPauliDistances	24b6b623eecc92a9748bd6b1c7233d8d0d42f2c81be517c392155b7eaadfe50b	926e5b94bc8e8b265a672145502e32faf747617fe31a0623e664d3aaa998cef1
+190	theorem	TFIMCKG.Mixing.normalizedPauliDistances_scale	ef127292235643ad811f43d7b59f90250aadb6b15f3f0045e11e87f7ff7fa62a	730b36bcf98de185580c05771aeee304645cac1f8550494bcf626243cf34ee0d
+197	theorem	TFIMCKG.Mixing.normalizedPauli_times	9e2df6a9988db06a35cd81a586435c0fc4f9bb6b65f41f81b76a6dc4a394fa4d	55cf8a405d6b51d06602721c3e0ea04d9aa46f5e24524c3fdecbaa42f5d7445f
+220	theorem	TFIMCKG.Mixing.normalizedPauli_timeSet_nonempty	b54c1c89f9c7e410ec3dd65954d4993f53a3bda88cad597b0ef4373b3329c6b3	00f3f1504d458c30029eb22f63b54dc6158f15fdd07bea3cad4bf16eb79041ba
+230	theorem	TFIMCKG.Mixing.normalizedPauli_mixingTime	ed724f8bca76c78899425a5795cd8019e2a42828154ab753776ab16d836f67fb	15ef68117cb1616836b4d86bfbbae418c878ee3f5ffbd5e0e1f852cceb9661e5
+
+
+Optimal
+name	module	kind	ABISHA256	axioms
+TFIMCKG.Mixing.optimalMLSI	TFIMCKG.Unconditional.Correspondence.Optimal	theorem	285f536088ce0fbfb5078c1a466c5f5587812d03f402c821c8ae569dcf36c5bf	propext,Classical.choice,Quot.sound
+TFIMCKG.Mixing.optimalMLSI_le	TFIMCKG.Unconditional.Correspondence.Optimal	theorem	b5196ce9a2a05328561855d781ec53bded02d4e5b3d70e6d11590c8ccd7e2272	propext,Classical.choice,Quot.sound
+TFIMCKG.Mixing.disorderedOptimal	TFIMCKG.Unconditional.Correspondence.Optimal	theorem	7b74018f097a2f1d3c6d6bfd82bfbd863d4d8a2b47cd3f757afdc9cf6b1e4696	propext,Classical.choice,Quot.sound
+TFIMCKG.Mixing.criticalOptimal	TFIMCKG.Unconditional.Correspondence.Optimal	theorem	0bf1652ac3292f89b803df15ed14162fd3008348f5e4cac4737c2e17003ff7c1	propext,Classical.choice,Quot.sound
+TFIMCKG.Mixing.exponentialOptimal	TFIMCKG.Unconditional.Correspondence.Optimal	theorem	9e8df88edfe7f0d080c55d76aa91ab86ff2c9421061d5ba8210d7aa177b4f3cf	propext,Classical.choice,Quot.sound
+TFIMCKG.Mixing.criticalOptimalUpper	TFIMCKG.Unconditional.Correspondence.Optimal	theorem	69c428d1b4e15d5324155e338bbc2b1b2e4704954c86009133cea7540965e557	propext,Classical.choice,Quot.sound
+TFIMCKG.Mixing.orderedOptimalUpper	TFIMCKG.Unconditional.Correspondence.Optimal	theorem	db895d49c9af1b623fb8e32250e6f0690de128531d286c1c134c955a469cc92b	propext,Classical.choice,Quot.sound
+TFIMCKG.Mixing.criticalOptimalBoth	TFIMCKG.Unconditional.Correspondence.Optimal	theorem	05a2e4cbfb72969e0e0f846bb6f66f32000815b1e75d4e065d02eaaa70efe7d8	propext,Classical.choice,Quot.sound
+TFIMCKG.Mixing.orderedOptimalBoth	TFIMCKG.Unconditional.Correspondence.Optimal	theorem	a00bc1070aff3cb3fc56e4019f01411647c36683b6a04f0e8a8ebcab3cb515ed	propext,Classical.choice,Quot.sound
+
+name	headerSHA256	bodySHA256
+TFIMCKG.Mixing.optimalMLSI	9cbc5c73ecea3dc77b123618325faa400e18791992781d6c165c0391bb645b90	700d7dfd065b91b4c8cf71d5eab337efe3862b308644e80de301aec80728c1cb
+TFIMCKG.Mixing.optimalMLSI_le	bc7eb654ebdc9b03e1902eb9335ec340727e13f858670e44f24cd829dd4bbaf9	c2ade517bb7244d936edb7393ab66ef76b5b92abfcce80ad673b85b1cc52ae97
+TFIMCKG.Mixing.disorderedOptimal	0fd73e1891989f334a9e5e56e50bb67d3837680c103c5387fc1eecc9997b3c88	b4a5b49831a0a5ead9f917d00ee6c28c75a619fd5472755910a72b038c6f3156
+TFIMCKG.Mixing.criticalOptimal	72db0e3fe4a45844d72f0e8d32e9e1b10b9cc14b258a7ad14d610ee1dc0dbca8	04427d3e0feba4d29df16fa9d194fd127c2c0e06c6bec3c7cd7db0082fa3031b
+TFIMCKG.Mixing.exponentialOptimal	e13cc93a1ffb346e11d42a61876a5fb0fc5731fccf335cd2ca76545befb2c7a3	55d4a0ca5fff9d27e1cbc37bd7a4c5a14eafe5d9c0356e72f0b90b9d1caf8e7f
+TFIMCKG.Mixing.criticalOptimalUpper	082acae5508a5168a5ff0cd98cecadf2a48e5d346f85aeff4fe0a6b90b976fa2	fc4dc4ae89c85349d52058d508d6e54a61cab29d1898bbd1841b6d8044e98349
+TFIMCKG.Mixing.orderedOptimalUpper	c5e95466910dfacc297d02946cf168f4f52e9909b461a8dc491ff2d0e180825f	9d6a233b96488d0b1115036a1dd2e8bdd4e0fb793b582cd6d45c0bfe4b2b1d78
+TFIMCKG.Mixing.criticalOptimalBoth	c9b45d48d8a3d4ba700c9fed982c7237d7b86794c598a5892e74335777a2c213	408191dde36a851d878dd2669c5678bae0a72e46a6d9b482f56b0c36bf450b77
+TFIMCKG.Mixing.orderedOptimalBoth	a4f5f8330f243eff62fe9cb0827b30d62ee19bf98eb1e5df40805c66b2ccf5de	c0dc3d46a7159812dea2686a3b8f4a8b05b0f8161b81e4096ce2d52c918ed774
+
+
+GapForm
+TFIMCKG.gaussianParentForm_eq_hs_energy TFIMCKG.Unconditional.Correspondence.GapForm 14166 e2601ee1c845b2e520b08842a50c0dfb4218a5e2983c8b32a2d574710df3d5a4 propext,Classical.choice,Quot.sound
+universe levels ['u_1', 'u_2']
+TFIMCKG.gaussianParentForm_kmsSandwich TFIMCKG.Unconditional.Correspondence.GapForm 7553 85650d5e0b8790e8521e0f66aecbde779a9b33a6a38bfe0cbd589d174bd01a48 propext,Classical.choice,Quot.sound
+universe levels ['u_1', 'u_2']
+TFIMCKG.gaussianHeisenberg_kms_rayleigh TFIMCKG.Unconditional.Correspondence.GapForm 9478 30d258d5bc05641e93c7ace3e0c97d7cd04b46c94cc71b70c3ee205f65842671 propext,Classical.choice,Quot.sound
+universe levels ['u_1', 'u_2']
+TFIMCKG.tfimGaussianKMSGap_isLeast_parent TFIMCKG.Unconditional.Correspondence.GapForm 19145 54d537e2e288341725851281f37c7afc8900d6ba3415524087f0dca5d0de95d6 propext,Classical.choice,Quot.sound
+universe levels []
+TFIMCKG.tfimGaussianKMSGap_variational TFIMCKG.Unconditional.Correspondence.GapForm 54084 514f88cfaf6f78d9615e16951a20df9883ae686b62a8ca7ff90944a7a6fdc0a2 propext,Classical.choice,Quot.sound
+universe levels []
+Passed the three-axiom check for 5 noninternal names in the GapForm module.
+module declarations: ['TFIMCKG.gaussianHeisenberg_kms_rayleigh', 'TFIMCKG.gaussianParentForm_eq_hs_energy', 'TFIMCKG.gaussianParentForm_kmsSandwich', 'TFIMCKG.tfimGaussianKMSGap_isLeast_parent', 'TFIMCKG.tfimGaussianKMSGap_variational']
+
+name	file	line	header-sha256	body-sha256
+gaussianParentForm_eq_hs_energy	GapForm.lean	31	96b56f333bc388c593297c254a2f3fd9dd429eec870dd986198b11e58ceabf95	a339e1c859d5ae26ebcd747ea5ffd40d35fe64b0e711bfe61a849ae810f6f411
+gaussianParentForm_kmsSandwich	GapForm.lean	44	691b856af4503233e410a3c522142c3b3096085aec227676b84a0ef478ddfd49	c351e82e3b607beb1141c86859ab26d8ce56da054b71201be5ecc434c33b82b2
+gaussianHeisenberg_kms_rayleigh	GapForm.lean	54	749fb64fc2ea07fac67d0492129fe4d24b5180092e28af8e5dba1cba20ff4b1c	f3395cc7900c9f634a8307287ea0c77ef2e7d39d7f585fbdffae2cb3d23a45f3
+tfimGaussianKMSGap_isLeast_parent	GapForm.lean	65	591935710c09260a380a5d0578bed1c6cece97509d7bede74bac5c878a4f4397	51d402196b86bf9e4d4eb5177fa13ee29ff39a5ebb9fa9890617ae5552c2d529
+tfimGaussianKMSGap_variational	GapForm.lean	102	e977a965cc632aa3d5195d6c0aa1ed3918d455c1854aad6f4bf9a3182e390d36	4cd921987a848931cc8394f9eea3d1eaf1e17aefb4887fcc688b88d793d5fb50
+
+
+Sampler
+name	kind	canonical-sha256	axioms
+TFIMCKG.hamiltonian_eq_pauli_sum	theorem	156d9e2b6b0c565b0a8fbcfbc39e12a078e29a2962178859a9a60cb254be11bc	propext,Classical.choice,Quot.sound
+TFIMCKG.bohrMultiplier_tanh_eigenmatrix	theorem	08917ee7ef2cf06a000c4a6922b2c3a05ac31830505b80aa10746f47a05378f6	propext,Classical.choice,Quot.sound
+TFIMCKG.integrable_gaussianJump_time	theorem	e4f469d9673d078c2eebd72d9c5abeab37fc4f41981d253d6c3b6c0451a92b7f	propext,Classical.choice,Quot.sound
+TFIMCKG.gaussianJump_eq_fourier	theorem	3aa2acff515d41b27701c3a6551afc41dd03009e55aaf91ef53bbf5bdd2f412c	propext,Classical.choice,Quot.sound
+TFIMCKG.tfimGaussianGenerator_integrable	theorem	d37e4f40bd6a21bbb0d47bfba02a34cb135f97159c43430ff7fbbabcf3aea412	propext,Classical.choice,Quot.sound
+TFIMCKG.tfimGaussianGenerator_eq_physical	theorem	0c9e479c94fc4c8c1a13e6d3d8b27f63b30b3c09b7b5981a6c1accf294149cad	propext,Classical.choice,Quot.sound
+
+line	kind	name	statement-sha256	body-sha256
+25	theorem	TFIMCKG.hamiltonian_eq_pauli_sum	fe7a9ef6736dfee2a0cde27e71ada107808542ed20f6c1b87cac6e9e14eba654	881843df403c58416d57225b756b4d98fe643cd8c5a9d5a5ed91a03ff98104bb
+49	theorem	TFIMCKG.bohrMultiplier_tanh_eigenmatrix	7072fa81da5ff596c884d8b32b8b87f23b73ec0c4a2f9b099ecb7443a36dc857	b4c2c89bebf5229c8061e5a0e6b4e51b36651e36b7c685041581c203c5deddb0
+81	theorem	TFIMCKG.integrable_gaussianJump_time	bad4f101063da2661d3677fe7a91d1eb4b2d410040e8e1c588508dc731c7dec9	bbee7d386b2d3981b02e8b309f17c9fcf60da6ff26f1e28ef399f9b7a490a618
+95	theorem	TFIMCKG.gaussianJump_eq_fourier	480df66e33e75769ee9087add1babeab6d5a1f9a81221c0e08abdc3b9df2ccd2	1b075f101d98505df2d0747fd4a8511aced7409a070a0076a13b51ea194a7b8c
+112	theorem	TFIMCKG.tfimGaussianGenerator_integrable	216a91293196020920dfd159b095c5ca0545fd49a3bc6852f0cc34729b4b1e7c	491ca448ab872076049787ae07e1ed497a8649d0be6b264f4bdbb9918e84a710
+138	theorem	TFIMCKG.tfimGaussianGenerator_eq_physical	f521fd06e90e56b16e0519a1e4d0832fdf21406e87f8cdc62325523bcfb0110b	4e3db9b806cfe34b56fd7906d00b86d99a53722140af1448b04b8d61681245a2
+
+
+Dissipation
+TFIMCKG.ofReal_exteriorEntropyClosed TFIMCKG.Unconditional.Correspondence.Dissipation 21097 3939ec829955ee98c59e60b3afb856a795b154f3da262b670364c5e22337db9d propext,Classical.choice,Quot.sound
+universe levels ['u_1']
+TFIMCKG.continuousOn_exteriorEntropyClosed TFIMCKG.Unconditional.Correspondence.Dissipation 3850 457b77fe5a68e8625164d2095d476cea5a2cf8784fd5afc0e3a3f8d16839eac9 propext,Classical.choice,Quot.sound
+universe levels ['u_1']
+TFIMCKG.exteriorEntropyClosed_nonneg TFIMCKG.Unconditional.Correspondence.Dissipation 2833 4b895ea1c79a611518656eadd7d4fb560ce98af6c0a0deb7d23fdd832891ff23 propext,Classical.choice,Quot.sound
+universe levels ['u_1']
+TFIMCKG.ofReal_gaussianEntropyProduction TFIMCKG.Unconditional.Correspondence.Dissipation 24100 fb6a7f54b9c1a71a2982944bc350dce099d557af454ecdbe7bc379ee306ed10b propext,Classical.choice,Quot.sound
+universe levels ['u_1', 'u_2']
+TFIMCKG.gaussianEntropyProduction_hasDerivWithinAt TFIMCKG.Unconditional.Correspondence.Dissipation 16701 a0a596617e9ca0605e9a926f45843c5a26ea3d90cbe8ad1f0bf52296d21eed46 propext,Classical.choice,Quot.sound
+universe levels ['u_1', 'u_2']
+TFIMCKG.gaussian_MLSI_iff_closedEntropy_decay TFIMCKG.Unconditional.Correspondence.Dissipation 18837 33225230a4e7b9290724cdefb9bfb8bc2bbc4bbfa3bff2140562f9ce52578c2b propext,Classical.choice,Quot.sound
+universe levels ['u_1', 'u_2']
+TFIMCKG.Mixing.optimalMLSI_exp TFIMCKG.Unconditional.Correspondence.Dissipation 352487 db4496252718cccd5ae3e3382a59caf721d3fa7a4884422f02039cd7679ffaa7 propext,Classical.choice,Quot.sound
+universe levels []
+Passed the three-axiom check for 7 noninternal names in the Dissipation module.
+module declarations: ['TFIMCKG.Mixing.optimalMLSI_exp', 'TFIMCKG.continuousOn_exteriorEntropyClosed', 'TFIMCKG.exteriorEntropyClosed_nonneg', 'TFIMCKG.gaussianEntropyProduction_hasDerivWithinAt', 'TFIMCKG.gaussian_MLSI_iff_closedEntropy_decay', 'TFIMCKG.ofReal_exteriorEntropyClosed', 'TFIMCKG.ofReal_gaussianEntropyProduction']
+
+name	file	line	header-sha256	body-sha256
+ofReal_exteriorEntropyClosed	Dissipation.lean	23	fdf76fa8796b1c4e1f252f19fde2479636d757245076886c165d50d76cdbb908	296900fe6dff90d9437b82a1a73c5d2444534e763203d2fcbe0de249db9960f0
+continuousOn_exteriorEntropyClosed	Dissipation.lean	36	072fcec6e49e19bb523cfda9346ecc5e2469e51a63a49a1e909312aea5dc489a	5fc23d9a5964367ac9440a10e20d7b9e7ac2adfed917c78bbfe37ef1416e3f72
+exteriorEntropyClosed_nonneg	Dissipation.lean	49	ac1c7cb99c2b5033f154f0e3b3afcfb6a2b40efbaca3ccafd0cdd4f6d4053cbe	1169782636ec0d9f00585b0755d184af860b4b1b5910088a0553ad187b43cdb6
+ofReal_gaussianEntropyProduction	Dissipation.lean	63	81e6334c52aa9fd4a0a93450f85486f75cf9ae80eb7476383d8fd1f1705e6852	2034542a4c562eee06824fcc149cb4ef7f85109fcec70f9e621ec59aa18ec3bb
+gaussianEntropyProduction_hasDerivWithinAt	Dissipation.lean	84	3196ac8599c72b2acc8addc4a6d48d43d6fcf9129504a6376d434408ead88545	5bb62bd61736d710eb3655ef8b8faedfe617df974e6cc0b8e06815d047b77c88
+gaussian_MLSI_iff_closedEntropy_decay	Dissipation.lean	99	e6bd6366693a2c3706f6d9c1907b2753b5bb5e538646c0062cade51c0256e771	a54f806052a22ec74a5da949157d04677bb50e96e6866ffbb672d57718ed6255
+optimalMLSI_exp	Dissipation.lean	139	7f920483fdb80cc0b42234cbe688eacb43b69a8ec83e1b122cac53c2704d3963	4abda8852c9555b291d63c51ca098c7b01c6994c28a588d0c053a243f689d525
+
+
+Transitive scan using docs/audits/december/ReleaseClosure.lean.txt restricted to this stage and its new imports
+Stage modules 118, declarations 1475, non-internal 685
+Declarations visited 97828
+Axioms [Quot.sound, Classical.choice, propext]
+CLOSURE SCAN PASSED

@@ -1,0 +1,108 @@
+module
+
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Analysis.Matrix.PosDef
+public import Mathlib.Analysis.Matrix.Normed
+public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+public import Mathlib.Analysis.Complex.Trigonometric
+
+/-!
+# Square-lattice TFIM, Theorem 1.1 in two dimensions
+
+This proposition can be elaborated without the TFIM library. A site is a
+pair of coordinates starting at zero. The boundary flag p is false for
+the free square and true for the torus. The spin true has Z eigenvalue +1.
+The only imports above are from mathlib. See Explicit.lean for the proof.
+-/
+
+open Filter MeasureTheory
+open scoped ComplexOrder Matrix MatrixOrder Matrix.Norms.L2Operator Topology
+set_option autoImplicit false
+
+/-- The extensive, dimensionless Gaussian CKG dynamics on a square. The
+proposition includes existence of the two thermal limits, a nonempty
+ordered set, a unique continuous linear state generator, a maximum over
+states and a first mixing time. Both boundaries use the same constants. -/
+@[expose] public def TFIMCKG.Reader.paper : Prop :=
+  ∀ K g : ℝ, 0 ≤ K → 0 ≤ g →
+  let V := fun L : ℕ => Fin L × Fin L
+  let Ω := fun L : ℕ => V L → Bool
+  let M := fun L : ℕ => Matrix (Ω L) (Ω L) ℂ
+  let z := fun s : Bool => if s then (1 : ℝ) else -1
+  let X : ∀ L : ℕ, V L → M L := fun L x r s =>
+    if r = Function.update s x (!s x) then 1 else 0
+  let Y : ∀ L : ℕ, V L → M L := fun L x r s =>
+    if r = Function.update s x (!s x) then Complex.I * z (s x) else 0
+  let Z : ∀ L : ℕ, V L → M L := fun L x r s =>
+    if r = s then (z (s x) : ℂ) else 0
+  let S : ∀ L : ℕ, V L × Fin 3 → M L := fun L a =>
+    Fin.cases (X L a.1) (fun j => Fin.cases (Y L a.1) (fun _ => Z L a.1) j) a.2
+  -- Taking the image as two-element sets counts each undirected bond once.
+  let near := fun (L : ℕ) (p : Bool) (i j : Fin L) =>
+    if p then decide ((i.val+1) % L = j.val ∨ (j.val+1) % L = i.val)
+    else decide (i.val+1 = j.val ∨ j.val+1 = i.val)
+  let bonds := fun (L : ℕ) (p : Bool) =>
+    ((Finset.univ : Finset (V L × V L)).filter (fun xy =>
+      let x := xy.1
+      let y := xy.2
+      decide (x ≠ y) && ((decide (x.1 = y.1) && near L p x.2 y.2) ||
+        (decide (x.2 = y.2) && near L p x.1 y.1)))).image (fun xy => {xy.1, xy.2})
+  let Q : ∀ L : ℕ, Bool → ℝ → M L := fun L p k =>
+    Matrix.diagonal (fun s : Ω L => ((-k * ∑ e ∈ bonds L p, ∏ x ∈ e, z (s x) : ℝ) : ℂ)) +
+      ((-g : ℝ) : ℂ) • ∑ x : V L, X L x
+  -- In a free (2R+1)-box the origin has coordinates (R,R).
+  let mean := fun (k v : ℝ) (R : ℕ) =>
+    let L := 2*R+1
+    let c : V L := (⟨R,by dsimp [L]; omega⟩,⟨R,by dsimp [L]; omega⟩)
+    let H := Q L false k - (v : ℂ) • ∑ x : V L, Z L x
+    let W := NormedSpace.exp (-H)
+    (Z L c * W).trace.re / W.trace.re
+  let m := fun k => limUnder (𝓝[>] (0 : ℝ)) (fun v => limUnder atTop (mean k v))
+  let ordered := {k : ℝ | 0 ≤ k ∧ 0 < m k}
+  let κ := sInf ordered
+  (∀ k : ℝ, 0 ≤ k →
+    (∀ v : ℝ, 0 < v → Tendsto (mean k v) atTop (𝓝 (limUnder atTop (mean k v)))) ∧
+    Tendsto (fun v => limUnder atTop (mean k v)) (𝓝[>] (0 : ℝ)) (𝓝 (m k))) ∧
+  ordered.Nonempty ∧ IsGLB ordered κ ∧ 0 < κ ∧
+  ∃ h : ∀ (L : ℕ) (p : Bool), (Q L p K).IsHermitian,
+  let G := open scoped Matrix.Norms.Operator in fun (L : ℕ) (p : Bool) (ρ : M L) =>
+    let H := Q L p K
+    let U : M L := (h L p).eigenvectorUnitary
+    let E := (h L p).eigenvalues
+    let γ := fun ω : ℝ => Real.exp (-((ω + 1) ^ 2) / 2)
+    let J := fun (a : V L × Fin 3) (ω : ℝ) =>
+      ((2 / Real.pi) ^ (1 / 4 : ℝ) / Real.sqrt (2 * Real.pi)) •
+        ∫ t : ℝ, Complex.exp (-((t : ℂ) ^ 2) - Complex.I * ω * t) •
+          (NormedSpace.exp ((Complex.I * t) • H) * S L a *
+            NormedSpace.exp ((-Complex.I * t) • H))
+    let R := ∑ a : V L × Fin 3, ∫ ω : ℝ, γ ω • ((J a ω)ᴴ * J a ω)
+    let B := (Complex.I / 2) • (U * (Matrix.of fun i j =>
+      (Real.tanh ((E i - E j) / 4) : ℂ) * (Uᴴ * R * U) i j) * Uᴴ)
+    (-Complex.I) • (B * ρ - ρ * B) +
+      ∑ a : V L × Fin 3, ∫ ω : ℝ,
+        let A := J a ω
+        γ ω • (A * ρ * Aᴴ - (1 / 2 : ℂ) • ((Aᴴ * A) * ρ + ρ * (Aᴴ * A)))
+  ∃ T : ∀ L : ℕ, Bool → M L →L[ℂ] M L,
+  (∀ L p ρ, T L p ρ = G L p ρ) ∧
+  (∀ T' : ∀ L : ℕ, Bool → M L →L[ℂ] M L, (∀ L p ρ, T' L p ρ = G L p ρ) → T' = T) ∧
+  let D := fun (L : ℕ) (p : Bool) (t : ℝ) =>
+    let W := NormedSpace.exp (-(Q L p K))
+    let σ := W.trace⁻¹ • W
+    {d : ℝ | ∃ ρ : M L, ρ.PosSemidef ∧ ρ.trace = 1 ∧
+      let A := NormedSpace.exp ((t : ℂ) • T L p) ρ - σ
+      (CFC.sqrt (Aᴴ * A)).trace.re / 2 = d}
+  let times := fun L p ε => {t : ℝ | 0 ≤ t ∧ sSup (D L p t) ≤ ε}
+  let τ := fun L p ε => sInf (times L p ε)
+  (∀ L p t, IsGreatest (D L p t) (sSup (D L p t))) ∧
+  (∀ L p ε, 1 ≤ L → 0 < ε → IsLeast (times L p ε) (τ L p ε)) ∧
+  (0 < g → K < κ → ∃ C : ℝ, 0 < C ∧ ∀ (L : ℕ) (p : Bool), 1 ≤ L →
+    ∀ ε : ℝ, 0 < ε → ε < 1 → τ L p ε ≤ C * (Real.log L + Real.log (1/ε))) ∧
+  (K = κ → ∃ c : ℝ, 0 < c ∧ ∀ (L : ℕ) (p : Bool), 8 ≤ L →
+    c * (L : ℝ)^2 / (Real.log L)^2 ≤ τ L p (1/4)) ∧
+  (0 < g → K = κ → ∃ C : ℝ, 0 < C ∧ ∀ (L : ℕ) (p : Bool), 1 ≤ L →
+    ∀ ε : ℝ, 0 < ε → ε < 1 → τ L p ε ≤ C * ((L : ℝ)+2)^C * (1 + Real.log (1/ε))) ∧
+  (0 < g → κ < K → ∃ c : ℝ, 0 < c ∧ ∃ L₀ : ℕ, ∀ (L : ℕ) (p : Bool), L₀ ≤ L →
+    Real.exp (c * L) ≤ τ L p (1/4)) ∧
+  (0 < g → ∃ C : ℝ, 0 < C ∧ ∀ (L : ℕ) (p : Bool), 3 ≤ L →
+    τ L p (1/4) ≤ Real.exp (C * L))

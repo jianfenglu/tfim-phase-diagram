@@ -1,0 +1,391 @@
+{
+  "schema_version": 1,
+  "manifest_state": "AUTHOR_APPROVED",
+  "seal_limits": {
+    "max_body_lines": 1,
+    "max_body_bytes": 1024
+  },
+  "anchors": [
+    {
+      "id": "K1",
+      "kind": "theorem",
+      "author_approval": {
+        "approved_by": "AUTO (user instruction 2026-12-14)",
+        "approved_at": "2026-12-14",
+        "approval_ref": "docs/audits/statements/K1-K3.md#k1",
+        "approval_version": "1"
+      },
+      "source": {
+        "revision": "230ce914056a60a63de2837543110d3bc49ed138956e6ba8aa8aa4af32404b97",
+        "range": "Proposition 2.6(v), p. 13 L0510–0514, L0524–0529 and p. 163 L5929"
+      },
+      "contract": {
+        "id": "prop2.6.v",
+        "version": "1"
+      },
+      "path": "Drafts/K1.lean",
+      "export": "TFIMCKG.tfim_trace_distance_decay",
+      "implementation": {
+        "module": "TFIMCKG.NewResults.Providers.K1",
+        "export": "TFIMCKG.tfim_trace_distance_decay_proof"
+      },
+      "split_policy": {
+        "source_group": "prop2.6.v",
+        "mode": "NOT_SPLIT",
+        "ruling_ref": "docs/NEW-RESULTS-PLAN.md §5"
+      },
+      "abi_sha256": "22d9473fc53df57bf670c71e8dc36512e1d2c31dbca287f56021cef5da34f784",
+      "definition_closure": [],
+      "state": "SEALED",
+      "prefix_sha256": "1eab11cf8941c175df614c174185d1492e8a45cb0b79dd8f6de98fb904c43928",
+      "suffix_sha256": "69a9fc1e1cdf6d3d7fbf5bfa33c9cc3be756065433c6e74bd08cb11446161a2f",
+      "draft_allowlist": {
+        "frozen_paths": [],
+        "audit_paths": []
+      }
+    },
+    {
+      "id": "K2",
+      "kind": "theorem",
+      "author_approval": {
+        "approved_by": "AUTO (user instruction 2026-12-14)",
+        "approved_at": "2026-12-14",
+        "approval_ref": "docs/audits/statements/K1-K3.md#k2",
+        "approval_version": "1"
+      },
+      "source": {
+        "revision": "230ce914056a60a63de2837543110d3bc49ed138956e6ba8aa8aa4af32404b97",
+        "range": "Proposition 2.6(vi), pp. 12–13 L0484–0488, L0515, L0530–0535 with D1"
+      },
+      "contract": {
+        "id": "prop2.6.vi",
+        "version": "1"
+      },
+      "path": "Drafts/K2.lean",
+      "export": "TFIMCKG.tfim_mlsi_of_kms_gap",
+      "implementation": {
+        "module": "TFIMCKG.NewResults.Providers.K2",
+        "export": "TFIMCKG.tfim_mlsi_of_kms_gap_proof"
+      },
+      "split_policy": {
+        "source_group": "prop2.6.vi",
+        "mode": "NOT_SPLIT",
+        "ruling_ref": "docs/NEW-RESULTS-PLAN.md §5"
+      },
+      "abi_sha256": "74443850daf4c17b1369d800b1d7fa63fc24aef03739463dd746e6b8200a3942",
+      "definition_closure": [],
+      "state": "SEALED",
+      "prefix_sha256": "aa7b0052fcb895f85f5c67448cb98e64f2cbac7243661e34a5bfde1dafa7ac13",
+      "suffix_sha256": "69a9fc1e1cdf6d3d7fbf5bfa33c9cc3be756065433c6e74bd08cb11446161a2f",
+      "draft_allowlist": {
+        "frozen_paths": [],
+        "audit_paths": []
+      }
+    },
+    {
+      "id": "K3",
+      "kind": "theorem",
+      "author_approval": {
+        "approved_by": "AUTO (user instruction 2026-12-14)",
+        "approved_at": "2026-12-14",
+        "approval_ref": "docs/audits/statements/K1-K3.md#k3",
+        "approval_version": "1"
+      },
+      "source": {
+        "revision": "230ce914056a60a63de2837543110d3bc49ed138956e6ba8aa8aa4af32404b97",
+        "range": "Corollary 2.12, p. 15 L0617–0622"
+      },
+      "contract": {
+        "id": "cor2.12",
+        "version": "1"
+      },
+      "path": "Drafts/K3.lean",
+      "export": "TFIMCKG.tfim_exponential_rates",
+      "implementation": {
+        "module": "TFIMCKG.NewResults.Providers.K3",
+        "export": "TFIMCKG.tfim_exponential_rates_proof"
+      },
+      "split_policy": {
+        "source_group": "cor2.12",
+        "mode": "NOT_SPLIT",
+        "ruling_ref": "docs/NEW-RESULTS-PLAN.md §5"
+      },
+      "abi_sha256": "1e5bb94879b18fae24eb8382590ea65a0c8c9e343fc5da4128fe254384c5cc20",
+      "definition_closure": [],
+      "state": "SEALED",
+      "prefix_sha256": "e3f1510031a5862611b602ca7683745fc7a9d5ef7eb6877befe9cdc2968723ab",
+      "suffix_sha256": "69a9fc1e1cdf6d3d7fbf5bfa33c9cc3be756065433c6e74bd08cb11446161a2f",
+      "draft_allowlist": {
+        "frozen_paths": [],
+        "audit_paths": []
+      }
+    },
+    {
+      "id": "K7",
+      "kind": "definition",
+      "author_approval": {
+        "approved_by": "AUTO (user instruction 2026-12-14)",
+        "approved_at": "2026-12-14",
+        "approval_ref": "docs/audits/statements/K7.md",
+        "approval_version": "1"
+      },
+      "source": {
+        "revision": "230ce914056a60a63de2837543110d3bc49ed138956e6ba8aa8aa4af32404b97",
+        "range": "§6.3, pp. 38–39 L1789, §K.4 pp. 150–152 L5641–5675"
+      },
+      "contract": {
+        "id": "rod.heatBathGap",
+        "version": "1"
+      },
+      "path": "TFIMCKG/NewResults/Frozen/RodHeatBathGap.lean",
+      "export": "TFIMCKG.rodHeatBathGap",
+      "split_policy": {
+        "source_group": "rod.heatBathGap",
+        "mode": "NOT_SPLIT",
+        "ruling_ref": "docs/NEW-RESULTS-PLAN.md §7 A1"
+      },
+      "abi_sha256": "e97374e9fb245001b5ab0e319b4a28f379b393af1c1a710722b78d10546078ef",
+      "definition_closure": [],
+      "state": "SEALED",
+      "full_file_sha256": "c0d6c1b1ee6cd432b70048393e5ac113e8d77e4edb9d6ba55db16c7b32cd6523"
+    },
+    {
+      "id": "K8",
+      "kind": "theorem",
+      "author_approval": {
+        "approved_by": "AUTO (user instruction 2026-12-14)",
+        "approved_at": "2026-12-14",
+        "approval_ref": "docs/audits/statements/Gates.md",
+        "approval_version": "1"
+      },
+      "source": {
+        "revision": "230ce914056a60a63de2837543110d3bc49ed138956e6ba8aa8aa4af32404b97",
+        "range": "Proposition 6.13, p. 40 L1812–1815, rod clause, EX1 and EX2"
+      },
+      "contract": {
+        "id": "prop6.13.rod",
+        "version": "1"
+      },
+      "path": "Drafts/K8.lean",
+      "export": "TFIMCKG.rod_critical_polynomial_gap_from_BG_and_DSS",
+      "implementation": {
+        "module": "TFIMCKG.NewResults.Providers.K8",
+        "export": "TFIMCKG.rod_critical_polynomial_gap_from_BG_and_DSS_proof"
+      },
+      "split_policy": {
+        "source_group": "prop6.13.rod",
+        "mode": "NOT_SPLIT",
+        "ruling_ref": "docs/NEW-RESULTS-PLAN.md §5 and §6 D6"
+      },
+      "abi_sha256": "cbff0bbb8c11c9c8ba4e4936526d9b977843c4430764b418ba474f80de8dcb33",
+      "definition_closure": [
+        {
+          "path": "TFIMCKG/NewResults/Frozen/RodHeatBathGap.lean",
+          "sha256": "c0d6c1b1ee6cd432b70048393e5ac113e8d77e4edb9d6ba55db16c7b32cd6523"
+        }
+      ],
+      "state": "SEALED",
+      "prefix_sha256": "98dda916775e13ae3d6211a4ae75b573f29d092d05deb77dbb4ac18f75b03c61",
+      "suffix_sha256": "69a9fc1e1cdf6d3d7fbf5bfa33c9cc3be756065433c6e74bd08cb11446161a2f",
+      "draft_allowlist": {
+        "frozen_paths": [],
+        "audit_paths": []
+      }
+    },
+    {
+      "id": "K9",
+      "kind": "theorem",
+      "author_approval": {
+        "approved_by": "AUTO (user instruction 2026-12-14)",
+        "approved_at": "2026-12-14",
+        "approval_ref": "docs/audits/statements/Gates.md",
+        "approval_version": "1"
+      },
+      "source": {
+        "revision": "230ce914056a60a63de2837543110d3bc49ed138956e6ba8aa8aa4af32404b97",
+        "range": "Theorem 6.14, p. 40 L1818–1820, EX1 and EX2"
+      },
+      "contract": {
+        "id": "thm6.14",
+        "version": "1"
+      },
+      "path": "Drafts/K9.lean",
+      "export": "TFIMCKG.tfim_critical_rod_comparison_from_BG_and_DSS",
+      "implementation": {
+        "module": "TFIMCKG.NewResults.Providers.K9",
+        "export": "TFIMCKG.tfim_critical_rod_comparison_from_BG_and_DSS_proof"
+      },
+      "split_policy": {
+        "source_group": "thm6.14",
+        "mode": "NOT_SPLIT",
+        "ruling_ref": "docs/NEW-RESULTS-PLAN.md §5 and §6 D6"
+      },
+      "abi_sha256": "47e21f98e82538088780b95f016259fa32a5a2c76e3758a7ddf0c0dd02711351",
+      "definition_closure": [
+        {
+          "path": "TFIMCKG/NewResults/Frozen/RodHeatBathGap.lean",
+          "sha256": "c0d6c1b1ee6cd432b70048393e5ac113e8d77e4edb9d6ba55db16c7b32cd6523"
+        }
+      ],
+      "state": "SEALED",
+      "prefix_sha256": "8ea21c367d3565cf5b0e4ab129e74571c1e2c8c5ea0ea2ec34b301240c4c7d0c",
+      "suffix_sha256": "69a9fc1e1cdf6d3d7fbf5bfa33c9cc3be756065433c6e74bd08cb11446161a2f",
+      "draft_allowlist": {
+        "frozen_paths": [],
+        "audit_paths": []
+      }
+    },
+    {
+      "id": "K4",
+      "kind": "theorem",
+      "author_approval": {
+        "approved_by": "AUTO (user instruction 2026-12-14)",
+        "approved_at": "2026-12-14",
+        "approval_ref": "docs/audits/statements/Gates.md",
+        "approval_version": "1"
+      },
+      "source": {
+        "revision": "230ce914056a60a63de2837543110d3bc49ed138956e6ba8aa8aa4af32404b97",
+        "range": "Theorem 2.11, p. 15 L0609–0615, p. 163 L5923–5929"
+      },
+      "contract": {
+        "id": "thm2.11",
+        "version": "1"
+      },
+      "path": "Drafts/K4.lean",
+      "export": "TFIMCKG.tfim_critical_polynomial_rates",
+      "implementation": {
+        "module": "TFIMCKG.NewResults.Providers.K4",
+        "export": "TFIMCKG.tfim_critical_polynomial_rates_proof"
+      },
+      "split_policy": {
+        "source_group": "thm2.11",
+        "mode": "INDEPENDENT_BY_AUTHOR",
+        "ruling_ref": "docs/NEW-RESULTS-PLAN.md §5 and §6 D6"
+      },
+      "abi_sha256": "eea7f72426b5fb1bdadd3d1b944d4b0376c50cf5653779e4e4ce9b1820f20291",
+      "definition_closure": [],
+      "state": "SEALED",
+      "prefix_sha256": "af16e5bb0584370da7e42bb1964a8c786e5ddcbe3acdcc4f4cace4ee17846113",
+      "suffix_sha256": "69a9fc1e1cdf6d3d7fbf5bfa33c9cc3be756065433c6e74bd08cb11446161a2f",
+      "draft_allowlist": {
+        "frozen_paths": [],
+        "audit_paths": []
+      }
+    },
+    {
+      "id": "K4Prime",
+      "kind": "theorem",
+      "author_approval": {
+        "approved_by": "AUTO (user instruction 2026-12-14)",
+        "approved_at": "2026-12-14",
+        "approval_ref": "docs/audits/statements/Gates.md",
+        "approval_version": "1"
+      },
+      "source": {
+        "revision": "230ce914056a60a63de2837543110d3bc49ed138956e6ba8aa8aa4af32404b97",
+        "range": "Theorem 2.11, p. 15 L0609–0615, D6 with EX1 and EX2"
+      },
+      "contract": {
+        "id": "thm2.11.conditional",
+        "version": "1"
+      },
+      "path": "Drafts/K4Prime.lean",
+      "export": "TFIMCKG.tfim_critical_polynomial_rates_from_BG_and_DSS",
+      "implementation": {
+        "module": "TFIMCKG.NewResults.Providers.K4Prime",
+        "export": "TFIMCKG.tfim_critical_polynomial_rates_from_BG_and_DSS_proof"
+      },
+      "split_policy": {
+        "source_group": "thm2.11",
+        "mode": "INDEPENDENT_BY_AUTHOR",
+        "ruling_ref": "docs/NEW-RESULTS-PLAN.md §5 and §6 D6"
+      },
+      "abi_sha256": "3dfe88b668308d31a86f02c2ab3303f880f6927f67d558ec660c8f71ad2a0359",
+      "definition_closure": [],
+      "state": "SEALED",
+      "prefix_sha256": "f12cd84bff20b9a9c44ab12fa5ba1947ca81cd56f49b92c6964ab38e3284629f",
+      "suffix_sha256": "69a9fc1e1cdf6d3d7fbf5bfa33c9cc3be756065433c6e74bd08cb11446161a2f",
+      "draft_allowlist": {
+        "frozen_paths": [],
+        "audit_paths": []
+      }
+    },
+    {
+      "id": "K5",
+      "kind": "theorem",
+      "author_approval": {
+        "approved_by": "AUTO (user instruction 2026-12-14)",
+        "approved_at": "2026-12-14",
+        "approval_ref": "docs/audits/statements/Pairs.md",
+        "approval_version": "1"
+      },
+      "source": {
+        "revision": "230ce914056a60a63de2837543110d3bc49ed138956e6ba8aa8aa4af32404b97",
+        "range": "Theorems 1.3(ii), 2.10(i), 2.11, pp. 5, 15 L0251, L0596–0615, EX1 and EX2"
+      },
+      "contract": {
+        "id": "thm1.3.ii",
+        "version": "1"
+      },
+      "path": "Drafts/K5.lean",
+      "export": "TFIMCKG.tfim_critical_two_sided_from_BG_and_DSS",
+      "implementation": {
+        "module": "TFIMCKG.NewResults.Providers.K5",
+        "export": "TFIMCKG.tfim_critical_two_sided_from_BG_and_DSS_proof"
+      },
+      "split_policy": {
+        "source_group": "thm1.3.ii",
+        "mode": "NOT_SPLIT",
+        "ruling_ref": "docs/NEW-RESULTS-PLAN.md §5 and §6 D6"
+      },
+      "abi_sha256": "cf98883652880b7f0d5fb701576913e88813129f0c78afafe450e7fc00e6d825",
+      "definition_closure": [],
+      "state": "SEALED",
+      "prefix_sha256": "e21743ad68daea6e012e279cb1e30410c8bc5d1dc4c883cf5d137552746ca48f",
+      "suffix_sha256": "69a9fc1e1cdf6d3d7fbf5bfa33c9cc3be756065433c6e74bd08cb11446161a2f",
+      "draft_allowlist": {
+        "frozen_paths": [],
+        "audit_paths": []
+      }
+    },
+    {
+      "id": "K6",
+      "kind": "theorem",
+      "author_approval": {
+        "approved_by": "AUTO (user instruction 2026-12-14)",
+        "approved_at": "2026-12-14",
+        "approval_ref": "docs/audits/statements/Pairs.md",
+        "approval_version": "1"
+      },
+      "source": {
+        "revision": "230ce914056a60a63de2837543110d3bc49ed138956e6ba8aa8aa4af32404b97",
+        "range": "Theorems 1.3(iii), 2.10(ii) and Corollary 2.12, pp. 5, 15 L0252, L0596–0605, L0619–0622, inherited ordered premises"
+      },
+      "contract": {
+        "id": "thm1.3.iii",
+        "version": "1"
+      },
+      "path": "Drafts/K6.lean",
+      "export": "TFIMCKG.tfim_ordered_two_sided_from_BG_native_nonexceptional_shell",
+      "implementation": {
+        "module": "TFIMCKG.NewResults.Providers.K6",
+        "export": "TFIMCKG.tfim_ordered_two_sided_from_BG_native_nonexceptional_shell_proof"
+      },
+      "split_policy": {
+        "source_group": "thm1.3.iii",
+        "mode": "NOT_SPLIT",
+        "ruling_ref": "docs/NEW-RESULTS-PLAN.md §5 and §6 D6"
+      },
+      "abi_sha256": "e13a38f7535a1c32f4c1c2ae6c5474d09d7c9746b10975f766b78e95fee6b883",
+      "definition_closure": [],
+      "state": "SEALED",
+      "prefix_sha256": "7183e0bed064a892da199666ff9e3daed512b51217e58bb6933b03c3142bb14f",
+      "suffix_sha256": "69a9fc1e1cdf6d3d7fbf5bfa33c9cc3be756065433c6e74bd08cb11446161a2f",
+      "draft_allowlist": {
+        "frozen_paths": [],
+        "audit_paths": []
+      }
+    }
+  ]
+}
