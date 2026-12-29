@@ -2,7 +2,9 @@
 
 Companion to *Mixing of quantum Gibbs samplers across the phase transition of the transverse-field Ising model*, by Hongrui Chen, Zhiyan Ding, and Jianfeng Lu. This release is pinned to [arXiv:2612.38475v1](https://arxiv.org/pdf/2612.38475v1), the 191-page submitted manuscript. See [the manuscript and source pins](docs/verification/manuscript.json) and [the theorem crosswalk](docs/verification/SCOPE.md).
 
-Lean checks the two-dimensional derivations in the scopes listed below. Explicit literature inputs are hypotheses in the Lean statements, not Lean axioms. The general $d\geq2$ disordered-phase theorem is not certified by this release.
+> **Lean update (December 2026).** The latest Lean development proves all five two-dimensional mixing bounds in Theorem 1.1 for free and periodic squares, under the stated physical parameter conditions and without external mathematical hypotheses. The theorem is `TFIMCKG.tfim_mixing_2d`; its only axioms are `propext`, `Classical.choice`, and `Quot.sound`. The source snapshot in this repository is the earlier release described below.
+
+In this snapshot, explicit literature inputs are hypotheses in the Lean statements, not Lean axioms. The general $d\geq2$ disordered-phase theorem is not certified by this release.
 
 | arXiv v1 manuscript | Lean entry point | Scope |
 | --- | --- | --- |
